@@ -123,6 +123,25 @@ limitation that accounts for most of the residual FDR. The small FDR that
 remains even for the shape oracle is produced by the ParCorr test itself,
 while its TPR stays at one.
 
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Four-layer oracle ablation over 60 runs. The fully adaptive estimator
+is identical to the phase oracle on every metric, while a fixed order $H=3$
+is strictly worse.}
+\label{tab:oracle}
+\begin{tabular}{lccc}
+\toprule
+layer & TPR & FDR & SHD \\
+\midrule
+shape oracle              & 1.000 & 0.109 & 0.850 \\
+phase oracle, CV order    & 0.997 & 0.436 & 4.867 \\
+fixed order $H=3$         & 0.989 & 0.568 & 8.267 \\
+fully adaptive            & 0.997 & 0.436 & 4.867 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 A fixed order is not equivalent to the adaptive one. The fixed $H=3$ pipeline
 has a higher mean FDR than the cross-validated adaptive estimator, which
 confirms that the blocked cross-validation of Section~\ref{sec:cvH} is doing
@@ -147,6 +166,15 @@ relative to longer periods. The dominant source of FDR is the shape
 approximation error, which is independent of the period, rather than the
 period itself.
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/period_fdr_curve.png}
+\caption{FDR versus seasonal period. The adaptive FDR stays in a narrow band
+with no turning point, and the vertical lines mark the Nyquist limits on the
+harmonic order.}
+\label{fig:period}
+\end{figure}
+
 \subsection{Nonlinear testing with CMIknn}
 \label{sec:cmiknn}
 
@@ -163,7 +191,7 @@ shape oracle. The paired win rate of the adaptive estimator over detrending
 is $100\%$, and CMIknn is overall stronger than ParCorr on these nonlinear
 mechanisms.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \footnotesize
 \caption{CMIknn results on nonlinear mechanisms, averaged over independent
@@ -186,6 +214,15 @@ This is a power boundary of the test and not a failure of the decomposition,
 because the shape oracle reaches the same TPR. CMIknn is also expensive, so
 the nonlinear analysis uses a smaller set of runs and serves as an
 independent cross-check, while the full assessment relies on ParCorr.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/pkg5_fdr_boxplot.png}
+\caption{FDR across decomposition levels and conditional independence tests
+on the nonlinear chain. The adaptive decomposition lowers FDR under both
+tests, and CMIknn is stronger overall.}
+\label{fig:cmiknn}
+\end{figure}
 
 \subsection{Real-data qualitative checks}
 \label{sec:real}
@@ -235,6 +272,16 @@ by any conditional independence test, the shape oracle TPR falls below $0.2$,
 and the three methods return nearly identical numbers. One unit ($1.7\%$)
 does not converge and is terminated at the $240$-second timeout for all three
 methods.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/pkg6_scale_boxplot.png}
+\caption{PCMCI+ performance across the converged semi-synthetic units by
+dimension. At $d=12$ the adaptive estimator clearly separates from
+detrending, while at higher dimensions the unsparsifiable units compress all
+three methods toward similar values.}
+\label{fig:scale}
+\end{figure}
 
 The root cause is the worst-case complexity of the PCMCI+ skeleton on graphs
 that no conditional independence test can thin out. When a contemporaneous

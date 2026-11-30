@@ -1,5 +1,18 @@
 \section{Methodology}\label{sec:method}
 
+Figure~\ref{fig:pipeline} summarizes the full pipeline. An observed drifting
+series passes through grid profiling and the surrogate gate, which produce a
+mechanism-preserving residual, and the residual is then fed to PCMCI+ to
+recover a causal graph.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_pipeline.png}
+\caption{Overview of the adaptive multi-harmonic decomposition and discovery
+pipeline.}
+\label{fig:pipeline}
+\end{figure}
+
 \subsection{Setup and the mechanism-preservation target}
 
 For each variable $i=1,\dots,d$ we observe a univariate seasonal time series
@@ -224,6 +237,20 @@ risk of the grid estimator is within $O(\delta_G)$ of the continuous optimum.
 The parameter and residual bounds additionally use identifiability through
 quadratic growth, giving an $O(\sqrt{\delta_G})$ rate. Refining either grid
 spacing drives all three quantities to zero.
+
+Figure~\ref{fig:chirp} illustrates why the chirp model is needed under drift.
+A fixed-period fit leaves a strongly periodic residual, while the adaptive
+chirp fit leaves a residual centered at zero with no coherent cycle, and the
+estimated instantaneous period tracks the true period.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_chirp.png}
+\caption{Drifting seasonal signal and residuals. A fixed-period fit leaves a
+periodic residual; the adaptive chirp fit removes it and recovers the
+instantaneous period.}
+\label{fig:chirp}
+\end{figure}
 
 \subsection{Adaptive harmonic order by blocked cross-validation}
 \label{sec:cvH}
