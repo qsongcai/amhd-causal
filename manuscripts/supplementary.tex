@@ -1,0 +1,99 @@
+\clearpage
+\appendix
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\setcounter{table}{0}
+\setcounter{figure}{0}
+
+\section{Supplementary Material}
+
+\subsection{Reproduction configuration}
+\label{app:config}
+
+Table~\ref{tab:config} lists every fixed setting used by the adaptive
+pipeline and the downstream discovery step. All phase and curvature grids
+are shared across variables and datasets. The harmonic order is not fixed;
+it is selected independently for each variable by the blocked
+cross-validation rule.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Fixed configuration for reproduction.}
+\label{tab:config}
+\begin{tabular}{ll}
+\toprule
+component & setting \\
+\midrule
+base period grid $p_0$        & integers $4$ to $60$ \\
+drift grid $r$                & $0$, then $0.05$ to $1.50$, step $0.05$ \\
+curvature grid $q$            & $\{0.5,0.75,1,1.25,1.5,2,2.5,3\}$ \\
+harmonic candidates $H$       & $\{1,2,3,4,5\}$ \\
+harmonic order selection      & 5-fold blocked CV, held-out RSS \\
+Nyquist constraint            & $H\leq\lfloor p_0/2\rfloor$ \\
+surrogate count $K$           & $100$ \\
+gate level $\alpha$           & $0.01$ \\
+gate curvature grid           & $\{1,2,3\}$ \\
+gate drift grid               & $0.1$ to $1.5$, step $0.1$ \\
+discovery algorithm           & PCMCI+ \\
+conditional independence test & ParCorr (main), CMIknn (nonlinear check) \\
+maximum lag $\tau_{\max}$      & $2$ \\
+PC alpha                      & $0.05$ \\
+discovery timeout             & $240$ seconds, hard wall clock \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Real-data domain plausibility}
+\label{app:domain}
+
+The real datasets have no observable ground-truth graph, so the real-data
+analysis uses a weak domain check. On contiguous windows we test a small set
+of domain-motivated links and record how often each link appears. A link
+that reproduces across windows and carries the expected sign supports
+plausibility, but it is not treated as edge evidence and does not orient the
+graph.
+
+On the PRSA air-quality windows, the self-lag edges of the measured
+variables reproduce in all eight windows under both the raw and the adaptive
+residuals. The chemically grounded NO2-to-O3 link is present in most windows
+and becomes clearer after decomposition, while several contemporaneous
+links involving the seasonal meteorological variables, including TEMP, PRES,
+and O3, appear less often. On the bike-sharing windows the self-lag edges
+again reproduce in all eight windows, and the total edge count is essentially
+unchanged. Because no ground truth is available, a link removed by
+decomposition cannot be classified as a false seasonal edge or as a weakened
+genuine link, which is why these results are reported as qualitative and
+neutral.
+
+\subsection{Scale-experiment outcome classes}
+\label{app:scale}
+
+Table~\ref{tab:scaleclasses} summarizes the three outcome classes over the
+$60$ units of the scale experiment. The classification uses the recorded
+discovery status and the shape-oracle true positive rate. A unit is marked
+nonconverged when every method is terminated at the timeout, pathological
+when its shape oracle cannot recover the graph with a true positive rate
+below $0.2$, and identifiable otherwise.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Outcome classes over the $60$ scale-experiment units.}
+\label{tab:scaleclasses}
+\begin{tabular}{lccc}
+\toprule
+class & count & fraction & defining feature \\
+\midrule
+identifiable   & 44 & 0.733 & PCMCI+ recovers the graph, adaptive wins on FDR \\
+pathological   & 15 & 0.250 & shape oracle TPR $<0.2$, skeleton not sparsifiable \\
+nonconverged   & 1  & 0.017 & all methods stopped at the $240$ s timeout \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because the shape oracle fails on the same pathological and nonconverged
+units as the adaptive estimator, these outcomes are attributed to the
+causal-sufficiency and complexity boundary of PCMCI+ rather than to the
+decomposition. This is the basis for the explicit scope restriction to
+$d\leq 12$ in the main text.

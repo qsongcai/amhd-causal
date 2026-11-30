@@ -1,0 +1,66 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\bF}{\mathcal{F}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert_2}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\R}{\mathbb{R}}
+
+\title{Mechanism-Preserving Adaptive Decomposition for\\
+Causal Discovery on Nonstationary Seasonal Time Series}
+\author{Qingsong Cai}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Decomposition-based causal discovery pipelines remove a seasonal component
+before running a constraint-based learner on the residual. Their validity
+rests on an implicit mechanism-preservation condition: the residual must
+retain the conditional independence structure of the underlying innovations.
+We show that this condition has a sharp characterization through the
+projection distance of the true season onto the fitted model class, and that
+a misspecified decomposition leaves a strongly autocorrelated irreducible
+bias that the lagged independence tests convert into false edges. Motivated
+by this analysis, we propose an adaptive multi-harmonic decomposition for
+drifting periodicity. The chirp phase is obtained by global grid profiling
+with an inner linear least squares step, multiple harmonics share that phase,
+and the harmonic order is selected by blocked cross-validation under the
+Nyquist constraint. A phase-randomized gate calibrated against red-noise
+surrogates decides whether a coherent season is present. Because no
+ground-truth graph is observable on real data, evaluation uses a
+semi-synthetic design that keeps a real electricity seasonal skeleton and
+imposes a known causal graph with controlled drift and latent confounders. On
+the identifiable $d=12$ units the adaptive estimator beats linear detrending
+with a paired win rate of $100\%$, closely matches a shape oracle, and
+reproduces the phase oracle run by run with zero phase error. A
+permutation-based nonlinear conditional independence test confirms the same
+ordering, and two real-data checks verify stable, reproducible behavior
+without claiming a more accurate real graph. We also report the boundary of
+the approach. On a $60$-unit scale experiment, PCMCI+ fails on units whose
+skeleton no conditional independence test can thin out, which motivates an
+explicit scope restriction to systems with at most twelve variables.
+\end{abstract}
+
+\input{methodology}
+\input{experiments}
+\input{supplementary}
+
+\end{document}

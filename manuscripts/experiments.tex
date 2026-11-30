@@ -1,0 +1,253 @@
+\section{Experiments}\label{sec:exp}
+
+\subsection{Semi-synthetic design}
+\label{sec:dgp}
+
+A purely synthetic season is too regular to be convincing, while a real
+seasonal series has no observable ground-truth graph. We resolve this with a
+semi-synthetic construction that keeps a real seasonal skeleton and imposes a
+known causal mechanism with controlled drift.
+
+The seasonal skeleton comes from hourly electricity load profiles. We retain
+the empirical, non-sinusoidal seasonal shape and the innovation distribution,
+and resample the mechanism innovations by block bootstrap. About
+$65\%$ of the variables receive a season, with base periods drawn from
+$\{12,15,24,30,45\}$; the remaining variables carry no season. Each seasonal
+variable follows the chirp phase of Eq.~\eqref{eq:phase}, so its local period
+drifts while its non-sinusoidal shape is preserved. The season enters
+additively and does not alter the mechanism.
+
+The mechanism is built on top of the bootstrapped innovations. A directed
+acyclic graph is sampled with lagged edge probability $0.06$ and
+contemporaneous edge probability $0.10$, oriented by a random topological
+order so that lagged edges follow time and contemporaneous edges point from
+low to high rank. Edge coefficients are uniform on $[0.35,0.6]$ with random
+signs. We also include $n_{\mathrm{latent}}$ unobserved confounders that
+follow AR(1) dynamics with coefficient $0.7$ and load on subsets of the
+observed variables through coefficients in $[0.3,0.6]$. The full ground-truth
+edge set is recorded, which lets us score every recovered graph.
+
+The main analysis uses $d=12$ variables and two latent settings,
+$n_{\mathrm{latent}}\in\{0,2\}$. The scale experiment in
+Section~\ref{sec:limitation} additionally covers $d=16$ and $d=20$.
+
+\subsection{Methods and evaluation}
+
+We compare three residual pipelines.
+\begin{itemize}
+\item \texttt{detrend}: only an intercept and a linear trend are removed. This
+is the baseline that leaves the season in the series.
+\item \texttt{adaptive}: the proposed gated multi-harmonic estimator, with
+chirp phase from the global grid, harmonic order from blocked
+cross-validation, and the red-noise surrogate gate.
+\item \texttt{shape-oracle}: an upper bound that projects off the true
+seasonal shape directly. It removes the season without estimating it.
+\end{itemize}
+We also use a \texttt{phase-oracle} variant in Section~\ref{sec:oracle}, which
+is given the true phase and still selects the harmonic order by
+cross-validation. Discovery uses PCMCI+ with ParCorr, $\tau_{\max}=2$, and
+$\mathrm{pc\_alpha}=0.05$. Each discovery call runs under a hard wall-clock
+timeout of $240$ seconds, and a call that exceeds it is marked nonconverged.
+
+We report true positive rate (TPR), false discovery rate (FDR), and structural
+Hamming distance (SHD), with FDR defined as $\mathrm{FP}/(\mathrm{TP}+\mathrm{FP})$
+and SHD as $\mathrm{FP}+\mathrm{FN}$. Because the relevant risk is tail
+behavior, we report both the mean and the distribution of FDR, including its
+median, $95$th percentile, and maximum, instead of only the mean. Results
+aggregate over independent seeds and client lengths.
+
+\subsection{Main results at $d=12$}
+\label{sec:main}
+
+Table~\ref{tab:d12} reports the mean metrics over $20$ units, ten per latent
+setting. Three patterns are stable.
+
+First, the adaptive estimator cuts false discovery sharply relative to
+detrending. Without latent confounders its mean FDR is $0.176$ against $0.696$
+for the baseline, and with two latent confounders it is $0.520$ against
+$0.714$. Second, the gain does not come from sacrificing recall. The adaptive
+TPR is $0.988$ without latents and $0.940$ with latents, both above the
+baseline. Third, the adaptive estimator is close to the shape oracle. Its FDR
+gap to the oracle is $0.021$ without latents and $0.028$ with latents, and
+its TPR matches the oracle to within $0.004$. The SHD tells the same story.
+The adaptive SHD is $5.8$ and $28.6$ against $56.3$ and $61.0$ for the
+baseline.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{PCMCI+ results at $d=12$, averaged over ten units per latent setting.
+Lower FDR and SHD are better, higher TPR is better.}
+\label{tab:d12}
+\begin{tabular}{rrccc}
+\toprule
+$n_{\mathrm{latent}}$ & method & TPR & FDR & SHD \\
+\midrule
+\multirow{3}{*}{0}
+ & detrend  & 0.888 & 0.696 & 56.3 \\
+ & adaptive & 0.988 & 0.176 & 5.8 \\
+ & shape-oracle & 0.992 & 0.155 & 5.0 \\
+\midrule
+\multirow{3}{*}{2}
+ & detrend  & 0.894 & 0.714 & 61.0 \\
+ & adaptive & 0.940 & 0.520 & 28.6 \\
+ & shape-oracle & 0.943 & 0.492 & 25.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The tail reading agrees with the mean. Across the $d=12$ units, the adaptive
+FDR has median $0.372$, $95$th percentile $0.604$, and maximum $0.606$. The
+baseline reaches $0.706$, $0.765$, and $0.774$ at the same positions, and the
+shape oracle reaches $0.362$, $0.533$, and $0.574$. On every identifiable
+unit the adaptive FDR is strictly below the baseline, a paired win rate of
+$100\%$.
+
+\subsection{The fitted phase equals the oracle phase}
+\label{sec:oracle}
+
+The main table shows that adaptive decomposition is close to the shape oracle.
+A stricter question is whether the phase search itself introduces any error.
+We run a controlled ablation with four layers on the same semi-synthetic
+system: shape oracle, phase oracle with cross-validated harmonic order, a
+fixed single-harmonic order $H=3$, and the fully adaptive estimator.
+
+The decisive result is that the adaptive estimator and the phase oracle are
+identical run by run. Across all runs, TPR, FDR, and SHD agree on $100\%$ of
+the runs for every metric, with a maximum difference of zero. The estimated
+chirp phase has zero error relative to the true phase. The phase search
+therefore adds no cost. The remaining error has a clear three-part
+attribution. The phase component is zero. The largest component is the
+finite-harmonic approximation of the non-sinusoidal shape, a physical
+limitation that accounts for most of the residual FDR. The small FDR that
+remains even for the shape oracle is produced by the ParCorr test itself,
+while its TPR stays at one.
+
+A fixed order is not equivalent to the adaptive one. The fixed $H=3$ pipeline
+has a higher mean FDR than the cross-validated adaptive estimator, which
+confirms that the blocked cross-validation of Section~\ref{sec:cvH} is doing
+work rather than merely reproducing a preset order.
+
+\subsection{Period applicability and the Nyquist boundary}
+\label{sec:period}
+
+We next ask where the method stops working as the base period changes. The
+initial hypothesis was that FDR degrades as the period shortens and that a
+turning point exists. The experiment falsifies this hypothesis. Over base
+periods from $4$ to $30$, FDR shows no significant monotone relationship with
+the period (Spearman correlation $-0.335$, $p=0.174$), and the adaptive FDR
+stays in a narrow band, roughly $0.6$ to $0.7$, while TPR stays between
+$0.98$ and $1.00$ over most of the range. The adaptive estimator and the
+phase oracle again agree on $100\%$ of the runs.
+
+The Nyquist limit is a hard boundary, but its consequence is mild. At the
+shortest periods, $4$ to $7$, the admissible harmonic order is constrained by
+$H\leq\lfloor p_0/2\rfloor$, and the mean FDR rises by only about $0.05$
+relative to longer periods. The dominant source of FDR is the shape
+approximation error, which is independent of the period, rather than the
+period itself.
+
+\subsection{Nonlinear testing with CMIknn}
+\label{sec:cmiknn}
+
+ParCorr is a linear test. To check that the ordering is not specific to
+linear partial correlation, we repeat the analysis with CMIknn, a
+permutation-based nonlinear conditional mutual information test, on nonlinear
+mechanisms that use $\tanh$, quadratic, and ReLU links. The decomposition
+layer is unchanged; only the conditional independence test is replaced.
+
+Table~\ref{tab:cmiknn} shows that the advantage holds under nonlinear testing
+and is more pronounced. The mean FDR decreases monotonically from $0.685$
+under detrending to $0.361$ under the adaptive estimator and $0.138$ under the
+shape oracle. The paired win rate of the adaptive estimator over detrending
+is $100\%$, and CMIknn is overall stronger than ParCorr on these nonlinear
+mechanisms.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{CMIknn results on nonlinear mechanisms, averaged over independent
+runs.}
+\label{tab:cmiknn}
+\begin{tabular}{lccc}
+\toprule
+method & TPR & FDR & SHD \\
+\midrule
+detrend       & 0.650 & 0.685 & 10.65 \\
+adaptive      & 0.833 & 0.361 & 4.10 \\
+shape-oracle  & 0.833 & 0.138 & 2.05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We report the limitation of this check honestly. The CMIknn TPR has a ceiling
+of $0.833$, and the same lag-two purely quadratic edge is missed consistently.
+This is a power boundary of the test and not a failure of the decomposition,
+because the shape oracle reaches the same TPR. CMIknn is also expensive, so
+the nonlinear analysis uses a smaller set of runs and serves as an
+independent cross-check, while the full assessment relies on ParCorr.
+
+\subsection{Real-data qualitative checks}
+\label{sec:real}
+
+Semi-synthetic data provide a known graph but an imposed setting. We also run
+the pipeline on two real datasets that have no ground-truth DAG. These checks
+answer only whether the method runs stably and reproduces domain-plausible
+edges, and they do not support graph-accuracy claims.
+
+The first dataset is the PRSA2017 Beijing air quality record at the
+Aotizhongxin station, with $35{,}064$ hourly observations and six core
+variables, split into eight contiguous windows. The pipeline is run
+independently in each window. The core self-lag edges reproduce in all eight
+windows, which shows that the output is not random noise. Decomposition
+weakens several contemporaneous edges that involve seasonal variables,
+including O3, TEMP, and PRES, and the chemically grounded lagged
+NO2-to-O3 link becomes clearer. The total number of edges does not decrease,
+so without a ground truth we cannot claim that the real graph is more
+accurate.
+
+The second dataset is the UCI bike-sharing hourly record, with $17{,}379$
+observations and six variables, again split into eight windows. The result is
+consistent. Self-lag edges reproduce in all eight windows, the total edge
+count is essentially unchanged, and decomposition changes the edge structure
+in both directions. Without a ground truth, the removal of a seasonal
+collinear link cannot be distinguished from the weakening of a genuine
+relationship, so we do not claim a strict improvement.
+
+Across both real datasets the honest conclusion is mild and neutral. The
+method is stable and reproducible, and some domain directions are plausible,
+but there is no evidence that the final real graph is more accurate. We
+therefore restrict the claim to mechanism-preserving decomposition quality
+and the controlled semi-synthetic advantage, and we do not extend it to
+real-world graph accuracy.
+
+\subsection{Scope and limitations}
+\label{sec:limitation}
+
+The scale experiment covers $60$ units across $d\in\{12,16,20\}$, two latent
+settings, two client lengths, and five seeds. It exposes a hard boundary of
+the downstream discovery algorithm rather than of the decomposition. The
+units fall into three classes. Forty-four units ($73.3\%$) are identifiable
+by PCMCI+. On these units the adaptive FDR beats detrending with a paired
+win rate of $100\%$, and the mean FDR gap to the shape oracle is $0.052$.
+Fifteen units ($25.0\%$) are pathological: the skeleton cannot be sparsified
+by any conditional independence test, the shape oracle TPR falls below $0.2$,
+and the three methods return nearly identical numbers. One unit ($1.7\%$)
+does not converge and is terminated at the $240$-second timeout for all three
+methods.
+
+The root cause is the worst-case complexity of the PCMCI+ skeleton on graphs
+that no conditional independence test can thin out. When a contemporaneous
+clique leaves many neighbors for a node, the skeleton materializes a large
+number of conditioning combinations, and the cost explodes. Because the shape
+oracle fails on the same units, the decomposition layer is not responsible.
+The violated assumption is the causal sufficiency and testability premise of
+PCMCI+ itself.
+
+This motivates an explicit scope restriction. We state the method for systems
+with $d\leq 12$, where every unit is identifiable and the adaptive advantage
+holds on every unit. We do not claim applicability to the high-dimensional,
+unsparsifiable regime, and we report the nonconverged and pathological units
+rather than excluding them. Lifting this boundary would require a discovery
+algorithm with controlled complexity under violated causal sufficiency, which
+we leave to future work.

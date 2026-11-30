@@ -1,0 +1,352 @@
+\section{Methodology}\label{sec:method}
+
+\subsection{Setup and the mechanism-preservation target}
+
+For each variable $i=1,\dots,d$ we observe a univariate seasonal time series
+\begin{equation}
+y_i(t)=m_i(t;\theta_{0,i})+\varepsilon_i(t),\qquad t=1,\dots,n,
+\label{eq:obs}
+\end{equation}
+where $m_i(\cdot;\theta_{0,i})$ is a deterministic seasonal function and
+$\varepsilon_i$ is the mechanism innovation. The innovations across variables
+carry the lagged causal dependence of the system. A decomposition estimates the
+seasonal component and passes a residual $\hat\varepsilon_i$ to a
+constraint-based causal discovery algorithm such as PCMCI+. The target of
+decomposition is therefore not to whiten each series. It is to remove the
+deterministic season while preserving the conditional independence structure
+among the innovations. We call this requirement \emph{mechanism preservation}.
+
+Let the $L^2$ closure of the fitted seasonal model class be
+\begin{equation}
+\mathcal F=\overline{\{m(\cdot;\theta):\theta\in\Theta\}},
+\qquad
+\norm{g}^2=\lim_{n\to\infty}\frac1n\sum_{t=1}^n g(t)^2.
+\label{eq:modelclass}
+\end{equation}
+The nonlinear least squares estimator and its residual are
+\begin{equation}
+\hat\theta_n=\arg\min_{\theta}Q_n(\theta),\qquad
+Q_n(\theta)=\frac1n\sum_{t=1}^n\big(y(t)-m(t;\theta)\big)^2,\qquad
+\hat\varepsilon(t)=y(t)-m(t;\hat\theta_n).
+\label{eq:nls}
+\end{equation}
+The distance from the true season to the fitted model class is the projection
+\begin{equation}
+B_{\mathcal F}(m_0)=\inf_{f\in\mathcal F}\norm{m_0-f}.
+\label{eq:projdistance}
+\end{equation}
+
+\begin{proposition}[Necessary and sufficient condition]
+\label{prop:iff}
+In the deterministic-basis sense, the decomposition preserves the mechanism if
+and only if $B_{\mathcal F}(m_0)=0$. If $m_0\in\mathcal F$, a consistent
+estimator drives the deterministic bias of the residual to zero. If
+$B_{\mathcal F}(m_0)>0$, every estimator satisfies
+\begin{equation}
+\liminf_{n\to\infty}\norm{\hat\varepsilon-\varepsilon}
+\geq B_{\mathcal F}(m_0)>0.
+\label{eq:lowerbound}
+\end{equation}
+\end{proposition}
+
+The linear case in which the nuisance lies in the design column space is the
+special case $B_{\mathcal F}=0$. Proposition~\ref{prop:iff} upgrades that
+sufficient condition to an equivalence and supplies an explicit lower bound
+when preservation fails.
+
+\subsection{Misspecification and the false-edge channel}
+
+When the model class is misspecified, the estimator no longer targets the true
+season. Under identifiability, a compact parameter space, and a uniform law of
+large numbers, it converges to a pseudo-true parameter.
+
+\begin{proposition}[Pseudo-true parameter and bias energy]
+\label{prop:pseudo}
+The misspecified nonlinear least squares estimator converges to
+\begin{equation}
+\hat\theta_n\to\theta^*
+=\arg\min_{\theta}\norm{m_0-m_\theta}^2.
+\label{eq:pseudo}
+\end{equation}
+The innovations do not change $\theta^*$ because they have zero mean and are
+asymptotically orthogonal to the deterministic season. The residual converges
+pointwise to
+\begin{equation}
+\hat\varepsilon(t)\to\varepsilon(t)+d(t),\qquad
+d(t)=m_0(t)-m(t;\theta^*),\qquad
+\norm{d}=B_{\mathcal F}(m_0).
+\label{eq:bias}
+\end{equation}
+\end{proposition}
+
+The irreducible bias $d$ is a smooth, strongly autocorrelated signal. In our
+chirp experiments its lag-one autocorrelation ranges from $0.72$ to $0.96$.
+
+\begin{proposition}[Lagged false-edge channel]
+\label{prop:channel}
+A lagged conditional independence test mistakes the autocorrelation and the
+lagged cross-correlation of the bias for lagged causal links. This is the
+dominant channel of false edges under misspecification. Contemporaneous bias
+terms from variables with distinct base frequencies are nearly orthogonal, so
+the induced errors are predominantly lagged links rather than contemporaneous
+ones.
+\end{proposition}
+
+We make this channel computable. For a lagged ParCorr test of
+$X=(i,-\tau)$ against $Y=(j,0)$ conditioned on a set $Z$, let $M_Z$ denote the
+Frisch-Waugh residual operator, the orthogonal projection off the linear span
+of the conditioning variables. The partial correlation is evaluated on the
+projected variables,
+\begin{equation}
+\rho(X,Y\mid Z)=\frac{\langle M_Zx_X,M_Zx_Y\rangle}
+{\|M_Zx_X\|\,\|M_Zx_Y\|}.
+\label{eq:fwl}
+\end{equation}
+
+\begin{proposition}[Bias bound on the test statistic]
+\label{prop:parcorr}
+Suppose the tested edge is absent, so that the innovations satisfy
+$\langle M_Z\varepsilon_X,M_Z\varepsilon_Y\rangle=0$ in population, and write
+the observed nodes as $x_X=\varepsilon_X+d_X$ and $x_Y=\varepsilon_Y+d_Y$.
+Because the innovations have zero mean and are orthogonal to the deterministic
+bias, the systematic component of the statistic is governed by the bias. By the
+Cauchy-Schwarz inequality and the nonexpansiveness of orthogonal projection,
+\begin{equation}
+\big|\rho(X,Y\mid Z)\big|
+\leq\frac{\|M_Zd_X\|\,\|M_Zd_Y\|}
+{\sigma_{X\mid Z}\,\sigma_{Y\mid Z}}
+\leq\frac{\|d_X\|\,\|d_Y\|}
+{\sigma_{X\mid Z}\,\sigma_{Y\mid Z}},
+\label{eq:parcorrbound}
+\end{equation}
+where $\sigma_{X\mid Z}=\|M_Z\varepsilon_X\|/\sqrt{n}$ is the conditional
+standard deviation, and the finite-sample statistic differs from this
+population value by an $O_p(n^{-1/2})$ sampling term.
+\end{proposition}
+
+Equation~\eqref{eq:parcorrbound} ties the false-edge channel directly to the
+bias energy of Proposition~\ref{prop:pseudo}: the bound is computable from the
+structural parameters and shrinks to zero precisely when the model class
+contains the true season. It is a worst-case bound and does not rely on the
+near-orthogonality noted in Proposition~\ref{prop:channel}.
+
+\subsection{Adaptive chirp decomposition for drifting periodicity}
+\label{sec:chirp}
+
+A fixed-frequency season has constant period. Under periodic drift the local
+period itself changes over time. We use a chirp model whose period drift has a
+curvature parameter,
+\begin{equation}
+p(t;p_0,r,q)=p_0\left(1+r\left(\frac{t}{n}\right)^q\right),
+\label{eq:instperiod}
+\end{equation}
+where $p_0$ is the base period, $r$ is the drift rate, and $q$ controls how
+the drift is distributed over the record. The choice $q=1$ gives linear
+period drift, $q<1$ front-loads the drift, and $q>1$ back-loads it. The
+accumulated phase is
+\begin{equation}
+\phi(t;p_0,r,q)=2\pi\sum_{s=1}^t\frac{1}{p(s;p_0,r,q)}.
+\label{eq:phase}
+\end{equation}
+A single sinusoid cannot represent a non-sinusoidal seasonal shape. We use
+$H$ harmonics of the same phase, giving the regression design
+\begin{equation}
+D_{p_0,r,q,H}(t)=\big[1,\ t,\ \sin\phi(t),\ \cos\phi(t),\dots,
+\sin(H\phi(t)),\ \cos(H\phi(t))\big]^\top,
+\label{eq:multidesign}
+\end{equation}
+where every harmonic shares the same chirp phase and only its amplitude and
+phase offset are free. For any fixed quadruple $(p_0,r,q,H)$ the remaining
+coefficients are linear, so they are estimated in closed form by ordinary
+least squares,
+\begin{equation}
+\hat\beta(p_0,r,q,H)=\arg\min_{\beta}\sum_{t=1}^n
+\big(y(t)-D_{p_0,r,q,H}(t)^\top\beta\big)^2.
+\label{eq:innerols}
+\end{equation}
+The nonlinear phase parameters are selected by global grid search,
+\begin{equation}
+(\hat p_0,\hat r,\hat q)=\arg\min_{(p_0,r,q)\in\mathcal G}
+\operatorname{RSS}(p_0,r,q,H),
+\qquad
+\mathcal G=\{4,5,\dots,60\}\times\{0,0.05,\dots,1.50\}\times\mathcal Q,
+\label{eq:grid}
+\end{equation}
+where the curvature grid is
+$\mathcal Q=\{0.5,0.75,1,1.25,1.5,2,2.5,3\}$, and the harmonic order is chosen
+separately by the cross-validation rule of Section~\ref{sec:cvH}.
+This profiling structure avoids the failure mode of a generic nonlinear
+optimizer, which requires a good initial guess. A drifting chirp has a diffuse,
+band-like spectrum rather than a narrow spectral line, so a spectral estimate
+cannot provide a reliable starting value. The grid also contains $r=0$, which
+recovers a stationary harmonic fit as a special case.
+
+Let $R(p_0,r,q)$ denote the population risk, the limit of the mean squared
+residual, and let $(p_0^\star,r^\star,q^\star)$ be its continuous minimizer
+over the compact parameter space. With grid spacings $\Delta p_0=1$ and
+$\Delta r=0.05$, and treating the curvature grid as a third discrete axis,
+write its covering radius as
+\begin{equation}
+\delta_G=\tfrac12\sqrt{\Delta p_0^2+\Delta r^2}.
+\label{eq:covering}
+\end{equation}
+
+\begin{assumption}[Risk regularity]
+\label{ass:grid}
+For a fixed harmonic order, the design map $(p_0,r,q)\mapsto D_{p_0,r,q,H}$
+is Lipschitz in $L^2$, so $R$ is Lipschitz on the compact set with constant
+$L_R$, and in a neighborhood of the minimizer the risk satisfies quadratic
+growth,
+$R(\theta)-R(\theta^\star)\geq\mu\|\theta-\theta^\star\|^2$ for some $\mu>0$.
+\end{assumption}
+
+\begin{proposition}[Grid profiling error]
+\label{prop:grid}
+Let $(\hat p_0,\hat r,\hat q)$ minimize the risk on the discrete grid. Then
+\begin{equation}
+R(\hat p_0,\hat r,\hat q)-R(p_0^\star,r^\star,q^\star)\leq L_R\delta_G,
+\label{eq:gridrisk}
+\end{equation}
+and under quadratic growth,
+\begin{equation}
+\|(\hat p_0,\hat r,\hat q)-(p_0^\star,r^\star,q^\star)\|
+\leq\sqrt{\frac{L_R\delta_G}{\mu}}.
+\label{eq:gridparam}
+\end{equation}
+By stability of orthogonal projections under a subspace perturbation, the
+residual bias energy obeys the same order,
+$\|\hat\varepsilon_G-\varepsilon^\star\|
+\leq C_p\sqrt{L_R\delta_G/\mu}$.
+\end{proposition}
+
+The first bound needs only Lipschitz continuity and shows that the prediction
+risk of the grid estimator is within $O(\delta_G)$ of the continuous optimum.
+The parameter and residual bounds additionally use identifiability through
+quadratic growth, giving an $O(\sqrt{\delta_G})$ rate. Refining either grid
+spacing drives all three quantities to zero.
+
+\subsection{Adaptive harmonic order by blocked cross-validation}
+\label{sec:cvH}
+
+The harmonic order $H$ controls the trade-off between shape approximation and
+overfitting. A larger $H$ always lowers the training residual sum of squares,
+so the training fit cannot choose it. We select $H$ with five-fold blocked
+cross-validation. The time index is split into five contiguous blocks. For
+each candidate $H\in\{1,\dots,5\}$, the phase is held fixed at the grid
+estimate, the linear coefficients are fit on the four training blocks, and the
+held-out residual sum of squares is accumulated over the block left out. We
+select
+\begin{equation}
+\hat H=\arg\min_{H\in\mathcal H(p_0)}\sum_{b=1}^{5}
+\operatorname{RSS}_{\mathrm{holdout},b}(H),
+\label{eq:cvH}
+\end{equation}
+where the admissible set respects the Nyquist limit of the base period,
+\begin{equation}
+\mathcal H(p_0)=\{H\in\{1,\dots,5\}:H\leq \lfloor p_0/2\rfloor\}.
+\label{eq:nyquist}
+\end{equation}
+Blocking rather than random splitting is essential: random folds interleave
+nearby observations, and the smooth seasonal columns on neighboring points
+nearly coincide, so held-out folds leak the seasonal fit. Contiguous blocks
+force the model to predict the season across an unseen interval. The phase is
+estimated once and shared across folds, so the cross-validation chooses only
+the order and does not re-run the nonlinear grid search.
+
+Let $\operatorname{RSS}_0$ denote the residual sum of squares after removing
+only an intercept and a linear trend. The fraction of baseline variance
+explained by the chirp is
+\begin{equation}
+E=\frac{\operatorname{RSS}_0-\operatorname{RSS}(\hat p_0,\hat r,\hat H)}
+{\operatorname{RSS}_0}.
+\label{eq:explained}
+\end{equation}
+
+\subsection{Red-noise surrogate gate}
+\label{sec:gate}
+
+A chirp basis can always be fit, even to a series that contains no coherent
+season. A fixed variance threshold is not sufficient: a strongly autocorrelated
+non-seasonal series yields a non-negligible explained ratio because the smooth
+chirp columns partially track its red-noise structure. We therefore decide
+whether a coherent chirp is present using a phase-randomized surrogate test that
+preserves the autocorrelation.
+
+After linearly detrending the series to obtain $z$, compute its Fourier
+transform $F=\operatorname{rfft}(z)$ and write $F_k=\operatorname{mag}_k
+e^{\mathrm{i}\varphi_k}$. For each surrogate, keep the magnitude spectrum fixed
+and replace the phases by independent uniform draws,
+\begin{equation}
+\widetilde F_k=\operatorname{mag}_k\,e^{\mathrm{i}\widetilde\varphi_k},
+\qquad
+\widetilde\varphi_k\overset{\mathrm{iid}}{\sim}\operatorname{Uniform}(0,2\pi),
+\label{eq:surrogate}
+\end{equation}
+with the zero-frequency component and, for even $n$, the Nyquist component held
+fixed. The inverse transform gives a surrogate with the same power spectrum and
+hence the same autocorrelation, but without coherent phase alignment. We build
+$K$ such surrogates and evaluate the explained ratio $E_k$ of each on the same
+grid. The empirical $p$-value is
+\begin{equation}
+\hat p=\frac{1+\sum_{k=1}^{K}\mathbf 1[E_k\geq E]}{K+1}.
+\label{eq:pval}
+\end{equation}
+The gate accepts the chirp fit when $\hat p<\alpha$ and otherwise returns the
+linearly detrended series. We use $K=100$ and $\alpha=0.01$.
+
+\begin{proposition}[Exact gate level]
+\label{prop:gate}
+Under the null that no coherent season is present, the phase of a red-noise
+series is exchangeable conditional on its magnitude spectrum, and every
+phase-randomized surrogate is drawn from the same conditional distribution.
+The rank of the observed statistic $E$ among $\{E,E_1,\dots,E_K\}$ is therefore
+uniform on $\{1,\dots,K+1\}$, and the empirical $p$-value is super-uniform,
+\begin{equation}
+\Pr_{H_0}\big(\hat p<\alpha\big)\leq\alpha.
+\label{eq:gatelevel}
+\end{equation}
+Under a fixed alternative, the power of the gate converges to one as the
+seasonal signal strength grows.
+\end{proposition}
+
+The gate thus controls the probability of enabling a chirp on a non-seasonal
+red-noise series at level $\alpha$, without requiring a parametric model of the
+noise. At this setting seasonal variables hit the resolution floor while
+non-seasonal autoregressive variables return $p$-values at or above $\alpha$,
+giving zero gate errors in controlled validation. Because every accepted fit
+uses one global design, the residual is a single global linear projection and
+does not incur the local LOESS artifacts associated with STL.
+
+\subsection{Recovery under correct specification}
+
+\begin{proposition}[Asymptotic recovery]
+\label{prop:recovery}
+Suppose $m_0=m_{\theta_0}$, the seasonal map is smooth with full-rank Jacobian
+$g_t=\partial m(t;\theta)/\partial\theta|_{\theta_0}$, and the innovations are
+independent, zero mean, and have finite variance. Then
+\begin{equation}
+\sqrt n(\hat\theta_n-\theta_0)\xrightarrow{d}
+N\!\left(0,\sigma^2 V^{-1}\right),\qquad
+V=\lim_{n\to\infty}\frac1n\sum_{t=1}^n g_tg_t^\top,
+\label{eq:asym}
+\end{equation}
+and the residual satisfies $\hat\varepsilon(t)=\varepsilon(t)+O_p(n^{-1/2})$.
+\end{proposition}
+
+Correctly specified nonlinear least squares is therefore asymptotically
+mechanism preserving. Unlike exact linear projection, it perturbs the zero
+entries of the precision matrix at order $O_p(n^{-1/2})$, and the false
+positives are controlled by the nominal level of the conditional independence
+test rather than vanishing deterministically.
+
+\begin{remark}
+The mathematical tools used here, including function-space projection,
+pseudo-true parameters, asymptotic normality of nonlinear least squares,
+Lipschitz and quadratic-growth analysis of a profiled estimator,
+Cauchy-Schwarz bounds on a Frisch-Waugh statistic, and the randomization-test
+level, are standard $M$-estimation and testing theory. The contribution of this
+work is to specialize them to the question of how seasonal misspecification
+damages time-series causal discovery, to obtain a bias quantity and a test-statistic
+bound computable from the structural parameters, and to pair the analysis with a
+gated adaptive estimator that restores the correct model class.
+\end{remark}
