@@ -156,10 +156,11 @@ shape oracle         & 0.967 & 0.324 & 0.574 & 4.2 \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/baseline_fdr_boxplot.png}
-\caption{FDR distribution over the twenty units for each pipeline. The four
-competitive seasonal methods cluster with detrending near $0.7$, while the
-adaptive estimator overlaps the shape oracle.}
+\includegraphics[width=0.92\textwidth]{figures/baseline_fdr_ecdf.png}
+\caption{Empirical cumulative distribution of FDR over the twenty units for
+each pipeline. The five competitive methods rise only on the right, near
+$0.7$, while the adaptive estimator and the shape oracle accumulate on the
+left, so a larger share of their units stay below any given FDR threshold.}
 \label{fig:competitive}
 \end{figure}
 
@@ -295,10 +296,12 @@ independent cross-check, while the full assessment relies on ParCorr.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.9\textwidth]{figures/pkg5_fdr_boxplot.png}
+\includegraphics[width=0.92\textwidth]{figures/pkg5_pointrange.png}
 \caption{FDR across decomposition levels and conditional independence tests
-on the nonlinear chain. The adaptive decomposition lowers FDR under both
-tests, and CMIknn is stronger overall.}
+on the nonlinear chain. White circles mark the median, thick bars the
+interquartile range, thin whiskers the 5th to 95th percentiles, and faint dots
+the individual runs. Adaptive decomposition lowers FDR under both tests, and
+CMIknn is stronger overall.}
 \label{fig:cmiknn}
 \end{figure}
 
