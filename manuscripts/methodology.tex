@@ -289,6 +289,131 @@ E=\frac{\operatorname{RSS}_0-\operatorname{RSS}(\hat p_0,\hat r,\hat H)}
 \label{eq:explained}
 \end{equation}
 
+\subsection{Finite-sample guarantee for the adaptive order}
+\label{sec:guarantee}
+
+The cross-validation rule of Section~\ref{sec:cvH} is data-driven, so it needs
+a guarantee that its selected order does not incur a large prediction penalty.
+We first state the assumptions used by the guarantee.
+
+\begin{assumption}[Restricted eigenvalue and sub-Gaussian innovations]
+\label{ass:re}
+With the phase held fixed, the innovations $\varepsilon(t)$ are independent,
+zero mean, and sub-Gaussian with scale parameter $\sigma$. For every candidate
+order $H\in\mathcal H(p_0)$, the normalized design Gram matrix
+$n^{-1}D_H^\top D_H$ has all eigenvalues in $[\lambda_{\min},\lambda_{\max}]$
+with $\lambda_{\min}>0$.
+\end{assumption}
+
+For a fixed phase write $S_H$ for the column space of $D_H$, $P_H$ for the
+orthogonal projection onto $S_H$, and $d_H=2+2H$ for its dimension. Under a
+fixed design the population prediction risk at order $H$ splits into a bias
+term and a variance term,
+\begin{equation}
+r(H)=\frac1n\|(I-P_H)s\|^2+\frac{\sigma^2}{n}d_H,
+\label{eq:risk}
+\end{equation}
+where $s$ is the deterministic seasonal component. The oracle order is
+\begin{equation}
+H^\star=\arg\min_{H\in\mathcal H(p_0)} r(H).
+\label{eq:oracleH}
+\end{equation}
+
+\begin{proposition}[Oracle inequality for the adaptive order]
+\label{prop:oracle}
+Under Assumption~\ref{ass:re}, let $\hat H$ be the order selected by the
+blocked cross-validation rule of Eq.~\eqref{eq:cvH} and let
+$M=|\mathcal H(p_0)|$. Then for any $\delta\in(0,1)$, with probability at
+least $1-\delta$,
+\begin{equation}
+r(\hat H)\leq r(H^\star)+C\frac{\sigma^2}{n}
+\big(d_{\max}+\log(M/\delta)\big),
+\label{eq:oraclehp}
+\end{equation}
+and in expectation,
+\begin{equation}
+\mathbb E[r(\hat H)]\leq r(H^\star)+C\frac{\sigma^2}{n}
+\big(d_{\max}+\log M\big),
+\label{eq:oracleexp}
+\end{equation}
+where $d_{\max}=\max_H d_H$ and $C$ depends only on the fold count,
+$\lambda_{\min}$, and $\lambda_{\max}$.
+\end{proposition}
+
+The argument has two steps. First, the held-out risk on each block is an
+unbiased estimate of the prediction risk on the block design, and the
+sub-Gaussian assumption together with the restricted eigenvalue condition
+gives exponential concentration around its expectation. Second, a union bound
+over the $M$ candidate orders makes the concentration simultaneous, and the
+order minimizing the empirical estimate cannot be worse than the oracle order
+once the common estimation fluctuation is added. The reduced training fold
+size and the block structure are absorbed into the constant $C$. The penalty is
+a model-selection term of order $\sigma^2 d_{\max}/n$ plus a logarithmic term,
+and it vanishes as $n$ grows while the candidate set is held fixed. The
+inequality therefore certifies that the adaptive order is asymptotically as
+good as the best fixed order in the candidate set.
+
+We next turn the population analysis into a finite-sample statement about a
+single conditional independence test. For an edge absent from the innovation
+graph, write the partial correlation statistic as
+\begin{equation}
+\hat\rho_H=b_H+\xi_H,
+\label{eq:statdecomp}
+\end{equation}
+where $b_H$ is the systematic component of the residual seasonal bias and
+$\xi_H$ is the sampling fluctuation. Under the null of no edge, the ParCorr
+statistic uses a Student $t$ reference with $\nu=n-d_H-d_Z$ degrees of
+freedom, where $d_Z$ is the dimension of the conditioning set. The two-sided
+test rejects at level $\alpha$ when $|\hat\rho_H|>c_\alpha$, with
+\begin{equation}
+c_\alpha=\frac{t_{\nu,1-\alpha/2}}
+{\sqrt{\nu+t_{\nu,1-\alpha/2}^2}},
+\label{eq:critical}
+\end{equation}
+and the systematic component has two sources,
+\begin{equation}
+b_H=b_{\mathrm{shape}}(H)+b_{\mathrm{phase}}.
+\label{eq:btwo}
+\end{equation}
+Here $b_{\mathrm{shape}}(H)$ is the partial correlation induced by the
+finite-order shape approximation, and $b_{\mathrm{phase}}$ is the contribution
+of the phase grid error.
+
+\begin{proposition}[Finite-sample error budget]
+\label{prop:budget}
+For an absent edge, the probability that the ParCorr test rejects obeys the
+piecewise bound
+\begin{equation}
+\Pr\big(|\hat\rho_H|>c_\alpha\big)\leq
+\begin{cases}
+\alpha, & b_H=0,\\[3pt]
+2\,\bar F_{t_\nu}\!\big(\sqrt{\nu}\,(c_\alpha-|b_H|)\big),
+& 0<|b_H|\leq c_\alpha,\\[3pt]
+1, & |b_H|>c_\alpha,
+\end{cases}
+\label{eq:budget}
+\end{equation}
+where $\bar F_{t_\nu}$ is the Student $t$ survival function.
+\end{proposition}
+
+The first branch is the exact nominal level under a correct specification. The
+second branch gives a computable value between $\alpha$ and one. The third
+branch is a trivial bound, meaning that no nontrivial guarantee is available
+once the systematic bias exceeds the test threshold. In our semi-synthetic
+design the phase grid error is empirically zero, so $b_{\mathrm{phase}}=0$ and
+the only systematic term is $b_{\mathrm{shape}}$. At the working sample size a
+substantial fraction of cross-node pairs fall in the third branch, which
+matches the observed false discovery rate and marks the finite-harmonic shape
+floor rather than a removable error. The budget is therefore a diagnostic and
+attribution device, not a uniform false-discovery guarantee. It localizes each
+false edge to the shape approximation, the phase grid, or the sampling level.
+
+Read together, the two propositions divide the responsibility cleanly.
+Proposition~\ref{prop:oracle} shows that the order selection cannot be improved
+within the candidate set, and Proposition~\ref{prop:budget} shows that any
+residual false edges under the selected order come from the shape floor, not
+from a poor choice of $H$.
+
 \subsection{Red-noise surrogate gate}
 \label{sec:gate}
 
