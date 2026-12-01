@@ -2,65 +2,126 @@
 \label{sec:intro}
 
 Periodic or seasonal time series arise across climate monitoring, energy grids,
-ecology, and industrial sensing. Recovering the causal structure of such data
-with constraint-based methods has become a practical workflow: the PCMCI
-family runs a sequence of conditional independence tests to reconstruct lagged
-and contemporaneous links while controlling the false edges induced by strong
-autocorrelation \cite{runge2019pcmci,runge2020pcmcip}. Two surveys
-\cite{assaad2022,gong2024} organize the broader landscape of these algorithms
-and their assumptions. A common premise is that the input is stationary and
-has already been suitably preprocessed.
+ecological observation, and industrial sensing. The variables in such data are
+not independent; they couple to one another through time-lagged effects. The
+central question is not whether two variables move together, but which one
+drives the other, since this underpins scientific explanation, intervention,
+and control. Observational data are not controlled experiments. Autocorrelation,
+common driving factors, and changing distributions all introduce statistical
+dependence. Separating genuine causation from spurious association within this
+dependence is the core problem of time-series causal discovery.
 
-That premise is fragile on real seasonal data. The period of a seasonal
-process often drifts over time rather than staying at a fixed constant, which
-makes the series nonstationary. Classical seasonal decomposition, including
-the fixed-period Loess STL procedure \cite{cleveland1990}, cannot align its
-repeating template with a drifting period, so the residual retains periodic
-correlation. As noted in prior work \cite{runge2018}, unmodelled trends and
-seasons drive the reconstructed graph toward full connectivity. Empirical
-evidence \cite{krich2020} shows that periodic nonstationarity raises the
-false edge rate under PCMCI. The residual bias is strongly autocorrelated,
-and the lagged independence tests interpret its autocorrelation as lagged
-causal dependence.
+Research on this problem falls into four directions. The main branch is causal
+structure learning. Constraint-based methods such as the PCMCI family recover
+structure through conditional independence tests
+\cite{runge2019pcmci,runge2020pcmcip}, score-based methods select a model
+under an acyclicity constraint \cite{pamfil2020}, functional and
+Granger-causal methods build on predictive dependence \cite{tank2022}, and
+nonparametric approaches use state-space reconstruction \cite{sugihara2012}.
+Independence testing supplies the statistical support for structure learning,
+and its behavior under strong autocorrelation and nonlinearity determines
+whether the inferred graph is reliable \cite{runge2018cmi}. A separate line of
+work studies robustness when the assumptions fail, including latent
+confounders \cite{gerhardus2020}, irregular sampling \cite{cheng2023cuts}, and
+nonstationary drift. Preprocessing and seasonal decomposition remove
+deterministic seasonal components before the causal analysis. The first three
+directions largely assume a stationary, suitably preprocessed input.
+Preprocessing has instead been treated as a secondary engineering step,
+developed mainly within statistical forecasting and rarely connected to causal
+discovery. This paper targets that intersection: the decomposition of
+nonstationary seasonal series, with a focus on smooth periodic drift.
 
-Whether the decomposition preserves the underlying causal mechanism has long
-been treated as a secondary preprocessing detail, and it lacks a computable
-criterion. Existing discovery methods either leave the season in the series or
-inherit a fixed-period assumption, while a fully data-driven adaptive
-decomposition has little finite-sample support. A probabilistic chirp
-estimator \cite{zhao2023} addresses drifting periodicity but is not connected
-to causal discovery, and a nonlinear independence test \cite{runge2018cmi}
-still expects a clean residual as its input.
+This direction has accumulated useful results, but its limits are clear.
+Seasonal decomposition is already mature. Loess-based STL and its robust,
+multi-period variants are widely used
+\cite{cleveland1990,wen2019,bandara2025}, and fixed harmonic regression
+separates multi-scale periodic signals in environmental series
+\cite{brahmey2024}. These methods assume a fixed period. When the period drifts
+slowly, the fixed template cannot align and the residual retains periodic
+correlation. A Gaussian-process chirp estimator captures the instantaneous
+frequency and reports posterior uncertainty \cite{zhao2023}, yet it is not
+linked to downstream causal discovery. Existing work on nonstationary causation
+partitions the series into discrete regimes to handle abrupt distribution
+changes \cite{mameche2025}, and does not describe smooth periodic drift. Prior
+studies note that unmodelled trends and seasons push the reconstructed graph
+toward full connectivity \cite{runge2018} and raise the false edge rate
+\cite{krich2020}, but this observation remains largely an empirical warning.
+Three problems are left open. No computable criterion states under what
+conditions a decomposition preserves the underlying mechanism. No operational
+analysis attributes residual false edges to decomposition error. Data-driven
+harmonic order selection lacks finite-sample guarantees. Mechanism preservation
+has long been accepted as a default premise rather than tested, which is the
+entry point of this paper.
 
-In this paper we first formalize the effect of seasonal preprocessing and then
-give an adaptive estimator with a stated scope. We characterize mechanism
-preservation through the projection distance of the true season onto the fitted
-model class and derive a computable channel from misspecification to false
-edges. We then propose an adaptive multi-harmonic decomposition: the chirp
-phase is located by global grid profiling with an inner least squares
-step, multiple harmonics share that phase, the harmonic order is selected by
-blocked cross-validation under the Nyquist constraint, and a red-noise
-surrogate gate decides whether a coherent season is present. The residual is
-passed to PCMCI+. Because no ground-truth graph is observable on real data,
-evaluation uses a semi-synthetic design that retains a real seasonal skeleton
-and imposes a known causal chain with controlled drift and latent confounders.
+We turn mechanism preservation from a default premise into a computable,
+testable problem. The assumptions are stated explicitly. The periodic drift
+follows a parametric chirp model, the innovations are sub-Gaussian, the design
+matrix satisfies a restricted eigenvalue condition, the evaluation uses
+identifiable semi-synthetic units, and the number of variables does not exceed
+twelve. On this basis we propose a mechanism-preserving adaptive multi-harmonic
+decomposition. The chirp phase is obtained by global grid profiling, while the
+amplitude and phase coefficients inside the grid use linear least squares.
+Multiple harmonics share one phase, and the harmonic order is selected by
+blocked cross-validation under the Nyquist constraint. A phase-randomized gate,
+calibrated against red-noise surrogates, decides whether a coherent seasonal
+component is present; if the gate does not pass, the method returns only a
+linear detrending. The residual is then passed to PCMCI+
+\cite{runge2020pcmcip}, and the independence test can be switched between
+linear partial correlation and nearest-neighbor conditional mutual information
+\cite{runge2018cmi}.
 
-The contributions are as follows.
+We give results on both the theoretical and empirical sides. On the theory
+side, mechanism preservation is equivalent to a zero projection distance of
+the true season onto the fitted model space, and a pseudo-true parameter
+attributes misspecification bias to a verifiable energy term. We provide a
+computable channel from misspecification to lagged false edges and a
+finite-sample error budget, which localizes each false edge to the shape
+approximation, the phase grid, or sampling fluctuation. For adaptive order
+selection, an oracle inequality characterizes the finite-sample excess risk.
+On the empirical side, real data have no observable ground-truth graph. We
+therefore use a semi-synthetic design that keeps the seasonal skeleton of real
+electricity data, adds a known causal graph, and introduces controlled drift
+and latent variables. On the identifiable $d=12$ units, the adaptive method
+beats linear detrending with a paired win rate of $100\%$, performs close to a
+shape oracle, and reproduces the phase oracle run by run with zero phase
+error. A permutation-based nonlinear conditional independence test gives the
+same ordering, and two real-data checks confirm stability and reproducibility.
+Two limits should be stated. The error budget is a diagnostic and attribution
+framework, not a uniform false-discovery guarantee, and semi-synthetic results
+do not directly imply a more accurate graph on real data. In the $60$-unit
+scale experiment, PCMCI+ fails on units whose skeleton no conditional
+independence test can thin out, so we restrict the scope to at most twelve
+variables. Overall, these results give the preprocessing step a formal
+criterion and an error attribution, and build a computable link between
+seasonal decomposition and causal discovery.
+
+The main contributions are as follows.
 \begin{enumerate}
-\item A computable mechanism-preservation criterion based on the projection
-distance, together with a pseudo-true parameter analysis that attributes
-misspecification bias to a verifiable energy term.
-\item A computable false-edge channel and a finite-sample error budget that
-localize each residual false edge to the shape approximation, the phase grid,
-or sampling, without claiming a uniform false-discovery guarantee.
-\item An adaptive multi-harmonic estimator whose order is governed by an oracle
-inequality, with run-by-run evidence that the fitted phase and order equal the
-corresponding oracles inside a clearly stated operating region.
-\item A four-axis semi-synthetic evaluation covering nonlinear tests, period
-robustness, scale boundaries, and real-data reproducibility, with the scope
-restricted to at most twelve variables and the limits disclosed explicitly.
+\item We turn mechanism preservation from a default premise into a computable,
+testable problem. Preservation is equivalent to a zero projection distance of
+the true season onto the fitted model space, and a pseudo-true parameter
+attributes misspecification bias to a verifiable energy term. Building on this,
+we characterize the computable channel from misspecification to lagged false
+edges and give a finite-sample error budget that localizes false edges without
+claiming a uniform false-discovery guarantee.
+\item We propose a mechanism-preserving adaptive multi-harmonic estimator. The
+chirp phase is obtained by global grid profiling and the harmonic order is
+selected by blocked cross-validation under the Nyquist constraint. An oracle
+inequality characterizes the finite-sample excess risk, and inside the stated
+operating region the fitted order and phase equal the corresponding oracles
+with run-by-run evidence of zero phase error.
+\item We build a four-axis semi-synthetic evaluation and state its scope
+explicitly. Since real data lack an observable ground-truth graph, the
+evaluation keeps a real electricity seasonal skeleton and adds a known graph,
+controlled drift, and latent variables. It covers nonlinear tests, period
+robustness, scale boundaries, and real-data reproducibility. On the
+identifiable $d=12$ units the method beats linear detrending with a $100\%$
+paired win rate and approaches the shape oracle, while the scope is restricted
+to at most twelve variables.
 \end{enumerate}
 
-The remainder of the paper is organized as follows. Section~\ref{sec:related}
-reviews related work, Section~\ref{sec:method} develops the methodology, and
-Section~\ref{sec:exp} presents the experiments and the scope boundaries.
+The rest of the paper is organized as follows. Section~\ref{sec:related}
+reviews related work, Section~\ref{sec:method} develops the methodology and
+theory, Section~\ref{sec:exp} presents the experiments and the scope
+boundaries, and Section~\ref{sec:conclusion} concludes the paper. The appendix
+provides supplementary material.
