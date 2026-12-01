@@ -20,6 +20,7 @@ env/
 *.nav
 *.snm
 *.vrb
+*.spl
 
 # OS / editor
 .DS_Store

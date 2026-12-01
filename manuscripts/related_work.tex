@@ -4,37 +4,38 @@
 \subsection{Time-series causal discovery}
 \label{sec:rw-discovery}
 
-Two recent surveys organize the field. \citet{assaad2022} classify methods into
-constraint-based, score-based, and hybrid families and evaluate them across
-synthetic conditions that vary sample size, autocorrelation, and latent
-confounders. \citet{gong2024} separate calibrated multivariate time series
-from event sequences and organize the methods by whether they assume causal
-sufficiency, together with a catalogue of public datasets and evaluation
-metrics.
+Two recent surveys organize the field. The first \cite{assaad2022} classifies
+methods into constraint-based, score-based, and hybrid families and evaluates
+them across synthetic conditions that vary sample size, autocorrelation, and
+latent confounders. The second \cite{gong2024} separates calibrated
+multivariate time series from event sequences and organizes the methods by
+whether they assume causal sufficiency, together with a catalogue of public
+datasets and evaluation metrics.
 
-The constraint-based PCMCI family is the closest line of work.
-\citet{runge2019pcmci} introduce PCMCI, which first selects a conditioning
-set with a fast PC variant and then applies a momentary conditional
-independence test to suppress false edges induced by strong autocorrelation.
-\citet{runge2020pcmcip} extend the framework to contemporaneous links in
-PCMCI+. \citet{gerhardus2020} relax causal sufficiency for autocorrelated
-series with latent confounders in LPCMCI, and \citet{gunther2023} pool
-multiple datasets with auxiliary context variables in J-PCMCI+. The
-independence test is replaceable. A nearest-neighbor estimator of conditional
-mutual information handles nonlinear dependence \citep{runge2018cmi}, and
-\citet{hagedorn2022} accelerate this information-theoretic route on parallel
-hardware without changing the statistical test.
+The constraint-based PCMCI family is the closest line of work. PCMCI
+\cite{runge2019pcmci} first selects a conditioning set with a fast PC variant
+and then applies a momentary conditional independence test to suppress false
+edges induced by strong autocorrelation. PCMCI+ \cite{runge2020pcmcip} extends
+the framework to contemporaneous links. LPCMCI \cite{gerhardus2020} relaxes
+causal sufficiency for autocorrelated series with latent confounders, and
+J-PCMCI+ \cite{gunther2023} pools multiple datasets with auxiliary context
+variables. The independence test is replaceable. A nearest-neighbor estimator
+of conditional mutual information handles nonlinear dependence
+\cite{runge2018cmi}, and a parallel implementation \cite{hagedorn2022}
+accelerates this information-theoretic route without changing the statistical
+test.
 
 Three further families do not build on repeated conditional independence
-tests. \citet{tank2022} encode nonlinear Granger causality with sparse neural
-networks, and \citet{cheng2023cuts} extend neural Granger discovery to
-irregular samples through joint imputation. \citet{pamfil2020} cast dynamic
-structure learning as a continuous score problem with a smooth acyclicity
-constraint, and \citet{hyvarinen2010} identify a structural vector
-autoregression from non-Gaussian innovations. On the nonparametric side,
-\citet{sugihara2012} reconstruct the state space for causal detection in
-complex ecosystems, and \citet{munch2023} review the recent extensions of
-this empirical dynamic modelling approach.
+tests. Sparse neural networks encode nonlinear Granger causality
+\cite{tank2022}, and a neural Granger model extends discovery to irregular
+samples through joint imputation \cite{cheng2023cuts}. A continuous score
+method casts dynamic structure learning as an optimization problem with a
+smooth acyclicity constraint \cite{pamfil2020}, and a structural vector
+autoregression is identified from non-Gaussian innovations
+\cite{hyvarinen2010}. On the nonparametric side, state-space reconstruction
+supports causal detection in complex ecosystems \cite{sugihara2012}, and a
+recent survey reviews extensions of this empirical dynamic modelling approach
+\cite{munch2023}.
 
 These methods target the discovery stage and assume a stationary, suitably
 preprocessed input. They do not specify how a seasonal component should be
@@ -43,17 +44,18 @@ removed, which is the gap addressed in this paper.
 \subsection{Nonstationarity and seasonal confounding}
 \label{sec:rw-nonstat}
 
-\citet{runge2018} states that trends and seasonal components must be removed
+Prior guidance states that trends and seasonal components must be removed
 before independence testing, because unmodelled nonstationarity drives the
-reconstructed graph toward full connectivity. \citet{krich2020} provide direct
-empirical evidence that periodic nonstationarity raises the false edge rate
-under PCMCI, using both semi-synthetic and eddy-covariance data, and call for
-cautious interpretation when the stationarity assumption is violated.
+reconstructed graph toward full connectivity \cite{runge2018}. Direct empirical
+evidence, using both semi-synthetic and eddy-covariance data, shows that
+periodic nonstationarity raises the false edge rate under PCMCI and calls for
+cautious interpretation when the stationarity assumption is violated
+\cite{krich2020}.
 
-\citet{mameche2025} explicitly handle nonstationarity in SPACETIME by
-partitioning the series into discrete regimes under a minimum description
-length score, jointly recovering changepoints and a causal graph across
-multiple contexts. The distinction from our setting is in the mathematical
+SPACETIME explicitly handles nonstationarity by partitioning the series into
+discrete regimes under a minimum description length score, jointly recovering
+changepoints and a causal graph across multiple contexts
+\cite{mameche2025}. The distinction from our setting is in the mathematical
 object used to represent nonstationarity. SPACETIME models discrete regime
 switches, while we model a smooth periodic drift with a chirp and require the
 decomposition to preserve the conditional independence mechanism of the
@@ -63,18 +65,19 @@ answer different forms of nonstationarity.
 \subsection{Seasonal decomposition and harmonic regression}
 \label{sec:rw-decomp}
 
-The classical seasonal methods assume a fixed period. \citet{cleveland1990}
-introduce STL based on Loess smoothing. \citet{wen2019} add robustness for
-long series with level shifts and outliers. \citet{bandara2025} extend STL to
-multiple seasonal periods, \citet{dokumentov2022} frame seasonal-trend
-decomposition as a regression problem, and \citet{taylor2018} build an
-additive business forecasting model with seasonal and holiday terms.
-\citet{brahmey2024} apply fixed harmonic regression to separate seasonal from
-multi-decadal signals in environmental series.
+The classical seasonal methods assume a fixed period. STL introduces
+Loess-based smoothing \cite{cleveland1990}. A robust variant handles long
+series with level shifts and outliers \cite{wen2019}. A multi-period extension
+covers several seasonal cycles \cite{bandara2025}, a regression formulation
+frames seasonal-trend decomposition as a regression problem
+\cite{dokumentov2022}, and an additive business forecasting model includes
+seasonal and holiday terms \cite{taylor2018}. Fixed harmonic regression has
+been used to separate seasonal from multi-decadal signals in environmental
+series \cite{brahmey2024}.
 
-For drifting periodicity, \citet{zhao2023} estimate the chirp instantaneous
-frequency with Gaussian processes expressed as stochastic differential
-equations, together with posterior uncertainty and an error bound.
+For drifting periodicity, a Gaussian-process chirp estimator expressed through
+stochastic differential equations provides the instantaneous frequency with
+posterior uncertainty and an error bound \cite{zhao2023}.
 
 The fixed-period methods leave residual periodic correlation when the period
 drifts, and the probabilistic chirp estimator is not connected to downstream
@@ -85,10 +88,9 @@ blocked cross-validation, and feed the residual to PCMCI+.
 \subsection{Benchmarking and evaluation}
 \label{sec:rw-bench}
 
-\citet{cheng2024causaltime} introduce CausalTime, which generates realistic
-time series with ground-truth graphs by learning the dynamics from real
-observations and then splitting the model into causal, residual, and noise
-terms. We share the semi-synthetic logic but keep a real seasonal skeleton and
+CausalTime generates realistic time series with ground-truth graphs by
+learning the dynamics from real observations and then splitting the model into
+causal, residual, and noise terms \cite{cheng2024causaltime}. We share the semi-synthetic logic but keep a real seasonal skeleton and
 impose controlled drift together with a known causal chain, so that the
 evaluation isolates seasonal misspecification rather than general forecasting
 fidelity. On real data, where no ground-truth graph is observable, we restrict

@@ -1,11 +1,8 @@
-\documentclass[11pt]{article}
+\documentclass[preprint,12pt]{elsarticle}
 
-\usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
-\usepackage{graphicx}
 \usepackage{multirow}
-\usepackage[numbers,sort&compress]{natbib}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
 
@@ -22,13 +19,20 @@
 \newcommand{\eps}{\varepsilon}
 \newcommand{\R}{\mathbb{R}}
 
-\title{Mechanism-Preserving Adaptive Decomposition for\\
-Causal Discovery on Nonstationary Seasonal Time Series}
-\author{Qingsong Cai}
-\date{\today}
+\journal{Neurocomputing}
 
 \begin{document}
-\maketitle
+
+\begin{frontmatter}
+
+\title{Mechanism-Preserving Adaptive Decomposition for Causal Discovery on
+Nonstationary Seasonal Time Series}
+
+\author{Qingsong Cai}
+\affiliation{organization={School of Computer and Artificial Intelligence,
+Beijing Technology and Business University},
+city={Beijing},
+country={China}}
 
 \begin{abstract}
 Decomposition-based causal discovery pipelines remove a seasonal component
@@ -41,10 +45,11 @@ a misspecified decomposition leaves a strongly autocorrelated irreducible
 bias that the lagged independence tests convert into false edges. Motivated
 by this analysis, we propose an adaptive multi-harmonic decomposition for
 drifting periodicity. The chirp phase is obtained by global grid profiling
-with an inner linear least squares step, multiple harmonics share that phase,
-and the harmonic order is selected by blocked cross-validation under the
-Nyquist constraint. A phase-randomized gate calibrated against red-noise
-surrogates decides whether a coherent season is present. Because no
+with an inner least squares step, multiple harmonics share that phase,
+and the harmonic order is chosen by blocked cross-validation under the
+Nyquist constraint, with an oracle inequality on its finite-sample risk. A
+phase-randomized gate calibrated against red-noise surrogates decides whether
+a coherent season is present. Because no
 ground-truth graph is observable on real data, evaluation uses a
 semi-synthetic design that keeps a real electricity seasonal skeleton and
 imposes a known causal graph with controlled drift and latent confounders. On
@@ -52,12 +57,26 @@ the identifiable $d=12$ units the adaptive estimator beats linear detrending
 with a paired win rate of $100\%$, closely matches a shape oracle, and
 reproduces the phase oracle run by run with zero phase error. A
 permutation-based nonlinear conditional independence test confirms the same
-ordering, and two real-data checks verify stable, reproducible behavior
-without claiming a more accurate real graph. We also report the boundary of
-the approach. On a $60$-unit scale experiment, PCMCI+ fails on units whose
-skeleton no conditional independence test can thin out, which motivates an
-explicit scope restriction to systems with at most twelve variables.
+ordering, and two real-data checks verify reproducible behavior without
+claiming a more accurate graph. On a $60$-unit scale experiment, PCMCI+
+fails on units whose skeleton no conditional independence test can thin out,
+which motivates restricting the scope to systems with at most twelve
+variables.
 \end{abstract}
+
+\begin{highlights}
+\item A projection criterion states when seasonal decomposition preserves mechanisms.
+\item A finite-sample error budget ties false edges to decomposition bias.
+\item An adaptive multi-harmonic chirp model selects its order by blocked cross-validation.
+\item On semi-synthetic data the estimator matches the phase oracle run by run.
+\end{highlights}
+
+\begin{keyword}
+causal discovery \sep time series \sep nonstationary seasonality \sep
+adaptive harmonic decomposition \sep PCMCI+ \sep false edges
+\end{keyword}
+
+\end{frontmatter}
 
 \input{introduction}
 \input{related_work}
@@ -66,7 +85,7 @@ explicit scope restriction to systems with at most twelve variables.
 \input{conclusion}
 \input{supplementary}
 
-\bibliographystyle{plainnat}
+\bibliographystyle{elsarticle-num}
 \bibliography{references}
 
 \end{document}
