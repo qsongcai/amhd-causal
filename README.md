@@ -28,7 +28,12 @@ independence structure of the mechanism innovations.
 
 The manuscript proves a mechanism-preservation equivalence tied to the
 projection distance of the true season, and a Frisch-Waugh bound that
-connects misspecification bias to the false-edge channel.
+connects misspecification bias to the false-edge channel. It further
+establishes an end-to-end consistency theorem (Theorem 1): under bounded
+decomposition error, finite-sample concentration of the partial-correlation
+tests, and a test margin condition, the recovered PCMCI+ graph agrees with
+the true causal graph with high probability and converges to it as the sample
+size grows. The full proof, built from six lemmas, is given in the appendix.
 
 ## Repository layout
 
