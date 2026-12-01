@@ -89,3 +89,474 @@ nonconverged   & 1  & 0.017 & all methods stopped at the $240$ s timeout \\
 
 Section~\ref{sec:limitation} gives the attribution of these outcome classes
 and the resulting scope restriction.
+
+\subsection{Proofs of end-to-end consistency}
+\label{app:proofs}
+
+This appendix gives the complete proofs behind Theorem~\ref{thm:main}. We use
+the notation of Section~\ref{sec:endtoend}: the decomposition error is
+$\delta_i=\hat\varepsilon_i-\varepsilon_i$, the Frisch-Waugh operator for a
+conditioning set $Z$ is the orthogonal projection $M_Z=I-P_{\operatorname{span}(Z)}$
+with rank $r_Z$, and the three statistic levels are the population partial
+correlation $\rho$, the finite-sample statistic $R_n$ on the innovations, and
+$\hat R_n$ on the decomposition residuals. The Euclidean norm on $\mathbb R^n$
+is written $\|\cdot\|$, and $\langle\cdot,\cdot\rangle$ is the standard inner
+product.
+
+\begin{lemma}[Composition of the decomposition error]
+\label{lem:one}
+The decomposition error bound $a_n$ in (A5) aggregates four terms: the
+nonlinear least squares recovery term of order $O(n^{-1/2})$ from
+Proposition~\ref{prop:recovery}, the order-selection term of order
+$O(\sigma^2d_{\max}/n)$ from Proposition~\ref{prop:oracle}, the gate error
+probability from Proposition~\ref{prop:gate} that enters $\delta_g$, and the
+grid profiling term of order $O(\sqrt{\delta_G})$ from
+Proposition~\ref{prop:grid}.
+\end{lemma}
+
+\begin{proof}
+The first term is the asymptotic recovery rate under correct specification,
+the second is the model-selection penalty of the oracle inequality, and the
+third is the probability that the surrogate gate enables a chirp on a
+non-seasonal series, which is charged to the global failure budget rather
+than to the deterministic error. For the fourth term, recall from
+Eq.~\eqref{eq:covering} that the profiling covering radius is
+$\delta_G=\tfrac12\sqrt{\Delta p_0^2+\Delta r^2}$, and
+Proposition~\ref{prop:grid} gives a residual bias energy of order
+$\sqrt{\delta_G}$. Combining the four terms yields the bound summarized by
+$a_n$.
+
+The fixed-grid bias must be stated explicitly. With fixed grid spacings
+$\Delta p_0=1$ and $\Delta r=0.05$, the radius $\delta_G$ does not shrink with
+$n$, so the profiling term is a nonvanishing constant bias. For $a_n\to0$ to
+hold, one of the following is required: the grid is refined with $n$ so that
+$\Delta_n\to0$, or the true phase is represented exactly on the grid. The
+finite-sample high-probability claim does not need this condition; it only
+requires $a_n$ to be small on the current grid. This is why the asymptotic
+statement in Theorem~\ref{thm:main} carries the grid condition explicitly.
+\end{proof}
+
+\begin{lemma}[Sensitivity of the partial correlation to decomposition error]
+\label{lem:two}
+Fix an orthogonal projection $M$ with $M^\top=M$ and $M^2=M$, and vectors
+with $u_X=M\varepsilon_X$, $u_Y=M\varepsilon_Y$, $e_X=M\delta_X$,
+$e_Y=M\delta_Y$, and $\hat u_X=u_X+e_X$, $\hat u_Y=u_Y+e_Y$. Suppose
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(P1)] $\|u_X\|,\|u_Y\|\ge\sigma_0\sqrt n$;
+\item[(P2)] $\|\delta_X\|,\|\delta_Y\|\le a_n\sqrt n$;
+\item[(P3)] $a_n<\sigma_0$.
+\end{enumerate}
+Then, with
+$R=\langle u_X,u_Y\rangle/(\|u_X\|\|u_Y\|)$ and
+$\hat R=\langle\hat u_X,\hat u_Y\rangle/(\|\hat u_X\|\|\hat u_Y\|)$,
+\begin{equation}
+|\hat R-R|\le\frac{4a_n}{\sigma_0}.
+\label{eq:lemtwo}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: nonexpansiveness.} For any $v$, since $M(I-M)=0$,
+\[
+\langle Mv,(I-M)v\rangle=\langle v,M(I-M)v\rangle=0,
+\]
+and the Pythagorean identity gives
+$\|v\|^2=\|Mv\|^2+\|(I-M)v\|^2\ge\|Mv\|^2$. Hence $\|Mv\|\le\|v\|$, and
+\[
+\|e_X\|=\|M\delta_X\|\le\|\delta_X\|\le a_n\sqrt n,
+\]
+with the same bound for $e_Y$.
+
+\emph{Step 2: well-definedness.} By (P1), $u_X,u_Y\ne0$. By the reverse
+triangle inequality and Step 1,
+\[
+\|\hat u_X\|\ge\|u_X\|-\|e_X\|
+\ge(\sigma_0-a_n)\sqrt n>0
+\]
+using (P3), and likewise for $\hat u_Y$. Thus both $R$ and $\hat R$ are
+defined.
+
+\emph{Step 3: unit-vector perturbation bound.} For any nonzero $x,y$,
+\begin{equation}
+\left\|\frac{x}{\|x\|}-\frac{y}{\|y\|}\right\|
+\le\frac{2\|x-y\|}{\|x\|+\|y\|}.
+\label{eq:unitvec}
+\end{equation}
+Let $A=\|x\|$, $B=\|y\|$, and let $\theta$ be the angle between them. Then
+\[
+\begin{aligned}
+\left\|\frac{x}{\|x\|}-\frac{y}{\|y\|}\right\|^2&=2(1-\cos\theta),\\
+\|x-y\|^2&=A^2+B^2-2AB\cos\theta.
+\end{aligned}
+\]
+Since both sides are nonnegative, after squaring it suffices to verify
+\[
+\frac{(A+B)^2}{2}(1-\cos\theta)\le\|x-y\|^2.
+\]
+Twice the difference equals
+\[
+2\|x-y\|^2-(A+B)^2(1-\cos\theta)
+=(A-B)^2(1+\cos\theta)\ge0,
+\]
+because $1+\cos\theta\ge0$. This proves Eq.~\eqref{eq:unitvec}.
+
+\emph{Step 4: direction control.} Set
+$p_X=u_X/\|u_X\|$, $\hat p_X=\hat u_X/\|\hat u_X\|$, and analogously for $Y$.
+Then $R=\langle p_X,p_Y\rangle$ and $\hat R=\langle\hat p_X,\hat p_Y\rangle$.
+Applying Eq.~\eqref{eq:unitvec} to $u_X,\hat u_X$,
+\[
+\|\hat p_X-p_X\|
+\le\frac{2\|e_X\|}{\|u_X\|+\|\hat u_X\|}
+\le\frac{2a_n\sqrt n}{\sigma_0\sqrt n}
+=\frac{2a_n}{\sigma_0},
+\]
+using $\|u_X\|+\|\hat u_X\|\ge\|u_X\|\ge\sigma_0\sqrt n$ and
+$2\|e_X\|\le2a_n\sqrt n$. The same bound holds for $Y$.
+
+\emph{Step 5: inner-product split.} Bilinearity gives
+\[
+\hat R-R=\langle\hat p_X-p_X,\hat p_Y\rangle
++\langle p_X,\hat p_Y-p_Y\rangle.
+\]
+Cauchy-Schwarz and $\|p_X\|=\|\hat p_Y\|=1$ yield
+\[
+|\hat R-R|\le\|\hat p_X-p_X\|+\|\hat p_Y-p_Y\|
+\le\frac{2a_n}{\sigma_0}+\frac{2a_n}{\sigma_0}
+=\frac{4a_n}{\sigma_0}.
+\]
+This proves Eq.~\eqref{eq:lemtwo}. The constant $4$ is the safe constant
+obtained directly from this proof; no claim of optimality is made. Since
+$R,\hat R\in[-1,1]$, one always has $|\hat R-R|\le2$, and the bound may be
+written as $\min\{2,4a_n/\sigma_0\}$.
+\end{proof}
+
+\begin{lemma}[Projected finite-sample concentration]
+\label{lem:three}
+Let $(\varepsilon_{Xt},\varepsilon_{Yt})$ be i.i.d. across samples, with
+contemporaneous components allowed to be correlated. Assume zero means,
+variances $\sigma_X^2,\sigma_Y^2$, covariance $\rho\sigma_X\sigma_Y$ with
+$\rho\in(-1,1)$, and normalized marginal sub-Gaussian norms bounded by
+$K\ge1$. Let $M$ be a deterministic orthogonal projection of rank
+$r=\operatorname{rank}(M)$. When a denominator vanishes, set $R_M=0$;
+otherwise define
+\[
+R_M=\frac{\varepsilon_X^\top M\varepsilon_Y}
+{\sqrt{\varepsilon_X^\top M\varepsilon_X}\,
+\sqrt{\varepsilon_Y^\top M\varepsilon_Y}}.
+\]
+With $x=\log(8/\delta)$, if $r\ge4C_0^2K^4x$ for an absolute constant
+$C_0\ge1$, then with probability at least $1-\delta$,
+\begin{equation}
+|R_M-\rho|\le6C_0K^2\sqrt{\frac{x}{r}},
+\label{eq:lemthree}
+\end{equation}
+and
+\begin{equation}
+\|M\varepsilon_X\|\ge\sigma_X\sqrt{\frac r2},
+\qquad
+\|M\varepsilon_Y\|\ge\sigma_Y\sqrt{\frac r2}.
+\label{eq:lemthreenorm}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: standardization.} Set $\xi_t=\varepsilon_{Xt}/\sigma_X$ and
+$\eta_t=\varepsilon_{Yt}/\sigma_Y$, with vectors $\xi,\eta$. Then
+$\mathbb E\xi_t^2=\mathbb E\eta_t^2=1$ and $\mathbb E[\xi_t\eta_t]=\rho$. Since
+$M^\top M=M$, the scale factors cancel and, where the denominator is nonzero,
+\[
+R_M=\frac{\xi^\top M\eta}
+{\sqrt{\xi^\top M\xi}\,\sqrt{\eta^\top M\eta}}.
+\]
+
+\emph{Step 2: expectations of the quadratic forms.} Independence across
+samples and zero means give
+$\mathbb E[\xi_i\xi_j]=\mathbf 1_{\{i=j\}}$ and
+$\mathbb E[\xi_i\eta_j]=\rho\,\mathbf 1_{\{i=j\}}$. Hence
+\[
+\mathbb E[\xi^\top M\xi]=\operatorname{tr}(M)=r,
+\quad
+\mathbb E[\eta^\top M\eta]=r,
+\quad
+\mathbb E[\xi^\top M\eta]=\rho r.
+\]
+
+\emph{Step 3: Hanson-Wright with explicit constants.} The Hanson-Wright
+inequality states that for a vector $W$ with independent zero-mean coordinates
+satisfying $\|W_t\|_{\psi_2}\le K$, there is an absolute constant $c>0$ such
+that for any deterministic $A$,
+\[
+\Pr\big(|W^\top AW-\mathbb E[W^\top AW]|>s\big)
+\le2\exp\!\left[-c\min\left\{
+\frac{s^2}{K^4\|A\|_F^2},\frac{s}{K^2\|A\|_{\mathrm{op}}}\right\}\right].
+\]
+For the rank-$r$ projection, $\|M\|_{\mathrm{op}}=1$ and $\|M\|_F^2=r$. Choose
+$C_0\ge1$ so that $c\min\{C_0^2,C_0\}\ge1$, and set
+$\tau=C_0K^2\sqrt{x/r}$. Taking $s=r\tau=C_0K^2\sqrt{rx}$, under $r\ge x$ both
+arguments of the minimum are at least $x$, so
+\begin{equation}
+\Pr\left(
+\left|\frac{W^\top MW-\mathbb E[W^\top MW]}{r}\right|>\tau
+\right)\le2e^{-x}.
+\label{eq:hwone}
+\end{equation}
+
+\emph{Step 4: polarization for the cross term.} The stacked vector does not
+have independent coordinates because $\xi_t,\eta_t$ may be correlated.
+Define $w_t^\pm=(\xi_t\pm\eta_t)/2$. For each fixed sign, the coordinates are
+independent measurable functions of the independent pairs, have zero mean,
+and satisfy $\|w_t^\pm\|_{\psi_2}\le K$ by the triangle inequality for the
+Orlicz norm. Apply Eq.~\eqref{eq:hwone} to the four vectors
+$\xi,\eta,w^+,w^-$. They need not be mutually independent; a union bound gives
+total failure probability $4\cdot2e^{-x}=8e^{-x}=\delta$. On the good event,
+\[
+\left|\frac{\xi^\top M\xi}{r}-1\right|\le\tau,
+\qquad
+\left|\frac{\eta^\top M\eta}{r}-1\right|\le\tau,
+\]
+and, since $\mathbb E(w_t^\pm)^2=(1\pm\rho)/2$,
+\[
+\left|\frac{(w^\pm)^\top Mw^\pm}{r}-\frac{1\pm\rho}{2}\right|\le\tau.
+\]
+The polarization identity
+$(w^+)^\top Mw^+-(w^-)^\top Mw^-=\xi^\top M\eta$ then gives
+\begin{equation}
+\left|\frac{\xi^\top M\eta}{r}-\rho\right|\le2\tau.
+\label{eq:crossterm}
+\end{equation}
+
+\emph{Step 5: normalization.} Write
+$A=\xi^\top M\xi/r$, $B=\eta^\top M\eta/r$, $T=\xi^\top M\eta/r$, and
+$D=\sqrt{AB}$. For $\tau\le1/2$, $A,B\in[1-\tau,1+\tau]$, so
+$D\ge1-\tau\ge1/2$ and $|D-1|\le\tau$. Splitting
+\[
+R_M-\rho=\frac{T-\rho}{D}+\rho\frac{1-D}{D},
+\]
+and using Eq.~\eqref{eq:crossterm}, $|\rho|\le1$, and $1/(1-\tau)\le2$,
+\[
+|R_M-\rho|\le\frac{2\tau+\tau}{1-\tau}\le6\tau
+=6C_0K^2\sqrt{\frac{x}{r}}.
+\]
+
+\emph{Step 6: norm lower bound and threshold check.} From
+$\xi^\top M\xi\ge r(1-\tau)\ge r/2$,
+\[
+\|M\varepsilon_X\|^2=\sigma_X^2\xi^\top M\xi\ge\sigma_X^2\frac r2,
+\]
+giving Eq.~\eqref{eq:lemthreenorm}, and likewise for $Y$. The threshold
+$r\ge4C_0^2K^4x$ implies both $r\ge x$ and $\tau\le1/2$, closing the proof.
+\end{proof}
+
+\emph{Multi-test version.} For a predetermined candidate set of size $N$ with
+projections $M_j$, ranks $r_j$, and $r_{\min}=\min_j r_j$, set
+$x_N=\log(8N/\delta_s)$ and allocate $\delta_s/N$ to each test. If
+$r_{\min}\ge4C_0^2K^4x_N$, then with probability at least $1-\delta_s$,
+\[
+|R_{M_j}-\rho_j|
+\le6C_0K^2\sqrt{\frac{x_N}{r_j}}
+\]
+simultaneously for all $j$, with no independence required across tests. The
+superset size $N$, not the random number of tests actually executed, enters
+the logarithm. When $r_j\ge\kappa n$, the rate is $O(n^{-1/2})$, and with
+$\delta_s=n^{-2}$ it is $O(\sqrt{\log n/n})$.
+
+\emph{Lag design.} When $Z$ contains lagged observations, let
+$\mathcal F_t=\sigma(\varepsilon_1,\dots,\varepsilon_t)$ and suppose the
+design rows are predetermined, $Z_t\in\mathcal F_{t-1}$. The innovation pair
+at time $t$ is independent of $\mathcal F_{t-1}$, has conditional mean zero,
+and is conditionally sub-Gaussian, so it forms a conditionally sub-Gaussian
+martingale difference sequence. Under the restricted eigenvalue condition
+with $\lambda_{\min}>0$, the martingale-difference version of Hanson-Wright
+gives the same bound as Step 3, and the polarization argument carries over
+verbatim. Contemporaneous endogenous regressors, weak dependence, or a failed
+restricted eigenvalue condition are outside the scope.
+
+\emph{Connection to Lemma~\ref{lem:two}.} If $\sigma_X,\sigma_Y\ge\sigma_{\min}$
+and $r\ge\kappa n$, then on the same good event
+$\|M\varepsilon_X\|,\|M\varepsilon_Y\|\ge\sigma_0\sqrt n$ with
+$\sigma_0=\sigma_{\min}\sqrt{\kappa/2}$, which is condition (P1). Combining
+with a decomposition event giving $\|\delta_X\|,\|\delta_Y\|\le a_n\sqrt n$
+and $a_n<\sigma_0$, the end-to-end bound is
+\begin{equation}
+|\hat R-\rho|
+\le\frac{4a_n}{\sigma_{\min}\sqrt{\kappa/2}}
++6C_0K^2\sqrt{\frac{\log(8/\delta)}{\kappa n}}
+\label{eq:endtoendone}
+\end{equation}
+with probability at least $1-\delta-\delta_a$, without requiring the two
+events to be independent.
+
+\begin{lemma}[A single test cannot flip]
+\label{lem:four}
+For one fixed test, the ParCorr decision rejects at level $\alpha$ when
+$|\hat R_n|>c_\alpha$, where
+\[
+c_\alpha=\frac{t_{\nu,1-\alpha/2}}
+{\sqrt{\nu+t_{\nu,1-\alpha/2}^2}},
+\qquad\nu=n-d_H-d_Z.
+\]
+The actual and oracle decisions use the same deterministic threshold. On the
+intersection of the decomposition and concentration events, define
+$e_n=C_La_n+b_n$, so that $|\hat R_n-\rho|\le e_n$. If the two-sided margin
+satisfies
+\[
+\big||\rho|-c_\alpha\big|\ge\kappa_n
+\qquad\text{and}\qquad
+\kappa_n>e_n,
+\]
+then
+\begin{equation}
+\mathbf 1\{|\hat R_n|>c_\alpha\}
+=\mathbf 1\{|\rho|>c_\alpha\}.
+\label{eq:lemfour}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The margin has two exhaustive cases. For a true edge,
+$|\rho|\ge c_\alpha+\kappa_n$. The reverse triangle inequality gives
+\[
+|\hat R_n|\ge|\rho|-e_n
+\ge c_\alpha+\kappa_n-e_n>c_\alpha,
+\]
+where the strict inequality uses $\kappa_n>e_n$. The test rejects, matching
+the oracle decision. For a nonedge, $|\rho|\le c_\alpha-\kappa_n$, and the
+triangle inequality gives
+\[
+|\hat R_n|\le|\rho|+e_n
+\le c_\alpha-\kappa_n+e_n<c_\alpha.
+\]
+The test does not reject, again matching the oracle. The form
+$||\rho|-c_\alpha|$, rather than $|\rho-c_\alpha|$, is needed because the
+two-sided test has thresholds $\pm c_\alpha$; measuring the distance of
+$|\rho|$ to the single positive threshold covers negative true edges and
+nonedges approaching the threshold from inside. If the decomposition event
+has probability at least $1-\delta_g$ and the concentration event at least
+$1-\delta$, a union bound gives Eq.~\eqref{eq:lemfour} with probability at
+least $1-\delta_g-\delta$.
+\end{proof}
+
+\begin{lemma}[Uniform agreement over all candidate tests]
+\label{lem:five}
+Let $\mathcal T_n$ be the predetermined candidate set with $N_n$ elements,
+where every conditioning set has size at most $K_{\max}$. Define the uniform
+quantities
+\[
+\sigma_0=\min_{j\in\mathcal T_n}
+\min\{\sigma_{0,X,j},\sigma_{0,Y,j}\},
+\qquad C_L=\frac4{\sigma_0},
+\]
+\[
+x_N=\log\frac{8N_n}{\delta_s},
+\qquad
+b_n=6C_0K^2\sqrt{\frac{x_N}{r_{\min}}},
+\qquad
+\bar e_n=C_La_n+b_n.
+\]
+Let $G$ be the intersection of the shared decomposition event and all
+concentration events, and let $\underline\kappa_n=\min_j\kappa_{n,j}$ with
+$\kappa_{n,j}=||\rho_j|-c_{\alpha,j}|$. If
+$\underline\kappa_n>\bar e_n$, then on $G$,
+\begin{equation}
+\mathbf 1\{|\hat R_{n,j}|>c_{\alpha,j}\}
+=\mathbf 1\{|\rho_j|>c_{\alpha,j}\}
+\quad\text{for every }j\in\mathcal T_n,
+\label{eq:lemfive}
+\end{equation}
+and $\Pr(G)\ge1-\delta_g-\delta_s$.
+\end{lemma}
+
+\begin{proof}
+The shared decomposition event is
+$E_a=\{\max_i\|\delta_i\|/\sqrt n\le a_n\}$. For any variable used by test
+$j$, nonexpansiveness gives $\|M_j\delta_i\|\le\|\delta_i\|\le a_n\sqrt n$, so
+Lemma~\ref{lem:two} yields $|\hat R_{n,j}-R_{n,j}|\le C_La_n$. The multi-test
+version of Lemma~\ref{lem:three} gives $|R_{n,j}-\rho_j|\le b_n$ simultaneously.
+Hence on $G$,
+\[
+|\hat R_{n,j}-\rho_j|\le C_La_n+b_n=\bar e_n
+<\underline\kappa_n\le\kappa_{n,j}
+=\big||\rho_j|-c_{\alpha,j}\big|.
+\]
+The reverse triangle inequality for absolute values,
+\[
+\big||\hat R_{n,j}|-|\rho_j|\big|
+\le|\hat R_{n,j}-\rho_j|
+<\big||\rho_j|-c_{\alpha,j}\big|,
+\]
+places $|\hat R_{n,j}|$ and $|\rho_j|$ strictly on the same side of
+$c_{\alpha,j}$, which proves Eq.~\eqref{eq:lemfive}. For the probability,
+the decomposition budget is counted once because $E_a$ is a shared event,
+while each test receives concentration budget $\delta_s/N_n$; the union bound
+gives $\Pr(G^c)\le\delta_g+N_n(\delta_s/N_n)=\delta_g+\delta_s$.
+\end{proof}
+
+\begin{lemma}[Execution-path induction]
+\label{lem:six}
+Suppose an algorithm satisfies the answer-driven deterministic condition:
+there are deterministic functions $\sigma,\delta$ with
+$\tau_k=\sigma(S_k)$ and $S_{k+1}=\delta(S_k,a_k)$, where $S_k$ is the complete
+algorithm state and $a_k\in\{0,1\}$ is the binary CI answer, and the scheduler
+processes a fixed finite queue in which every complete test specification
+appears at most once and is never re-enqueued. Then on the global event $G$ of
+Lemma~\ref{lem:five}, the actual and oracle state paths coincide, and
+\begin{equation}
+G\subseteq\{\hat G_n=G_n^*\}.
+\label{eq:lemsix}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The complete state contains the partially oriented graph, the queue pointer,
+the completed tests and their answers, the separating sets used for collider
+detection, the orientation-rule queue, the tie-break and traversal
+information, and the random-generator state when random tests are used.
+
+For finite termination, define the potential $\Phi(S_k)$ as the number of
+queue items not yet processed. Each step gives
+$\Phi(S_{k+1})=\Phi(S_k)-1$, with $\Phi(S_0)=N_n$, so the algorithm terminates
+at some $m\le N_n$ regardless of the answers. A finite number of distinct
+tests alone would not exclude repetition, which is why the potential argument
+is stated explicitly.
+
+Now induct on the step count. The base case $S_0=\hat S_0$ holds because the
+initial state is fixed by the node set and queue and contains no data-driven
+choice. Assuming $S_k=\hat S_k$, determinism of $\sigma$ gives
+$\tau_k=\sigma(S_k)=\sigma(\hat S_k)=\hat\tau_k$. On $G$, Lemma~\ref{lem:five}
+gives $\hat a_k=a_k$, and determinism of $\delta$ gives
+$S_{k+1}=\delta(S_k,a_k)=\delta(\hat S_k,\hat a_k)=\hat S_{k+1}$. By induction
+the terminal states agree, proving Eq.~\eqref{eq:lemsix}.
+\end{proof}
+
+\emph{Adaptation to PCMCI+.} In the reference implementation, condition
+generation follows a fixed lexicographic order through combinations, which
+satisfies the answer-driven condition, but parent sorting uses the absolute
+values of continuous test statistics, which does not. Consequently, for the
+standard implementation we do not claim that the two runs share every
+intermediate state, because continuous statistics could in principle swap the
+order of two close parents. The theoretical analysis therefore adopts a
+canonical schedule with fixed lexicographic ordering and no continuous-value
+sorting, leaving all other PCMCI+ rules unchanged. This canonical schedule
+satisfies the condition of Lemma~\ref{lem:six}.
+
+PCMCI+ is built on PC-stable and, under the majority or conservative
+collider rule with conflict resolution enabled, is fully order-independent:
+the traversal order of variables and tests does not change the output
+time-series CPDAG. The canonical schedule and the statistic-based ordering
+differ only in traversal order, so they produce the same CPDAG, and the
+graph-equality conclusion transfers to the standard implementation through
+order-independence rather than through per-step coupling. Lagged edges are
+oriented by the time order, and contemporaneous orientation is covered by the
+same mechanism.
+
+\emph{Probability layers and asymptotics.} Lemma~\ref{lem:six} establishes
+only $\hat G_n=G_n^*$, the equality with the oracle graph, with probability
+at least $1-\delta_g-\delta_s$. That $G_n^*$ equals the true CPDAG is not a
+consequence of the induction; it is the separate soundness and completeness
+result of PCMCI+ under consistent tests, invoked after checking that its
+assumptions match (A1), (A2), the oracle definition, and the algorithm
+version. The limits $a_n,b_n\to0$ do not by themselves drive the failure
+probability to zero; explicit budget sequences $\delta_g(n),\delta_s(n)\to0$
+are required, under which $\Pr(\hat G_n=G_n^*)\to1$. Combined with the
+external soundness and completeness theorem, this gives asymptotic
+consistency of the pipeline graph for the true time-series CPDAG.

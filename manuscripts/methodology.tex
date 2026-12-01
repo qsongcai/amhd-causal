@@ -492,6 +492,89 @@ entries of the precision matrix at order $O_p(n^{-1/2})$, and the false
 positives are controlled by the nominal level of the conditional independence
 test rather than vanishing deterministically.
 
+\subsection{End-to-end consistency guarantee}
+\label{sec:endtoend}
+
+The propositions above are component-level results. We now assemble them into
+an end-to-end statement that the graph produced by the full two-stage pipeline
+agrees with the graph obtained by running PCMCI+ on the true innovations.
+For each variable define the decomposition error
+$\delta_i(t)=\hat\varepsilon_i(t)-\varepsilon_i(t)$. For a test of
+$X,Y$ given $Z$, write $r_Z=\operatorname{rank}(M_Z)$ and distinguish three
+quantities: the population partial correlation $\rho(X,Y\mid Z)$, the
+finite-sample statistic $R_n$ on the true innovations, and $\hat R_n$ on the
+decomposition residuals. Let $\mathcal T_n$ be the predetermined set of all
+complete test specifications reachable along any answer path, with
+$N_n=|\mathcal T_n|$, where every conditioning set has size at most
+$K_{\max}=4$, and let $G_n^*$ and $\hat G_n$ denote the oracle and pipeline
+output graphs.
+
+\begin{assumption}[Consistency assumptions]
+\label{ass:endtoend}
+We use the following conditions.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item[(A1)] \emph{Structure.} Causal sufficiency, the causal Markov condition,
+and adjacency faithfulness, with no selection variables or measurement error.
+\item[(A2)] \emph{Stationarity and time order.} Within-sample mechanisms are
+stationary, and the time order orients every lagged edge.
+\item[(A3)] \emph{Innovation moments and nondegeneracy.} Innovation pairs are
+i.i.d. across samples, zero mean, and sub-Gaussian with normalized norm at
+most $K$; contemporaneous components may be correlated. Conditional
+nondegeneracy gives $\|M_Z\varepsilon_X\|/\sqrt n\ge\sigma_0$, and the design
+Gram satisfies the restricted eigenvalue condition with $\lambda_{\min}>0$.
+\item[(A4)] \emph{Identification margin.} Every candidate test satisfies
+$\big||\rho|-c_\alpha\big|\ge\kappa_n$, so true edges obey
+$|\rho|\ge c_\alpha+\kappa_n$ and nonedges obey
+$|\rho|\le c_\alpha-\kappa_n$, with $c_\alpha>\kappa_n$.
+\item[(A5)] \emph{Decomposition error.} With probability at least $1-\delta_g$,
+$\max_i\norm{\delta_i}/\sqrt n\le a_n$.
+\item[(A6)] \emph{Finite-sample concentration.} With probability at least
+$1-\delta_s$, every test obeys $|R_n-\rho|\le b_n$ simultaneously.
+\end{itemize}
+\end{assumption}
+
+\begin{theorem}[High-probability graph agreement and asymptotic consistency]
+\label{thm:main}
+Under Assumption~\ref{ass:endtoend}, if
+\begin{equation}
+\kappa_n>C_L a_n+b_n,
+\qquad C_L=\frac{4}{\sigma_0},
+\label{eq:thmcond}
+\end{equation}
+then
+\begin{equation}
+\Pr(\hat G_n=G_n^*)\ge 1-\delta_g-\delta_s.
+\label{eq:thmgraph}
+\end{equation}
+Combined with the soundness and completeness of PCMCI+ under consistent tests,
+$\hat G_n$ is sound and complete for the true time-series CPDAG with the same
+probability. If the margin is fixed at $\kappa_n\ge\kappa>0$, the errors obey
+$a_n,b_n\to0$, and the budgets obey $\delta_g(n),\delta_s(n)\to0$, then
+$\Pr(\hat G_n=G_n^*)\to1$.
+\end{theorem}
+
+The proof, given in full in Appendix~\ref{app:proofs}, chains six lemmas.
+Lemma~1 decomposes $a_n$ and records the fixed-grid bias. Lemma~2 bounds the
+sensitivity of the partial correlation to the decomposition error by
+$|\hat R_n-R_n|\le C_La_n$ through the unit-vector perturbation bound.
+Lemma~3 establishes the projected concentration $b_n=O(n^{-1/2})$ by writing
+the statistic as a ratio of quadratic forms and applying Hanson-Wright, or its
+martingale-difference version under the lagged design. Lemma~4 shows that a
+single test cannot flip when the two-sided margin exceeds $C_La_n+b_n$.
+Lemma~5 applies a union bound over all $N_n$ specifications. Lemma~6 uses
+execution-path induction on a fixed lexicographic schedule, and the
+order-independence of PCMCI+ transfers the graph-equality conclusion to the
+standard implementation that sorts parents by test strength.
+
+Two scope conditions are carried explicitly. The asymptotic claim needs either
+a refining grid or an exact phase hit, because a fixed profiling grid leaves a
+nonvanishing bias, and soundness and completeness are claimed only under
+causal sufficiency, not in the latent-confounder setting. The component
+propositions remain the building blocks: Propositions~\ref{prop:grid},
+\ref{prop:oracle}, \ref{prop:gate}, and~\ref{prop:recovery} supply the terms
+that Lemma~1 aggregates, while the theorem contributes their system-level
+assembly into a single graph-agreement statement.
+
 \begin{remark}
 The mathematical tools used here, including function-space projection,
 pseudo-true parameters, asymptotic normality of nonlinear least squares,
