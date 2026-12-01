@@ -37,9 +37,9 @@ keys = [k for k, _ in order]
 pretty = [lab for _, lab in order]
 
 fig, ax = plt.subplots(figsize=(8.4, 4.6))
-sns.swarmplot(data=df, x="method", hue="method", order=keys, hue_order=keys,
-              palette=palette, size=5, legend=False, linewidth=0,
-              alpha=0.85, ax=ax)
+sns.swarmplot(data=df, x="method", y="FDR", hue="method", order=keys,
+              hue_order=keys, palette=palette, size=5, legend=False,
+              linewidth=0, alpha=0.85, ax=ax)
 
 for i, k in enumerate(keys):
     med = df.loc[df.method == k, "FDR"].median()
