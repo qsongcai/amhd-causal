@@ -310,13 +310,13 @@ orthogonal projection onto $S_H$, and $d_H=2+2H$ for its dimension. Under a
 fixed design the population prediction risk at order $H$ splits into a bias
 term and a variance term,
 \begin{equation}
-r(H)=\frac1n\|(I-P_H)m_0\|^2+\frac{\sigma^2}{n}d_H,
+\mathcal R(H)=\frac1n\|(I-P_H)m_0\|^2+\frac{\sigma^2}{n}d_H,
 \label{eq:risk}
 \end{equation}
 where $m_0$ is the deterministic seasonal component of Eq.~\eqref{eq:obs}.
 The oracle order is
 \begin{equation}
-H^\star=\arg\min_{H\in\mathcal H(p_0)} r(H).
+H^\star=\arg\min_{H\in\mathcal H(p_0)} \mathcal R(H).
 \label{eq:oracleH}
 \end{equation}
 
@@ -327,13 +327,13 @@ blocked cross-validation rule of Eq.~\eqref{eq:cvH} and let
 $M=|\mathcal H(p_0)|$. Then for any $\delta\in(0,1)$, with probability at
 least $1-\delta$,
 \begin{equation}
-r(\hat H)\leq r(H^\star)+C\frac{\sigma^2}{n}
+\mathcal R(\hat H)\leq \mathcal R(H^\star)+C\frac{\sigma^2}{n}
 \big(d_{\max}+\log(M/\delta)\big),
 \label{eq:oraclehp}
 \end{equation}
 and in expectation,
 \begin{equation}
-\mathbb E[r(\hat H)]\leq r(H^\star)+C\frac{\sigma^2}{n}
+\mathbb E[\mathcal R(\hat H)]\leq \mathcal R(H^\star)+C\frac{\sigma^2}{n}
 \big(d_{\max}+\log M\big),
 \label{eq:oracleexp}
 \end{equation}

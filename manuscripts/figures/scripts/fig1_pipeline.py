@@ -90,8 +90,6 @@ a.set_xlim(0, 1)
 a.set_ylim(0, 1)
 clean(a)
 
-ax.set_title("Overview of the adaptive chirp decomposition and discovery pipeline",
-             fontsize=10.5)
-out = os.path.join(os.path.dirname(__file__), "fig1_pipeline.png")
+out = os.path.join(os.path.dirname(__file__), "..", "fig1_pipeline.png")
 fig.savefig(out)
-print("saved", out)
+print("saved", os.path.abspath(out))
