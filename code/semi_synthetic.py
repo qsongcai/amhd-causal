@@ -130,16 +130,13 @@ def multi_design(phase, n_harm):
 
 def multi_harmonic_fit(y, n_harm=3, q_grid=Q_GRID):
     n = len(y)
-    best = (np.inf, None, None)
+    best_rss, best_p0, best_r, best_q = np.inf, None, None, None
 
     def consider(p0, r, q):
-        nonlocal best
-        phase = chirp_phase(p0, r, q, n)
-        D = multi_design(phase, n_harm)
-        b, *_ = np.linalg.lstsq(D, y, rcond=None)
-        rss = np.sum((y - D @ b) ** 2)
-        if rss < best[0]:
-            best = (rss, (p0, round(r, 2), q), y - D @ b)
+        nonlocal best_rss, best_p0, best_r, best_q
+        rss = _fast_rss(y, n, p0, r, q, n_harm)
+        if rss < best_rss:
+            best_rss, best_p0, best_r, best_q = rss, p0, r, q
 
     for p0 in range(4, 61):
         consider(p0, 0.0, 1.0)
@@ -147,7 +144,15 @@ def multi_harmonic_fit(y, n_harm=3, q_grid=Q_GRID):
         for rv in np.arange(0.05, 1.51, 0.05):
             for qq in q_grid:
                 consider(p0, float(rv), qq)
-    return best
+
+    # Rebuild the winning fit on the original (unrounded) drift value so the
+    # returned residual matches the original OLS path, while the parameter
+    # tuple keeps the same rounding convention.
+    phase = chirp_phase(best_p0, best_r, best_q, n)
+    design = multi_design(phase, n_harm)
+    beta, *_ = np.linalg.lstsq(design, y, rcond=None)
+    params = (best_p0, round(best_r, 2), best_q)
+    return best_rss, params, y - design @ beta
 
 
 def oracle_resid(y, p0, r, q, n_harm):
@@ -158,28 +163,45 @@ def oracle_resid(y, p0, r, q, n_harm):
     return y - D @ b
 
 
+# Cache of truncated orthogonal bases. The phase and design at a grid point do
+# not depend on the data, so they are built once with an SVD and reused across
+# the observed series and every surrogate. The truncation reproduces the
+# effective rank that np.linalg.lstsq applies to rank-deficient designs.
+_BASIS_CACHE: dict = {}
+
+
+def _cached_basis(n, p0, r, q, n_harm):
+    key = (n, n_harm, p0, r, q)
+    u = _BASIS_CACHE.get(key)
+    if u is None:
+        phase = chirp_phase(p0, r, q, n)
+        design = multi_design(phase, n_harm)
+        u_all, sing, _ = np.linalg.svd(design, full_matrices=False)
+        cutoff = sing[0] * max(design.shape) * np.finfo(float).eps
+        rank = int(np.sum(sing > cutoff))
+        u = u_all[:, :rank]
+        _BASIS_CACHE[key] = u
+    return u
+
+
+def _fast_rss(y, n, p0, r, q, n_harm):
+    u = _cached_basis(n, p0, r, q, n_harm)
+    u_y = u.T @ y
+    return y @ y - u_y @ u_y
+
+
 def multi_harmonic_explained(y, n_harm=3, q_grid=GATE_Q, r_values=GATE_R):
     """Best explained ratio on the coarse grid, multi-harmonic design."""
     n = len(y)
-    _, z = _detrend(y)
-    rss0 = z @ z
+    rss0 = _detrend(y)[0]
     best = np.inf
 
-    def consider(p0, r, q):
-        nonlocal best
-        phase = chirp_phase(p0, r, q, n)
-        D = multi_design(phase, n_harm)
-        b, *_ = np.linalg.lstsq(D, y, rcond=None)
-        rss = np.sum((y - D @ b) ** 2)
-        if rss < best:
-            best = rss
-
     for p0 in range(4, 61):
-        consider(p0, 0.0, 1.0)
+        best = min(best, _fast_rss(y, n, p0, 0.0, 1.0, n_harm))
     for p0 in range(4, 61):
         for rv in r_values:
             for qq in q_grid:
-                consider(p0, float(rv), qq)
+                best = min(best, _fast_rss(y, n, p0, float(rv), qq, n_harm))
     return 1.0 - best / rss0
 
 
