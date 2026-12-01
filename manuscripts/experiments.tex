@@ -187,8 +187,9 @@ We run a controlled ablation with four layers on the same semi-synthetic
 system: shape oracle, phase oracle with cross-validated harmonic order, a
 fixed single-harmonic order $H=3$, and the fully adaptive estimator.
 
-The decisive result is that the adaptive estimator and the phase oracle are
-identical run by run. Across all runs, TPR, FDR, and SHD agree on $100\%$ of
+Table~\ref{tab:oracle} shows the decisive result: the adaptive estimator and
+the phase oracle are identical run by run. Across all runs, TPR, FDR, and SHD
+agree on $100\%$ of
 the runs for every metric, with a maximum difference of zero. The estimated
 chirp phase has zero error relative to the true phase. The phase search
 therefore adds no cost. The remaining error has a clear three-part
@@ -227,8 +228,9 @@ work rather than merely reproducing a preset order.
 
 We next ask where the method stops working as the base period changes. The
 initial hypothesis was that FDR degrades as the period shortens and that a
-turning point exists. The experiment falsifies this hypothesis. Over base
-periods from $4$ to $30$, FDR shows no significant monotone relationship with
+turning point exists. The experiment falsifies this hypothesis, as
+Figure~\ref{fig:period} shows. Over base periods from $4$ to $30$, FDR shows
+no significant monotone relationship with
 the period (Spearman correlation $-0.335$, $p=0.174$), and the adaptive FDR
 stays in a narrow band, roughly $0.6$ to $0.7$, while TPR stays between
 $0.98$ and $1.00$ over most of the range. The adaptive estimator and the
@@ -264,7 +266,8 @@ and is more pronounced. The mean FDR decreases monotonically from $0.685$
 under detrending to $0.361$ under the adaptive estimator and $0.138$ under the
 shape oracle. The paired win rate of the adaptive estimator over detrending
 is $100\%$, and CMIknn is overall stronger than ParCorr on these nonlinear
-mechanisms.
+mechanisms. Figure~\ref{fig:cmiknn} shows the full FDR distribution across
+the decomposition levels and the two tests.
 
 \begin{table}[ht]
 \centering
@@ -337,7 +340,8 @@ real-world graph accuracy.
 \label{sec:limitation}
 
 The scale experiment covers $60$ units across $d\in\{12,16,20\}$, two latent
-settings, two client lengths, and five seeds. It exposes a hard boundary of
+settings, two client lengths, and five seeds. Figure~\ref{fig:scale}
+summarizes the performance by dimension. It exposes a hard boundary of
 the downstream discovery algorithm rather than of the decomposition. The
 units fall into three classes. Forty-four units ($73.3\%$) are identifiable
 by PCMCI+. On these units the adaptive FDR beats detrending with a paired
