@@ -101,7 +101,7 @@ A lagged conditional independence test mistakes the autocorrelation and the
 lagged cross-correlation of the bias for lagged causal links. This is the
 dominant channel of false edges under misspecification. Contemporaneous bias
 terms from variables with distinct base frequencies are nearly orthogonal, so
-the induced errors are predominantly lagged links rather than contemporaneous
+the induced errors are predominantly lagged links, not contemporaneous
 ones.
 \end{proposition}
 
@@ -190,7 +190,7 @@ $\mathcal Q=\{0.5,0.75,1,1.25,1.5,2,2.5,3\}$, and the harmonic order is chosen
 separately by the cross-validation rule of Section~\ref{sec:cvH}.
 This profiling structure avoids the failure mode of a generic nonlinear
 optimizer, which requires a good initial guess. A drifting chirp has a diffuse,
-band-like spectrum rather than a narrow spectral line, so a spectral estimate
+band-like spectrum instead of a narrow spectral line, so a spectral estimate
 cannot provide a reliable starting value. The grid also contains $r=0$, which
 recovers a stationary harmonic fit as a special case.
 
@@ -310,10 +310,11 @@ orthogonal projection onto $S_H$, and $d_H=2+2H$ for its dimension. Under a
 fixed design the population prediction risk at order $H$ splits into a bias
 term and a variance term,
 \begin{equation}
-r(H)=\frac1n\|(I-P_H)s\|^2+\frac{\sigma^2}{n}d_H,
+r(H)=\frac1n\|(I-P_H)m_0\|^2+\frac{\sigma^2}{n}d_H,
 \label{eq:risk}
 \end{equation}
-where $s$ is the deterministic seasonal component. The oracle order is
+where $m_0$ is the deterministic seasonal component of Eq.~\eqref{eq:obs}.
+The oracle order is
 \begin{equation}
 H^\star=\arg\min_{H\in\mathcal H(p_0)} r(H).
 \label{eq:oracleH}
@@ -404,7 +405,7 @@ design the phase grid error is empirically zero, so $b_{\mathrm{phase}}=0$ and
 the only systematic term is $b_{\mathrm{shape}}$. At the working sample size a
 substantial fraction of cross-node pairs fall in the third branch, which
 matches the observed false discovery rate and marks the finite-harmonic shape
-floor rather than a removable error. The budget is therefore a diagnostic and
+floor, not a removable error. The budget is therefore a diagnostic and
 attribution device, not a uniform false-discovery guarantee. It localizes each
 false edge to the shape approximation, the phase grid, or the sampling level.
 

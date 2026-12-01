@@ -54,17 +54,12 @@ that reproduces across windows and carries the expected sign supports
 plausibility, but it is not treated as edge evidence and does not orient the
 graph.
 
-On the PRSA air-quality windows, the self-lag edges of the measured
-variables reproduce in all eight windows under both the raw and the adaptive
-residuals. The chemically grounded NO2-to-O3 link is present in most windows
-and becomes clearer after decomposition, while several contemporaneous
-links involving the seasonal meteorological variables, including TEMP, PRES,
-and O3, appear less often. On the bike-sharing windows the self-lag edges
-again reproduce in all eight windows, and the total edge count is essentially
-unchanged. Because no ground truth is available, a link removed by
-decomposition cannot be classified as a false seasonal edge or as a weakened
-genuine link, which is why these results are reported as qualitative and
-neutral.
+The detailed window-by-window findings are reported in
+Section~\ref{sec:real}. One additional point is worth noting here. The
+self-lag edges reproduce in all eight windows under both the raw and the
+adaptive residuals, so this stability is not created by the decomposition
+step. Under the rule above, these checks serve only to judge plausibility and
+never as edge evidence.
 
 \subsection{Scale-experiment outcome classes}
 \label{app:scale}
@@ -92,8 +87,5 @@ nonconverged   & 1  & 0.017 & all methods stopped at the $240$ s timeout \\
 \end{tabular}
 \end{table}
 
-Because the shape oracle fails on the same pathological and nonconverged
-units as the adaptive estimator, these outcomes are attributed to the
-causal-sufficiency and complexity boundary of PCMCI+ rather than to the
-decomposition. This is the basis for the explicit scope restriction to
-$d\leq 12$ in the main text.
+Section~\ref{sec:limitation} gives the attribution of these outcome classes
+and the resulting scope restriction.

@@ -40,25 +40,25 @@ These methods target the discovery stage and assume a stationary, suitably
 preprocessed input. They do not specify how a seasonal component should be
 removed, which is the gap addressed in this paper.
 
-\subsection{Non-stationarity and seasonal confounding}
+\subsection{Nonstationarity and seasonal confounding}
 \label{sec:rw-nonstat}
 
 \citet{runge2018} states that trends and seasonal components must be removed
-before independence testing, because unmodelled non-stationarity drives the
+before independence testing, because unmodelled nonstationarity drives the
 reconstructed graph toward full connectivity. \citet{krich2020} provide direct
-empirical evidence that periodic non-stationarity raises the false edge rate
+empirical evidence that periodic nonstationarity raises the false edge rate
 under PCMCI, using both semi-synthetic and eddy-covariance data, and call for
 cautious interpretation when the stationarity assumption is violated.
 
-\citet{mameche2025} explicitly handle non-stationarity in SPACETIME by
+\citet{mameche2025} explicitly handle nonstationarity in SPACETIME by
 partitioning the series into discrete regimes under a minimum description
 length score, jointly recovering changepoints and a causal graph across
 multiple contexts. The distinction from our setting is in the mathematical
-object used to represent non-stationarity. SPACETIME models discrete regime
+object used to represent nonstationarity. SPACETIME models discrete regime
 switches, while we model a smooth periodic drift with a chirp and require the
 decomposition to preserve the conditional independence mechanism of the
 innovations. Regime partitions and a continuously varying period therefore
-answer different forms of non-stationarity.
+answer different forms of nonstationarity.
 
 \subsection{Seasonal decomposition and harmonic regression}
 \label{sec:rw-decomp}
