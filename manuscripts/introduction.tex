@@ -1,0 +1,65 @@
+\section{Introduction}
+\label{sec:intro}
+
+Periodic or seasonal time series arise across climate monitoring, energy grids,
+ecology, and industrial sensing. Recovering the causal structure of such data
+with constraint-based methods has become a practical workflow: the PCMCI
+family runs a sequence of conditional independence tests to reconstruct lagged
+and contemporaneous links while controlling the false edges induced by strong
+autocorrelation \citep{runge2019pcmci,runge2020pcmcip}. The surveys by
+\citet{assaad2022} and \citet{gong2024} organize the broader landscape of
+these algorithms and their assumptions. A common premise is that the input is
+stationary and has already been suitably preprocessed.
+
+That premise is fragile on real seasonal data. The period of a seasonal
+process often drifts over time rather than staying at a fixed constant, which
+makes the series nonstationary. Classical seasonal decomposition, including
+the fixed-period Loess procedure of \citet{cleveland1990}, cannot align its
+repeating template with a drifting period, so the residual retains periodic
+correlation. As \citet{runge2018} notes, unmodelled trends and seasons drive
+the reconstructed graph toward full connectivity. \citet{krich2020} provide
+direct empirical evidence that periodic nonstationarity raises the false edge
+rate under PCMCI. The residual bias is strongly autocorrelated, and the lagged
+independence tests interpret its autocorrelation as lagged causal dependence.
+
+Whether the decomposition preserves the underlying causal mechanism has long
+been treated as a secondary preprocessing detail, and it lacks a computable
+criterion. Existing discovery methods either leave the season in the series or
+inherit a fixed-period assumption, while a fully data-driven adaptive
+decomposition has little finite-sample support. The probabilistic chirp
+estimator of \citet{zhao2023} addresses drifting periodicity but is not
+connected to causal discovery, and the nonlinear independence test of
+\citet{runge2018cmi} still expects a clean residual as its input.
+
+In this paper we first formalize the effect of seasonal preprocessing and then
+give an adaptive estimator with a stated scope. We characterize mechanism
+preservation through the projection distance of the true season onto the fitted
+model class and derive a computable channel from misspecification to false
+edges. We then propose an adaptive multi-harmonic decomposition: the chirp
+phase is located by global grid profiling with an inner linear least squares
+step, multiple harmonics share that phase, the harmonic order is selected by
+blocked cross-validation under the Nyquist constraint, and a red-noise
+surrogate gate decides whether a coherent season is present. The residual is
+passed to PCMCI+. Because no ground-truth graph is observable on real data,
+evaluation uses a semi-synthetic design that retains a real seasonal skeleton
+and imposes a known causal chain with controlled drift and latent confounders.
+
+The contributions are as follows.
+\begin{enumerate}
+\item A computable mechanism-preservation criterion based on the projection
+distance, together with a pseudo-true parameter analysis that attributes
+misspecification bias to a verifiable energy term.
+\item A computable false-edge channel and a finite-sample error budget that
+localize each residual false edge to the shape approximation, the phase grid,
+or sampling, without claiming a uniform false-discovery guarantee.
+\item An adaptive multi-harmonic estimator whose order is governed by an oracle
+inequality, with run-by-run evidence that the fitted phase and order equal the
+corresponding oracles inside a clearly stated operating region.
+\item A four-axis semi-synthetic evaluation covering nonlinear tests, period
+robustness, scale boundaries, and real-data reproducibility, with the scope
+restricted to at most twelve variables and the limits disclosed explicitly.
+\end{enumerate}
+
+The remainder of the paper is organized as follows. Section~\ref{sec:related}
+reviews related work, Section~\ref{sec:method} develops the methodology, and
+Section~\ref{sec:exp} presents the experiments and the scope boundaries.

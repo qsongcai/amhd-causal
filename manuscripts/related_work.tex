@@ -1,0 +1,95 @@
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Time-series causal discovery}
+\label{sec:rw-discovery}
+
+Two recent surveys organize the field. \citet{assaad2022} classify methods into
+constraint-based, score-based, and hybrid families and evaluate them across
+synthetic conditions that vary sample size, autocorrelation, and latent
+confounders. \citet{gong2024} separate calibrated multivariate time series
+from event sequences and organize the methods by whether they assume causal
+sufficiency, together with a catalogue of public datasets and evaluation
+metrics.
+
+The constraint-based PCMCI family is the closest line of work.
+\citet{runge2019pcmci} introduce PCMCI, which first selects a conditioning
+set with a fast PC variant and then applies a momentary conditional
+independence test to suppress false edges induced by strong autocorrelation.
+\citet{runge2020pcmcip} extend the framework to contemporaneous links in
+PCMCI+. \citet{gerhardus2020} relax causal sufficiency for autocorrelated
+series with latent confounders in LPCMCI, and \citet{gunther2023} pool
+multiple datasets with auxiliary context variables in J-PCMCI+. The
+independence test is replaceable. A nearest-neighbor estimator of conditional
+mutual information handles nonlinear dependence \citep{runge2018cmi}, and
+\citet{hagedorn2022} accelerate this information-theoretic route on parallel
+hardware without changing the statistical test.
+
+Three further families do not build on repeated conditional independence
+tests. \citet{tank2022} encode nonlinear Granger causality with sparse neural
+networks, and \citet{cheng2023cuts} extend neural Granger discovery to
+irregular samples through joint imputation. \citet{pamfil2020} cast dynamic
+structure learning as a continuous score problem with a smooth acyclicity
+constraint, and \citet{hyvarinen2010} identify a structural vector
+autoregression from non-Gaussian innovations. On the nonparametric side,
+\citet{sugihara2012} reconstruct the state space for causal detection in
+complex ecosystems, and \citet{munch2023} review the recent extensions of
+this empirical dynamic modelling approach.
+
+These methods target the discovery stage and assume a stationary, suitably
+preprocessed input. They do not specify how a seasonal component should be
+removed, which is the gap addressed in this paper.
+
+\subsection{Non-stationarity and seasonal confounding}
+\label{sec:rw-nonstat}
+
+\citet{runge2018} states that trends and seasonal components must be removed
+before independence testing, because unmodelled non-stationarity drives the
+reconstructed graph toward full connectivity. \citet{krich2020} provide direct
+empirical evidence that periodic non-stationarity raises the false edge rate
+under PCMCI, using both semi-synthetic and eddy-covariance data, and call for
+cautious interpretation when the stationarity assumption is violated.
+
+\citet{mameche2025} explicitly handle non-stationarity in SPACETIME by
+partitioning the series into discrete regimes under a minimum description
+length score, jointly recovering changepoints and a causal graph across
+multiple contexts. The distinction from our setting is in the mathematical
+object used to represent non-stationarity. SPACETIME models discrete regime
+switches, while we model a smooth periodic drift with a chirp and require the
+decomposition to preserve the conditional independence mechanism of the
+innovations. Regime partitions and a continuously varying period therefore
+answer different forms of non-stationarity.
+
+\subsection{Seasonal decomposition and harmonic regression}
+\label{sec:rw-decomp}
+
+The classical seasonal methods assume a fixed period. \citet{cleveland1990}
+introduce STL based on Loess smoothing. \citet{wen2019} add robustness for
+long series with level shifts and outliers. \citet{bandara2025} extend STL to
+multiple seasonal periods, \citet{dokumentov2022} frame seasonal-trend
+decomposition as a regression problem, and \citet{taylor2018} build an
+additive business forecasting model with seasonal and holiday terms.
+\citet{brahmey2024} apply fixed harmonic regression to separate seasonal from
+multi-decadal signals in environmental series.
+
+For drifting periodicity, \citet{zhao2023} estimate the chirp instantaneous
+frequency with Gaussian processes expressed as stochastic differential
+equations, together with posterior uncertainty and an error bound.
+
+The fixed-period methods leave residual periodic correlation when the period
+drifts, and the probabilistic chirp estimator is not connected to downstream
+causal discovery. We instead combine a lightweight grid-profiled chirp with
+mechanism-preserving multi-harmonic regression, select the harmonic order by
+blocked cross-validation, and feed the residual to PCMCI+.
+
+\subsection{Benchmarking and evaluation}
+\label{sec:rw-bench}
+
+\citet{cheng2024causaltime} introduce CausalTime, which generates realistic
+time series with ground-truth graphs by learning the dynamics from real
+observations and then splitting the model into causal, residual, and noise
+terms. We share the semi-synthetic logic but keep a real seasonal skeleton and
+impose controlled drift together with a known causal chain, so that the
+evaluation isolates seasonal misspecification rather than general forecasting
+fidelity. On real data, where no ground-truth graph is observable, we restrict
+our claims to qualitative checks and finite-sample uncertainty analysis.

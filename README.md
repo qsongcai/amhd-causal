@@ -36,9 +36,12 @@ connects misspecification bias to the false-edge channel.
 .
 ├── manuscripts/        LaTeX sources, compiled PDF, and figure assets
 │   ├── main.tex
+│   ├── introduction.tex
+│   ├── related_work.tex
 │   ├── methodology.tex
 │   ├── experiments.tex
 │   ├── supplementary.tex
+│   ├── references.bib
 │   ├── main.pdf
 │   └── figures/
 ├── code/               All runnable Python modules (flat layout for imports)
@@ -46,6 +49,7 @@ connects misspecification bias to the false-edge channel.
 │   ├── elec_components.npz   Processed seasonal skeleton (included)
 │   └── README.md             How to obtain and rebuild the raw source
 ├── results/            Result tables (CSV) and summary plots
+├── docs/               Analysis notes and per-package reports
 ├── requirements.txt
 └── LICENSE
 ```
