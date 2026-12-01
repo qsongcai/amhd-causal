@@ -11,8 +11,8 @@ known causal mechanism with controlled drift.
 The seasonal skeleton comes from hourly electricity load profiles. We retain
 the empirical, non-sinusoidal seasonal shape and the innovation distribution,
 and resample the mechanism innovations by block bootstrap. About
-$65\%$ of the variables receive a season, with base periods drawn from
-$\{12,15,24,30,45\}$; the remaining variables carry no season. Each seasonal
+$65\%$ of the variables receive a season. Their base periods are drawn from
+$\{12,15,24,30,45\}$, and the remaining variables carry no season. Each seasonal
 variable follows the chirp phase of Eq.~\eqref{eq:phase}, so its local period
 drifts while its non-sinusoidal shape is preserved. The season enters
 additively and does not alter the mechanism.
