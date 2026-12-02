@@ -6,16 +6,16 @@
 A purely synthetic season is too regular to be convincing, while a real
 seasonal series has no observable ground-truth graph. We resolve this with a
 semi-synthetic construction that keeps a real seasonal skeleton and imposes a
-known causal mechanism with controlled drift.
+known causal mechanism under controlled drift.
 
 The seasonal skeleton comes from hourly electricity load profiles. We retain
 the empirical, non-sinusoidal seasonal shape and the innovation distribution,
-and resample the mechanism innovations by block bootstrap. About
-$65\%$ of the variables receive a season. Their base periods are drawn from
-$\{12,15,24,30,45\}$, and the remaining variables carry no season. Each seasonal
-variable follows the chirp phase of Eq.~\eqref{eq:phase}, so its local period
-drifts while its non-sinusoidal shape is preserved. The season enters
-additively and does not alter the mechanism.
+and resample the mechanism innovations by block bootstrap. About $65\%$ of the
+variables receive a season. Their base periods are drawn from
+$\{12,15,24,30,45\}$, and the remaining variables carry no season. Each
+seasonal variable follows the chirp phase of Eq.~\eqref{eq:phase}, so its
+local period drifts while its non-sinusoidal shape is preserved. The season
+enters additively and does not alter the mechanism.
 
 The mechanism is built on top of the bootstrapped innovations. A directed
 acyclic graph is sampled with lagged edge probability $0.06$ and
@@ -24,237 +24,228 @@ order so that lagged edges follow time and contemporaneous edges point from
 low to high rank. Edge coefficients are uniform on $[0.35,0.6]$ with random
 signs. We also include $n_{\mathrm{latent}}$ unobserved confounders that
 follow AR(1) dynamics with coefficient $0.7$ and load on subsets of the
-observed variables through coefficients in $[0.3,0.6]$. The full ground-truth
-edge set is recorded, which lets us score every recovered graph.
+observed variables through coefficients in $[0.3,0.6]$. The full
+ground-truth edge set is recorded, which lets us score every recovered graph.
 
-The main analysis uses $d=12$ variables and two latent settings,
-$n_{\mathrm{latent}}\in\{0,2\}$. The scale experiment in
-Section~\ref{sec:limitation} additionally covers $d=16$ and $d=20$.
+Beyond the default setting we run a family of stress designs that each
+violates one favorable condition: off-grid periods that do not coincide with
+the search lattice, piecewise and nonmonotone frequency paths, abrupt phase
+jumps, time-varying amplitude and waveform, and common or near-common periods
+across variables. The main analysis uses $d=12$ variables and two latent
+settings, $n_{\mathrm{latent}}\in\{0,2\}$.
 
 \subsection{Methods and evaluation}
 
-We compare seven residual pipelines. Three are the proposed estimator and its
-reference points, and four are established seasonal methods used as
-competitive baselines.
-\begin{itemize}
-\item \texttt{detrend}: only an intercept and a linear trend are removed. This
-leaves the season in the series.
-\item \texttt{STL}: LOESS seasonal-trend decomposition, run with an
-auto-selected period and with the true period as an oracle, using the robust
-fit.
-\item \texttt{fixed-harmonic}: a fixed-period multi-harmonic regression with
-the order selected by blocked cross-validation and an auto-selected period.
-\item \texttt{state-space}: a local-level model with a stochastic seasonal
-component, given the true period.
-\item \texttt{adaptive}: the proposed gated multi-harmonic estimator, with
-chirp phase from the global grid, harmonic order from blocked
-cross-validation, and the red-noise surrogate gate.
-\item \texttt{shape-oracle}: an upper bound that projects off the true
-seasonal shape directly without estimating it.
-\end{itemize}
-We also use a \texttt{phase-oracle} variant in Section~\ref{sec:oracle}, which
-is given the true phase and still selects the harmonic order by
-cross-validation. Discovery uses PCMCI+ with ParCorr, $\tau_{\max}=2$, and
-$\mathrm{pc\_alpha}=0.05$. Each discovery call runs under a hard wall-clock
-timeout of $240$ seconds, and a call that exceeds it is marked nonconverged.
+The proposed \texttt{adaptive} estimator uses the chirp phase from the global
+grid, the harmonic order from blocked cross-validation, and the red-noise
+surrogate gate. We place it against three kinds of reference points and
+competitors.
 
-We report true positive rate (TPR), false discovery rate (FDR), and structural
-Hamming distance (SHD), with FDR defined as $\mathrm{FP}/(\mathrm{TP}+\mathrm{FP})$
+The first group is residual baselines. \texttt{detrend} removes only an
+intercept and a linear trend and leaves the season in place.
+\texttt{shape-oracle} projects off the true seasonal shape directly without
+estimating it, and serves as an upper bound. The second group is established
+seasonal methods, reported in Section~\ref{sec:baselines}. The third group is
+two adaptive competitors. \texttt{gp-chirp} is the Gaussian-process
+state-space model of Zhao et al.~\cite{zhao2023}, with a latent
+instantaneous frequency and Kalman smoothing, and \texttt{LPCMCI} is a
+latent-aware discovery algorithm run on the adaptive residuals.
+
+Discovery uses PCMCI+ with ParCorr, $\tau_{\max}=2$, and
+$\mathrm{pc\_alpha}=0.05$. Each discovery call runs under a hard wall-clock
+timeout, and a call that exceeds it is marked nonconverged. We report true
+positive rate (TPR), false discovery rate (FDR), and structural Hamming
+distance (SHD), with FDR defined as $\mathrm{FP}/(\mathrm{TP}+\mathrm{FP})$
 and SHD as $\mathrm{FP}+\mathrm{FN}$. Because the relevant risk is tail
-behavior, we report both the mean and the distribution of FDR, including its
-median, $95$th percentile, and maximum, instead of only the mean. Results
-aggregate over independent seeds and client lengths.
+behavior, we report both the mean and the distribution of FDR instead of only
+the mean. Main conditions use $100$ independent seeds, and the slower GP and
+LPCMCI conditions use $24$ to $25$ units.
 
 \subsection{Main results at $d=12$}
 \label{sec:main}
 
-Table~\ref{tab:d12} reports the mean metrics over $20$ units, ten per latent
+Table~\ref{tab:d12} reports the mean metrics over $25$ units per latent
 setting. Three patterns are stable.
 
-First, the adaptive estimator cuts false discovery sharply relative to
-detrending. Without latent confounders its mean FDR is $0.176$ against $0.696$
-for the baseline, and with two latent confounders it is $0.520$ against
-$0.714$. Second, the gain does not come from sacrificing recall. The adaptive
-TPR is $0.988$ without latents and $0.940$ with latents, both above the
-baseline. Third, the adaptive estimator is close to the shape oracle. Its FDR
-gap to the oracle is $0.021$ without latents and $0.028$ with latents, and
-its TPR matches the oracle to within $0.004$. The SHD tells the same story.
-The adaptive SHD is $5.8$ and $28.6$ against $56.3$ and $61.0$ for the
-baseline.
+First, adaptive decomposition cuts false discovery sharply relative to
+detrending. Without latent confounders the adjacency FDR is $0.199$ against
+$0.632$ for the baseline, and with two latent confounders it is $0.493$
+against $0.662$. Second, the gain does not come from sacrificing recall. The
+adaptive TPR is $0.954$ without latents and $0.928$ with latents, both above
+the baseline. Third, the adaptive estimator is close to the shape oracle. Its
+FDR gap to the oracle is $0.032$ without latents and $0.026$ with latents.
 
 \begin{table}[t]
 \centering
 \footnotesize
-\caption{PCMCI+ results at $d=12$, averaged over ten units per latent setting.
-Lower FDR and SHD are better, higher TPR is better.}
+\caption{PCMCI+ results at $d=12$, $n=1000$, averaged over $25$ units per
+latent setting. Lower FDR is better, higher TPR is better.}
 \label{tab:d12}
 \begin{tabular}{rrccc}
 \toprule
-$n_{\mathrm{latent}}$ & method & TPR & FDR & SHD \\
+$n_{\mathrm{latent}}$ & method & adj.\ TPR & adj.\ FDR & arrow recall \\
 \midrule
 \multirow{3}{*}{0}
- & detrend  & 0.888 & 0.696 & 56.3 \\
- & adaptive & 0.988 & 0.176 & 5.8 \\
- & shape-oracle & 0.992 & 0.155 & 5.0 \\
+ & detrend       & 0.921 & 0.632 & 0.743 \\
+ & adaptive      & 0.954 & 0.199 & 0.916 \\
+ & shape-oracle  & 0.955 & 0.167 & 0.930 \\
 \midrule
 \multirow{3}{*}{2}
- & detrend  & 0.894 & 0.714 & 61.0 \\
- & adaptive & 0.940 & 0.520 & 28.6 \\
- & shape-oracle & 0.943 & 0.492 & 25.2 \\
+ & detrend       & 0.891 & 0.662 & 0.712 \\
+ & adaptive      & 0.928 & 0.493 & 0.835 \\
+ & shape-oracle  & 0.932 & 0.467 & 0.844 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The tail reading agrees with the mean. Across the $d=12$ units, the adaptive
-FDR has median $0.372$, $95$th percentile $0.604$, and maximum $0.606$. The
-baseline reaches $0.706$, $0.765$, and $0.774$ at the same positions, and the
-shape oracle reaches $0.362$, $0.533$, and $0.574$. On every operationally identifiable
-unit the adaptive FDR is strictly below the baseline, a paired win rate of
-$100\%$.
+The paired comparison confirms the ordering. On the latent-free units the
+adaptive FDR is lower than detrending on every unit, a paired mean difference
+of $0.433$, a $100\%$ win rate, and a bootstrap confidence interval
+$[0.385,0.479]$ that does not cross zero. The empirical foundation of the
+method is therefore stable rather than driven by a few favorable runs.
 
-\subsection{Comparison with competitive seasonal baselines}
-\label{sec:competitive}
+\subsection{Stress tests under drift and misspecification}
+\label{sec:stress}
 
-The main table uses detrending as the only non-oracle baseline, which a
-reviewer could read as a weak opponent. We therefore compare against four
-established seasonal methods that all estimate the season from the data:
-STL with auto and oracle periods, fixed-period harmonic regression, and a
-state-space model with a stochastic seasonal component. Every pipeline feeds
-the same PCMCI+ discovery call with identical settings, so the only quantity
-that changes is the residualization.
+The default setting still contains a smooth chirp. We therefore test the
+estimator on the full stress family and report the result in
+Figure~\ref{fig:killer}. The designs separate into three groups, and we report
+each honestly.
 
-Table~\ref{tab:competitive} and Figure~\ref{fig:competitive} report the
-results over the same twenty units. The four competitive baselines behave
-almost identically, with mean FDR between $0.686$ and $0.705$ and maximum
-FDR between $0.740$ and $0.774$. None of them separates from detrending.
-The adaptive estimator has mean FDR $0.348$ and maximum FDR $0.606$, and
-its TPR of $0.964$ is the highest among the data-driven methods. It stays
-close to the shape oracle, which reaches $0.324$ and $0.574$.
+The first group shows a large gain. On a common period and near-common periods
+the adaptive FDR falls to $0.182$ and $0.246$ from $0.771$ and $0.687$, and
+on waveform evolution it falls to $0.230$ from $0.694$. These are the
+conditions under which spurious contemporaneous edges are produced by shared
+or slowly evolving seasonality, and the estimator removes them.
 
-\begin{table}[t]
+The second group shows only a limited gain. On the off-grid design the FDR
+falls to $0.563$ from $0.690$, and on the phase jump and amplitude modulation
+designs it falls to $0.642$ and $0.645$ from about $0.69$. The advantage is
+real, with paired confidence intervals that do not cross zero, but the
+absolute FDR remains high. We therefore describe it as a limited improvement
+and not as a solution.
+
+\begin{figure}[t]
 \centering
-\footnotesize
-\caption{All seven pipelines over the twenty $d=12$ units. The four
-competitive seasonal methods do not separate from detrending, while the
-adaptive estimator approaches the shape oracle. Seconds are wall-clock time
-per unit.}
-\label{tab:competitive}
-\begin{tabular}{lcccc}
-\toprule
-method & TPR & FDR & FDR max & seconds \\
-\midrule
-detrend              & 0.891 & 0.705 & 0.774 & 13.4 \\
-STL (auto)           & 0.854 & 0.696 & 0.768 & 13.1 \\
-STL (oracle)         & 0.876 & 0.701 & 0.757 & 13.6 \\
-fixed harmonic       & 0.895 & 0.700 & 0.762 & 11.7 \\
-state-space          & 0.901 & 0.686 & 0.740 & 16.2 \\
-\textbf{adaptive (ours)} & 0.964 & 0.348 & 0.606 & 75.8 \\
-shape oracle         & 0.967 & 0.324 & 0.574 & 4.2 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=0.96\textwidth]{figures/p1_killer_fdr.png}
+\caption{FDR across the stress designs. Each line connects the detrend and
+adaptive value, and the green diamond marks the shape oracle. On the piecewise
+and nonmonotone designs the gate closes, so the adaptive point coincides with
+detrending and the estimator fails safely.}
+\label{fig:killer}
+\end{figure}
+
+The third group is the honest failure. On piecewise periods and nonmonotone
+frequency paths the gate closes on every variable, and the residuals are
+identical to detrending. The estimator does not force a decomposition it
+cannot support, so it fails safely and returns the baseline rather than
+introducing a new error. The mechanism is clear. These paths do not contain a
+single smooth phase trajectory, which is the operating condition the surrogate
+gate is designed to detect.
+
+\subsection{Comparison with the GP chirp state-space model}
+\label{sec:gp}
+
+The GP chirp model is the closest adaptive competitor, because it also tracks
+a drifting instantaneous frequency. We implement the original state-space
+estimator rather than a lightweight substitute, with the four-dimensional
+state, Matérn prior, and extended Kalman filter.
+
+The model behaves correctly under an ideal coherent chirp with low noise. The
+maximum likelihood estimate is accurate, the instantaneous frequency RMSE is
+$0.00028$, and the filter covariance stays positive definite. Under the
+realistic semi-synthetic signal, where the seasonal amplitude and the
+mechanism innovation are of comparable magnitude, the estimate changes
+qualitatively. The likelihood converges to a near-zero frequency on every
+variable, even when initialized at the true value, and the smoothed residuals
+carry strong artificial autocorrelation. This is a genuine maximum likelihood
+solution and not an optimization failure. The model prefers a near-zero
+frequency with large process noise over a coherent chirp, because the mechanism
+innovation is not itself coherent.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/p1_gp_compare.png}
+\caption{GP chirp against detrending and adaptive decomposition over three
+designs. The GP pipeline attains the highest FDR on every design and a TPR of
+only $0.736$, while adaptive decomposition keeps TPR near one. GP uses $24$
+seeds and the other pipelines use $100$.}
+\label{fig:gp}
+\end{figure}
+
+Figure~\ref{fig:gp} reports the end-to-end consequence. The GP FDR is between
+$0.769$ and $0.814$ on the three designs, and its TPR is only $0.736$, so it
+both adds false edges and misses true edges. Adaptive decomposition stays
+near one on TPR and reaches a clearly lower FDR. On the piecewise design the
+extended Kalman filter diverges at the frequency break. We read this as a
+shared boundary of continuous phase and frequency models, including our own,
+rather than a defect unique to this work.
+
+\subsection{Population-CI diagnosis}
+\label{sec:population}
+
+A remaining question is whether the high FDR of the un-decomposed signal can
+be fixed inside PCMCI+ by tuning the significance level or the condition
+cardinality. We approximate the population conditional-independence oracle
+with $n=10000$, which is large enough that sampling error is negligible, and
+sweep both tuning axes together with the contemporaneous density and the
+latent count.
+
+Figure~\ref{fig:oracle} gives the answer. Every tuning configuration stays on
+the same high plateau, with FDR between $0.695$ and $0.746$ at the base
+setting. Tightening $\mathrm{pc\_alpha}$ from $0.10$ to $0.01$ or capping the
+condition cardinality does not move the FDR. The same holds across the
+contemporaneous density and latent settings, where the FDR ranges from
+$0.699$ to $0.818$. The seasonal false edges are a systematic bias that does
+not vanish with sample size and cannot be sparsified by the discovery step.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/p1_oracle_grid.png}
+\caption{FDR at $n=10000$ against the PCMCI+ significance level for each
+condition cardinality. All four lines stay on the same high plateau, while
+the dashed line marks the adaptive-residualized FDR at $d=12$. Only
+pre-decomposition removes the seasonal false edges.}
+\label{fig:oracle}
+\end{figure}
+
+The dashed reference in Figure~\ref{fig:oracle} makes the contrast explicit.
+Adaptive pre-decomposition brings the FDR to about $0.20$ on the same system,
+well below the tuning plateau. This is the direct evidence for the two-stage
+design: the decomposition step addresses a bias that the conditional
+independence test cannot resolve on its own.
+
+\subsection{Established seasonal baselines}
+\label{sec:baselines}
+
+A reviewer could read detrending as a weak opponent. We therefore compare
+against established seasonal methods that all estimate the season from the
+data: STL with auto and oracle periods, fixed-period harmonic regression, and
+a state-space model with a stochastic seasonal component. Every pipeline
+feeds the same PCMCI+ call with identical settings, so the only quantity that
+changes is the residualization.
+
+The four seasonal baselines behave almost identically, with mean FDR between
+$0.686$ and $0.705$, and none separates from detrending. The adaptive
+estimator reaches mean FDR $0.348$ over these units and stays close to the
+shape oracle, while its TPR of $0.964$ is the highest among the data-driven
+methods. Figure~\ref{fig:competitive} shows the per-unit distribution.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/baseline_fdr_swarm.png}
-\caption{Per-unit FDR over the twenty units for each pipeline; dark bars mark
-the median. The five competitive methods cluster near $0.7$, while the
-adaptive estimator and the shape oracle spread over clearly lower values.}
+\caption{Per-unit FDR for each pipeline; dark bars mark the median. The
+seasonal baselines cluster near $0.7$, while the adaptive estimator and the
+shape oracle spread over clearly lower values.}
 \label{fig:competitive}
 \end{figure}
 
-The paired comparison confirms the ordering. Across the twenty units the
-adaptive estimator has a strictly lower FDR than detrending, both STL
-variants, and fixed harmonic regression on every unit, a $20/20$ win rate.
-It beats the state-space model on $19/20$ units. We report the single
-exception honestly. On one high-latent unit the state-space FDR is $0.576$
-against $0.585$ for the adaptive estimator, a gap of $0.008$ that is within
-run-to-run noise and not a systematic reversal.
-
 The cost is computational. The adaptive estimator takes about $76$ seconds
-per unit, while the four competitive methods take $12$ to $16$ seconds. The
-extra cost comes from the surrogate gate and the global phase grid, the
-price of estimating a drifting period instead of assuming a fixed one.
-Caching the data-independent harmonic basis reuses it across variables, so
-the grid is built once and later variables pay only the linear fit.
-
-\subsection{The fitted phase equals the oracle phase}
-\label{sec:oracle}
-
-The main table shows that adaptive decomposition is close to the shape oracle.
-A stricter question is whether the phase search itself introduces any error.
-We run a controlled ablation with four layers on the same semi-synthetic
-system: shape oracle, phase oracle with cross-validated harmonic order, a
-fixed single-harmonic order $H=3$, and the fully adaptive estimator.
-
-Table~\ref{tab:oracle} shows the decisive result: the adaptive estimator and
-the phase oracle are identical run by run. Across all runs, TPR, FDR, and SHD
-agree on $100\%$ of
-the runs for every metric, with a maximum difference of zero. The estimated
-chirp phase has zero error relative to the true phase. This is the
-exact-grid-hit case of the consistency theorem: the data-generating phase
-parameters lie on the profiling grid. A phase that falls between grid points
-would retain the fixed-grid bias stated in the methodology, so the zero error
-is not a grid-independent property. The phase search
-therefore adds no cost. The remaining error has a clear three-part
-attribution. The phase component is zero. The largest component is the
-finite-harmonic approximation of the non-sinusoidal shape, an approximation
-floor of the finite-order basis that accounts for most of the residual FDR. The small FDR that
-remains even for the shape oracle is produced by the ParCorr test itself,
-while its TPR stays at one.
-
-\begin{table}[ht]
-\centering
-\footnotesize
-\caption{Four-layer oracle ablation over 60 runs. The fully adaptive estimator
-is identical to the phase oracle on every metric, while a fixed order $H=3$
-is strictly worse.}
-\label{tab:oracle}
-\begin{tabular}{lccc}
-\toprule
-layer & TPR & FDR & SHD \\
-\midrule
-shape oracle              & 1.000 & 0.109 & 0.850 \\
-phase oracle, CV order    & 0.997 & 0.436 & 4.867 \\
-fixed order $H=3$         & 0.989 & 0.568 & 8.267 \\
-fully adaptive            & 0.997 & 0.436 & 4.867 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-A fixed order is not equivalent to the adaptive one. The fixed $H=3$ pipeline
-has a higher mean FDR than the cross-validated adaptive estimator, which
-confirms that the blocked cross-validation of Section~\ref{sec:cvH} is doing
-work rather than merely reproducing a preset order.
-
-\subsection{Period applicability and the Nyquist boundary}
-\label{sec:period}
-
-We next ask where the method stops working as the base period changes. The
-initial hypothesis was that FDR degrades as the period shortens and that a
-turning point exists. The experiment falsifies this hypothesis, as
-Figure~\ref{fig:period} shows. Over base periods from $4$ to $30$, FDR shows
-no significant monotone relationship with
-the period (Spearman correlation $-0.335$, $p=0.174$), and the adaptive FDR
-stays in a narrow band, roughly $0.6$ to $0.7$, while TPR stays between
-$0.98$ and $1.00$ over most of the range. The adaptive estimator and the
-phase oracle again agree on $100\%$ of the runs.
-
-The Nyquist limit is a hard boundary, but its consequence is mild. At the
-shortest periods, $4$ to $7$, the admissible harmonic order is constrained by
-$H\leq\lfloor p_0/2\rfloor$, and the mean FDR rises by only about $0.05$
-relative to longer periods. The dominant source of FDR is the shape
-approximation error, which is independent of the period, rather than the
-period itself.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/period_fdr_curve.png}
-\caption{FDR versus seasonal period. The adaptive FDR stays in a narrow band
-with no turning point, and the vertical lines mark the Nyquist limits on the
-harmonic order.}
-\label{fig:period}
-\end{figure}
+per unit, while the seasonal baselines take $12$ to $16$ seconds. The extra
+cost comes from the surrogate gate and the global phase grid, the price of
+estimating a drifting period instead of assuming a fixed one. Caching the
+data-independent harmonic basis reuses it across variables, so the grid is
+built once and later variables pay only the linear fit.
 
 \subsection{Nonlinear testing with CMIknn}
 \label{sec:cmiknn}
@@ -265,48 +256,12 @@ permutation-based nonlinear conditional mutual information test, on nonlinear
 mechanisms that use $\tanh$, quadratic, and ReLU links. The decomposition
 layer is unchanged; only the conditional independence test is replaced.
 
-Table~\ref{tab:cmiknn} shows that the advantage holds under nonlinear testing
-and is more pronounced. The mean FDR decreases monotonically from $0.685$
-under detrending to $0.361$ under the adaptive estimator and $0.138$ under the
-shape oracle. The paired win rate of the adaptive estimator over detrending
-is $100\%$, and CMIknn is overall stronger than ParCorr on these nonlinear
-mechanisms. Figure~\ref{fig:cmiknn} shows the full FDR distribution across
-the decomposition levels and the two tests.
-
-\begin{table}[ht]
-\centering
-\footnotesize
-\caption{CMIknn results on nonlinear mechanisms, averaged over independent
-runs.}
-\label{tab:cmiknn}
-\begin{tabular}{lccc}
-\toprule
-method & TPR & FDR & SHD \\
-\midrule
-detrend       & 0.650 & 0.685 & 10.65 \\
-adaptive      & 0.833 & 0.361 & 4.10 \\
-shape-oracle  & 0.833 & 0.138 & 2.05 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-We report the limitation of this check honestly. The CMIknn TPR has a ceiling
-of $0.833$, and the same lag-two purely quadratic edge is missed consistently.
-This is a power boundary of the test and not a failure of the decomposition,
-because the shape oracle reaches the same TPR. CMIknn is also expensive, so
-the nonlinear analysis uses a smaller set of runs and serves as an
-independent cross-check, while the full assessment relies on ParCorr.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/pkg5_pointrange.png}
-\caption{FDR across decomposition levels and conditional independence tests
-on the nonlinear chain. White circles mark the median, thick bars the
-interquartile range, thin whiskers the 5th to 95th percentiles, and faint dots
-the individual runs. Adaptive decomposition lowers FDR under both tests, and
-CMIknn is stronger overall.}
-\label{fig:cmiknn}
-\end{figure}
+The mean FDR decreases from $0.685$ under detrending to $0.361$ under the
+adaptive estimator and $0.138$ under the shape oracle, and the paired win
+rate over detrending is $100\%$. We report the limitation honestly. The
+CMIknn TPR has a ceiling of $0.833$, and the same lag-two purely quadratic
+edge is missed consistently. This is a power boundary of the test and not a
+failure of the decomposition, because the shape oracle reaches the same TPR.
 
 \subsection{Real-data qualitative checks}
 \label{sec:real}
@@ -318,14 +273,13 @@ edges, and they do not support graph-accuracy claims.
 
 The first dataset is the PRSA2017 Beijing air quality record at the
 Aotizhongxin station, with $35{,}064$ hourly observations and six core
-variables, split into eight contiguous windows. The pipeline is run
-independently in each window. The core self-lag edges reproduce in all eight
-windows, which shows that the output is not random noise. Decomposition
-weakens several contemporaneous edges that involve seasonal variables,
-including O3, TEMP, and PRES, and the chemically grounded lagged
-NO2-to-O3 link becomes clearer. The total number of edges does not decrease,
-so without a ground truth we cannot claim that the real graph is more
-accurate.
+variables, split into eight contiguous windows. The core self-lag edges
+reproduce in all eight windows, which shows that the output is not random
+noise. Decomposition weakens several contemporaneous edges that involve
+seasonal variables, including O3, TEMP, and PRES, and the chemically grounded
+lagged NO2-to-O3 link becomes clearer. The total number of edges does not
+decrease, so without a ground truth we cannot claim that the real graph is
+more accurate.
 
 The second dataset is the UCI bike-sharing hourly record, with $17{,}379$
 observations and six variables, again split into eight windows. The result is
@@ -333,68 +287,33 @@ consistent. Self-lag edges reproduce in all eight windows, the total edge
 count is essentially unchanged, and decomposition changes the edge structure
 in both directions. Without a ground truth, the removal of a seasonal
 collinear link cannot be distinguished from the weakening of a genuine
-relationship, so we do not claim a strict improvement.
-
-Across both real datasets the honest conclusion is mild and neutral. The
-method is stable and reproducible, and some domain directions are plausible,
-but there is no evidence that the final real graph is more accurate. We
-therefore restrict the claim to mechanism-preserving decomposition quality
-and the controlled semi-synthetic advantage, and we do not extend it to
-real-world graph accuracy.
+relationship, so we do not claim a strict improvement. Across both datasets
+we restrict the claim to mechanism-preserving decomposition quality and the
+controlled semi-synthetic advantage, and we do not extend it to real-world
+graph accuracy.
 
 \subsection{Scope and limitations}
 \label{sec:limitation}
 
-The scale experiment covers $60$ units across $d\in\{12,16,20\}$, two latent
-settings, two client lengths, and five seeds. Figure~\ref{fig:scale}
-summarizes the performance by dimension. It exposes an empirical limit of
-the downstream discovery algorithm rather than of the decomposition. The
-units fall into three operational classes, classified by the recorded
-discovery status and shape-oracle TPR, not by causal identifiability.
-Forty-four units ($73.3\%$) are classified as identifiable: PCMCI+ recovers
-the skeleton and the adaptive FDR beats detrending with a paired win rate of
-$100\%$, with a mean FDR gap to the shape oracle of $0.052$. Fifteen units
-($25.0\%$) are classified as pathological: under the ParCorr test at the
-available sample size the skeleton is not sparsified, the shape oracle TPR
-falls below $0.2$, and the three methods return nearly identical numbers.
-This is a statement about the tests used here, not a proof that no other
-conditional independence test could succeed. One unit ($1.7\%$) does not
-converge and is terminated at the $240$-second timeout for all three
-methods.
+The evidence supports a clearly bounded operating domain. The estimator is
+effective on smooth phase paths with slowly evolving waveforms, the conditions
+under which the surrogate gate opens and the chirp model is well specified.
+On piecewise and nonmonotone paths it closes and fails safely, and on abrupt
+frequency breaks the continuous phase models, including GP and our own, reach
+a shared boundary.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/pkg6_scale_boxplot.png}
-\caption{PCMCI+ performance across the converged semi-synthetic units by
-dimension. At $d=12$ the adaptive estimator clearly separates from
-detrending, while at higher dimensions the units not sparsified by ParCorr
-compress all three methods toward similar values.}
-\label{fig:scale}
-\end{figure}
+Two further limits are empirical. Under latent confounders the FDR rises on
+every pipeline, and LPCMCI does not provide a clear net advantage: its arrow
+recall is slightly higher, but its FDR is also higher and $24\%$ of its runs
+hit the timeout. We report the two algorithms side by side rather than
+presenting LPCMCI as uniformly better. The high FDR of the un-decomposed
+signal is likewise not removable by tuning or by increasing sample size, as
+the population diagnosis shows.
 
-The root cause is the worst-case complexity of the PCMCI+ skeleton on graphs
-that the ParCorr test cannot thin out at the available sample size. When a
-contemporaneous
-clique leaves many neighbors for a node, the skeleton materializes a large
-number of conditioning combinations, and the cost explodes. Because the shape
-oracle fails on the same units, the decomposition layer is not responsible.
-The violated assumption is the causal sufficiency and testability premise of
-PCMCI+ itself.
-
-In the language of the consistency theorem, the operationally identifiable units are those
-where the test margin exceeds the combined decomposition and sampling error,
-$\kappa_n>C_La_n+d_n+b_n$, so no single test decision flips. On the pathological
-units the margin collapses: population partial correlations lie close to the
-test threshold and the condition $\kappa_n>C_La_n+d_n+b_n$ fails. The theorem
-therefore predicts the same split observed here, and it does not cover the
-margin-violating regime.
-
-This motivates an explicit scope statement. The reported evidence covers
-systems with $d\leq 12$, where every unit is in the operational identifiable
-class and the adaptive advantage holds on every unit. This is an empirical
-range, not a theoretical dimension limit, and we do not claim applicability
-to the higher-dimensional regime that the ParCorr test did not sparsify. We
-report the nonconverged and pathological units instead of excluding them.
-Extending the empirical range would require a discovery algorithm with
-controlled complexity under violated causal sufficiency, which we leave to
-future work.
+Accordingly, the reported evidence covers systems with $d\leq 12$, where the
+adaptive advantage holds on every latent-free unit. This is an empirical
+range and not a theoretical dimension limit, and we do not claim
+applicability to a higher-dimensional regime. We report the nonconverged and
+limited-gain units instead of excluding them. Extending the empirical range
+would require a discovery algorithm with controlled complexity under
+violated causal sufficiency, which we leave to future work.

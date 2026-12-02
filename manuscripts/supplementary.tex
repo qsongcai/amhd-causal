@@ -92,6 +92,144 @@ nonconverged   & 1  & 0.017 & all methods stopped at $240$ s timeout \\
 Section~\ref{sec:limitation} gives the attribution of these outcome classes
 and the resulting scope restriction.
 
+\subsection{Stress-test detail and gate calibration}
+\label{app:stress}
+
+Table~\ref{tab:stressdetail} reports the mean FDR for every stress design and
+residual method. The main conditions use $100$ seeds and the E4 designs use
+$50$. The shape oracle stays at $0.108$ across designs, while the adaptive
+gain ranges from a large reduction on common-period and waveform designs to
+no reduction at all where the gate closes.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Mean FDR by stress design and residual method.}
+\label{tab:stressdetail}
+\begin{tabular}{lccc}
+\toprule
+design & detrend & adaptive & shape oracle \\
+\midrule
+off-grid period        & 0.690 & 0.563 & 0.108 \\
+piecewise period       & 0.691 & 0.692 & 0.108 \\
+phase jump             & 0.691 & 0.642 & 0.108 \\
+nonmonotone frequency  & 0.687 & 0.689 & 0.108 \\
+amplitude modulation   & 0.692 & 0.645 & 0.108 \\
+waveform evolution     & 0.694 & 0.230 & 0.108 \\
+common period          & 0.771 & 0.182 & 0.108 \\
+near-common periods    & 0.687 & 0.246 & 0.108 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:gridrefine} shows the grid refinement result. The coarse-grid
+phase RMSE grows with sample length because the lattice quantization bias does
+not vanish, while the ultra grid stays low. This is the numerical counterpart
+of the grid approximation floor in the methodology.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/p1_grid_refine.png}
+\caption{Phase RMSE against sample length for three grid resolutions.}
+\label{fig:gridrefine}
+\end{figure}
+
+Figure~\ref{fig:gatecalib} reports the gate size and power. The empirical
+opening rate on season-free AR series stays between $0.005$ and $0.011$, close
+to the nominal $0.01$, and the detection power rises with seasonal amplitude
+and sample length. Weak coherent seasons are missed conservatively, while
+amplitudes above $0.8$ are detected with power above $0.9$ at $n\geq1000$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/p1_gate_calib.png}
+\caption{Gate size on season-free series and detection power on seasonal
+series.}
+\label{fig:gatecalib}
+\end{figure}
+
+\subsection{Scale and latent-aware discovery detail}
+\label{app:scaledetail}
+
+Table~\ref{tab:scaledetail} reports the full $d=12$ metrics, including the
+LPCMCI condition and the arrow-level scores. The LPCMCI run uses the adaptive
+residuals at $n_{\mathrm{latent}}=2$. Its arrow recall is slightly higher than
+PCMCI+, but its adjacency FDR is also higher and $24\%$ of runs time out, so
+the two methods do not separate into a clear ordering.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Detailed $d=12$ metrics over $25$ units per condition. Every pipeline
+uses PCMCI+ except the LPCMCI row, which runs on the adaptive residuals.}
+\label{tab:scaledetail}
+\begin{tabular}{rlcccc}
+\toprule
+$n_{\mathrm{latent}}$ & pipeline & adj.\ TPR & adj.\ FDR & arrow recall & arrow precision \\
+\midrule
+0 & detrend            & 0.921 & 0.632 & 0.743 & 0.347 \\
+0 & adaptive           & 0.954 & 0.199 & 0.916 & 0.815 \\
+0 & shape oracle       & 0.955 & 0.167 & 0.930 & 0.853 \\
+2 & detrend            & 0.891 & 0.662 & 0.712 & 0.336 \\
+2 & adaptive           & 0.928 & 0.493 & 0.835 & 0.538 \\
+2 & adaptive, LPCMCI   & 0.966 & 0.544 & 0.921 & 0.430 \\
+2 & shape oracle       & 0.932 & 0.467 & 0.844 & 0.570 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/p1_scale_lpcmci.png}
+\caption{Adjacency FDR and TPR at $d=12$, with the LPCMCI condition shown
+only at $n_{\mathrm{latent}}=2$.}
+\label{fig:scalelpcmci}
+\end{figure}
+
+\subsection{GP chirp diagnostic detail}
+\label{app:gpdetail}
+
+Table~\ref{tab:gpdetail} reports the end-to-end GP comparison alongside the
+two residual methods. The GP pipeline uses $24$ seeds and the residual methods
+use $100$. On every design the GP FDR is the highest and its TPR is $0.736$,
+below the other methods.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{GP chirp against residual methods, mean metrics.}
+\label{tab:gpdetail}
+\begin{tabular}{lcc}
+\toprule
+design and method & TPR & FDR \\
+\midrule
+\multicolumn{3}{l}{\textit{off-grid}} \\
+~~gp-chirp        & 0.736 & 0.783 \\
+~~detrend         & 1.000 & 0.690 \\
+~~adaptive        & 0.997 & 0.563 \\
+\multicolumn{3}{l}{\textit{piecewise}} \\
+~~gp-chirp        & 0.736 & 0.769 \\
+~~detrend         & 0.995 & 0.691 \\
+~~adaptive        & 0.995 & 0.692 \\
+\multicolumn{3}{l}{\textit{common period}} \\
+~~gp-chirp        & 0.736 & 0.814 \\
+~~detrend         & 0.992 & 0.771 \\
+~~adaptive        & 0.997 & 0.182 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The three-layer diagnostic behind these numbers is as follows. On an ideal
+coherent chirp with noise sd $0.14$, the maximum likelihood estimate is
+accurate and the instantaneous frequency RMSE is $0.00028$. On the realistic
+semi-synthetic signal, the likelihood converges to a near-zero frequency on
+every variable even from the correct starting point, and the smoothed
+residuals carry artificial autocorrelation with lag-one values from $-0.65$ to
+$0.64$. On the piecewise design the extended Kalman filter diverges at the
+break near $t=133$. The optimization converges in every case, so the
+convergence flag alone does not indicate a valid fit.
+
 \subsection{Proofs of end-to-end consistency}
 \label{app:proofs}
 
