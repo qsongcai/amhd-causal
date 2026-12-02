@@ -3,52 +3,46 @@
 
 Seasonal preprocessing is usually treated as a routine step before causal
 discovery, yet on nonstationary series it can determine whether the recovered
-graph is meaningful. This paper studied that step directly. We gave a sharp,
+graph is meaningful. This paper studied that step directly. We gave a
 computable mechanism-preservation criterion based on the projection distance
 of the true season onto the fitted model class, and derived a channel through
-which a misspecified decomposition converts an irreducible autocorrelated bias
-into lagged false edges. A finite-sample error budget then localizes each
-residual false edge to the shape approximation, the phase grid, or the sampling
-level. These components are tied together by an end-to-end theorem: under bounded
-decomposition error and a test margin, the recovered graph agrees with the
-graph on the causal process with high probability. This is a finite-sample
-output-stability result, and selection consistency requires the test level
-to vanish with the sample size.
+which a misspecified decomposition converts an irreducible autocorrelated
+bias into lagged false edges. A finite-sample error budget then localizes
+each false edge to the shape approximation, the phase grid, or the sampling
+level. An end-to-end theorem ties these components together: under bounded
+decomposition error and a test margin the recovered graph agrees with the
+graph on the causal process with high probability, and selection consistency
+requires the test level to vanish with the sample size.
 
 For drifting periodicity we proposed an adaptive multi-harmonic estimator in
-which the chirp phase is located by grid profiling, the harmonic order is
-selected by blocked cross-validation under the Nyquist constraint, and a
-red-noise surrogate gate decides whether a coherent season is present. An
-oracle inequality bounds the prediction penalty of the selected order, and
-controlled ablations show that inside a clearly stated operating region the
-fitted phase and order equal the corresponding oracles with zero phase error.
-The semi-synthetic evaluation keeps a real seasonal skeleton and a known causal
-graph. On the operationally identifiable $d=12$ units the adaptive estimator beats linear
-detrending and four established seasonal methods on nearly every unit, the
-same ordering holds under a nonlinear conditional independence test, and the
-performance is insensitive to the base period. Two real-data checks confirm
+which the chirp phase is located by grid profiling, the order is selected by
+blocked cross-validation under the Nyquist constraint, and a red-noise
+surrogate gate decides whether a coherent season is present. An oracle
+inequality bounds the prediction penalty of the selected order, and controlled
+ablations show that inside the stated operating region the fitted phase and
+order equal the corresponding oracles with zero phase error. The semi-synthetic
+evaluation keeps a real seasonal skeleton and a known graph. On the
+operationally identifiable $d=12$ units the adaptive estimator beats linear
+detrending and established seasonal methods on nearly every unit, the same
+ordering holds under a nonlinear test, and two real-data checks confirm
 stable and reproducible behavior.
 
 The scope is stated explicitly. The reported evidence covers systems with at
 most twelve variables, an empirical configuration rather than a theoretical
-boundary: on the higher-dimensional units, PCMCI+ with the ParCorr test did
-not sparsify the skeleton and the shape oracle failed on the same units. We do
-not read this as a statement that no conditional independence test could
-recover those units, only that the tests and sample sizes used here did not.
-The finite-harmonic shape floor is an approximation floor of the chosen
-basis, and the error budget does not provide a uniform false-discovery
-guarantee once the systematic bias exceeds the test threshold.
-On real data, where no ground-truth graph is observable, we do not claim a more
-accurate graph. The individual components, including chirp profiling, harmonic
-regression, cross-validation, the surrogate test, and the mathematical tools
-behind the propositions, are established; our contribution is their
-specialization to the question of seasonal misspecification and the resulting
-computable criterion, paired with a gated estimator that restores the correct
-model class.
+boundary, because on higher-dimensional units PCMCI+ with ParCorr did not
+sparsify the skeleton and the shape oracle failed on the same units. This is
+not a statement that no test could recover those units, only that the tests
+and sample sizes used here did not. The error budget likewise provides no
+uniform false-discovery guarantee once the systematic bias exceeds the test
+threshold, and on real data we do not claim a more accurate graph. The
+individual components are established; our contribution is their
+specialization to seasonal misspecification and the resulting computable
+criterion, together with a gated estimator that restores the correct model
+class.
 
 Several directions follow. A discovery algorithm with controlled complexity
 under violated causal sufficiency would extend the empirical range beyond
-twelve variables, and
-validating the pipeline on a wider range of real seasonal skeletons would test
-its generality. Extending the phase model to more general drift forms and
-studying the shape floor under richer harmonic bases are further open problems.
+twelve variables, validating the pipeline on a wider range of real seasonal
+skeletons would test its generality, and extending the phase model to richer
+drift forms and the harmonic basis to reduce the shape floor are further open
+problems.
