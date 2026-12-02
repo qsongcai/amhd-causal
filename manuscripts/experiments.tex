@@ -58,8 +58,9 @@ positive rate (TPR), false discovery rate (FDR), and structural Hamming
 distance (SHD), with FDR defined as $\mathrm{FP}/(\mathrm{TP}+\mathrm{FP})$
 and SHD as $\mathrm{FP}+\mathrm{FN}$. Because the relevant risk is tail
 behavior, we report both the mean and the distribution of FDR instead of only
-the mean. Main conditions use $100$ independent seeds, and the slower GP and
-LPCMCI conditions use $24$ to $25$ units.
+the mean. The stress designs use $100$ independent seeds, except for the E4
+designs which use $50$. The $d=12$ scale table uses $25$ units per condition,
+and the slower GP and LPCMCI conditions use $24$ to $25$ units.
 
 \subsection{Main results at $d=12$}
 \label{sec:main}
@@ -142,6 +143,21 @@ cannot support, so it fails safely and returns the baseline rather than
 introducing a new error. The mechanism is clear. These paths do not contain a
 single smooth phase trajectory, which is the operating condition the surrogate
 gate is designed to detect.
+
+\subsection{Correctness under an in-grid specification}
+\label{sec:ingrid}
+
+A separate check verifies that the global search can hit the correct phase
+when the model is correctly specified and the phase parameters lie on the
+search lattice. Under this in-grid condition, the adaptive estimator and the
+phase oracle produce the same graph decision on $196$ of $210$ paired units,
+$93$ percent, with mean FDR $0.441$ against $0.437$ for the oracle. This is a
+correctness sanity check under correct specification, not evidence of
+generalization. It confirms that the grid search introduces no error when the
+true phase is representable. The condition is restrictive. On the off-grid
+design reported in the stress tests, the lattice quantization error does not
+vanish and the adaptive estimator no longer matches the phase oracle, which
+defines the approximation floor rather than a removable finite-sample error.
 
 \subsection{Comparison with the GP chirp state-space model}
 \label{sec:gp}

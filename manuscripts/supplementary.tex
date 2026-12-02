@@ -39,7 +39,8 @@ discovery algorithm           & PCMCI+ \\
 conditional independence test & ParCorr (main), CMIknn (nonlinear check) \\
 maximum lag $\tau_{\max}$      & $2$ \\
 PC alpha                      & $0.05$ \\
-discovery timeout             & $240$ seconds, hard wall clock \\
+PCMCI+ timeout                & $240$ s, $60$-unit scale study \\
+LPCMCI timeout                & $420$ s, $d=12$ latent study \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -69,7 +70,7 @@ $60$ units of the scale experiment. The classification uses the recorded
 discovery status and the shape-oracle true positive rate. A unit is marked
 nonconverged when every method is terminated at the timeout, pathological
 when its shape oracle cannot recover the graph with a true positive rate
-below $0.2$, and assigned to the operational identifiable class otherwise.
+below $0.2$, and assigned to the operationally identifiable class otherwise.
 These are empirical classes based on recovery status, not claims of causal
 identifiability.
 
@@ -178,6 +179,9 @@ $n_{\mathrm{latent}}$ & pipeline & adj.\ TPR & adj.\ FDR & arrow recall & arrow 
 \bottomrule
 \end{tabular}
 \end{table}
+
+Figure~\ref{fig:scalelpcmci} displays the same adjacency scores as grouped
+bars, with the LPCMCI bar restricted to the latent setting.
 
 \begin{figure}[ht]
 \centering

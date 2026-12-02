@@ -72,11 +72,11 @@ size. Because no ground-truth graph is observable on real data, evaluation
 uses a semi-synthetic design that keeps a real electricity seasonal skeleton
 and adds a known causal graph under controlled drift and latent confounders.
 On the operationally identifiable $d=12$ units the adaptive estimator beats
-linear detrending with a $100\%$ paired win rate, closely matches a shape
-oracle, and reproduces the phase oracle run by run. A nonlinear conditional
-independence test gives the same ordering, and two real-data checks verify
-reproducibility without claiming a more accurate graph. A scale experiment
-motivates an empirical scope of at most twelve variables.
+linear detrending with a $100\%$ paired win rate and closely matches a shape
+oracle. A nonlinear conditional independence test gives the same ordering,
+and two real-data checks verify reproducibility without claiming a more
+accurate graph. A scale experiment motivates an empirical scope of at most
+twelve variables.
 \end{abstract}
 
 \begin{highlights}
@@ -84,7 +84,7 @@ motivates an empirical scope of at most twelve variables.
 \item A finite-sample error budget ties false edges to decomposition bias.
 \item An end-to-end theorem gives high-probability graph agreement and asymptotic consistency.
 \item An adaptive multi-harmonic chirp model selects its order by blocked cross-validation.
-\item On semi-synthetic data the estimator matches the phase oracle run by run.
+\item An adaptive gate returns detrending as a safe fallback when no coherent season is present.
 \end{highlights}
 
 \begin{keyword}
