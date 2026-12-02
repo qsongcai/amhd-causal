@@ -11,8 +11,10 @@ bias into lagged false edges. A finite-sample error budget then localizes
 each false edge to the shape approximation, the phase grid, or the sampling
 level. An end-to-end theorem ties these components together: under bounded
 decomposition error and a test margin the recovered graph agrees with the
-graph on the causal process with high probability, and selection consistency
-requires the test level to vanish with the sample size.
+graph on the causal process with high probability. Consistency for the true
+graph is not asserted directly: it is transferred from a consistent oracle
+PCMCI+ procedure under additional assumptions, including an appropriate
+sequence of test levels.
 
 For drifting periodicity we proposed an adaptive multi-harmonic estimator in
 which the chirp phase is located by grid profiling, the order is selected by
@@ -20,7 +22,7 @@ blocked cross-validation under the Nyquist constraint, and a red-noise
 surrogate gate decides whether a coherent season is present. An oracle
 inequality bounds the prediction penalty of the selected order. The
 semi-synthetic evaluation keeps a real seasonal skeleton and a known graph. On the
-operationally identifiable $d=12$ units the adaptive estimator beats linear
+operationally recoverable $d=12$ units the adaptive estimator beats linear
 detrending and established seasonal methods on nearly every unit, the same
 ordering holds under a nonlinear test, and two real-data checks confirm
 stable and reproducible behavior.

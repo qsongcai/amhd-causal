@@ -70,7 +70,7 @@ $60$ units of the scale experiment. The classification uses the recorded
 discovery status and the shape-oracle true positive rate. A unit is marked
 nonconverged when every method is terminated at the timeout, pathological
 when its shape oracle cannot recover the graph with a true positive rate
-below $0.2$, and assigned to the operationally identifiable class otherwise.
+below $0.2$, and assigned to the operationally recoverable class otherwise.
 These are empirical classes based on recovery status, not claims of causal
 identifiability.
 
@@ -83,7 +83,7 @@ identifiability.
 \toprule
 class & count & fraction & defining feature \\
 \midrule
-identifiable   & 44 & 0.733 & PCMCI+ recovers skeleton, adaptive wins on FDR \\
+recoverable   & 44 & 0.733 & PCMCI+ recovers skeleton, adaptive wins on FDR \\
 pathological   & 15 & 0.250 & shape oracle TPR $<0.2$, ParCorr does not sparsify skeleton \\
 nonconverged   & 1  & 0.017 & all methods stopped at $240$ s timeout \\
 \bottomrule
@@ -381,6 +381,27 @@ without error, $b_Z=0$, and the bound reduces to the fixed-projection value
 $4a_n/\sigma_0$. No optimality of the constants is claimed, and the bound is
 always capped by $2$.
 \end{proof}
+
+\emph{Reduction from the causal-process statistic to a noise quadratic form.}
+The concentration lemma is stated on the exogenous noise $U$, whereas the
+end-to-end statistic $R_n$ is computed on the causal process $X$. We make the
+link explicit under the linear scope of Theorem~\ref{thm:main}. For a stable
+linear structural equation, each causal process is a linear function of the
+exogenous innovations, $X=C\,U$ for a lower triangular matrix $C$ determined by
+the structural coefficients and the lag structure. The PCMCI+ ParCorr statistic
+is a Frisch-Waugh linear regression, so after conditioning on a predetermined
+design $Z$ with $Z_t\in\mathcal F_{t-1}$, its residualized variables are linear
+functions of $U$ and the statistic is a ratio of quadratic forms in $U$. The
+conditioning is handled in two stages: condition first on the design, under
+which the restricted eigenvalue condition keeps the projection fixed and
+nondegenerate, and apply the concentration bound below to the conditionally
+sub-Gaussian martingale-difference innovations; the design dependence is then
+removed through the restricted eigenvalue consistency. This reduction is valid
+for stable linear VAR processes with independent or martingale-difference
+innovations and a predetermined candidate set. It does not cover general
+nonlinear PCMCI+ processes, weak dependence, contemporaneous endogenous
+regressors, or a failed restricted eigenvalue condition, all of which are
+outside the scope of Theorem~\ref{thm:main}.
 
 \begin{lemma}[Projected finite-sample concentration]
 \label{lem:three}

@@ -132,17 +132,17 @@ and not as a solution.
 \caption{FDR across the stress designs. Each line connects the detrend and
 adaptive value, and the green diamond marks the shape oracle. On the piecewise
 and nonmonotone designs the gate closes, so the adaptive point coincides with
-detrending and the estimator fails safely.}
+detrending with no improvement over baseline.}
 \label{fig:killer}
 \end{figure}
 
 The third group is the honest failure. On piecewise periods and nonmonotone
 frequency paths the gate closes on every variable, and the residuals are
 identical to detrending. The estimator does not force a decomposition it
-cannot support, so it fails safely and returns the baseline rather than
-introducing a new error. The mechanism is clear. These paths do not contain a
-single smooth phase trajectory, which is the operating condition the surrogate
-gate is designed to detect.
+cannot support, so it returns the baseline without introducing a new error.
+This is a no-harm fallback, not a positive recovery result. The mechanism is
+clear. These paths do not contain a single smooth phase trajectory, which is
+the operating condition the surrogate gate is designed to detect.
 
 \subsection{Correctness under an in-grid specification}
 \label{sec:ingrid}
@@ -184,8 +184,8 @@ innovation is not itself coherent.
 \includegraphics[width=0.98\textwidth]{figures/p1_gp_compare.png}
 \caption{GP chirp against detrending and adaptive decomposition over three
 designs. The GP pipeline attains the highest FDR on every design and a TPR of
-only $0.736$, while adaptive decomposition keeps TPR near one. GP uses $24$
-seeds and the other pipelines use $100$.}
+only $0.736$, while adaptive decomposition keeps TPR near one. The paired
+rerun on the common $24$ seeds is reported in Figure~\ref{fig:gppaired}.}
 \label{fig:gp}
 \end{figure}
 
@@ -197,15 +197,33 @@ extended Kalman filter diverges at the frequency break. We read this as a
 shared boundary of continuous phase and frequency models, including our own,
 rather than a defect unique to this work.
 
-\subsection{Population-CI diagnosis}
+The GP run used $24$ seeds while the other pipelines in Figure~\ref{fig:gp}
+used $100$. We therefore rerun detrend and adaptive on the same $24$ seeds
+($0$ to $23$) and read the persisted GP residuals, so every method is scored
+on identical generated data. Figure~\ref{fig:gppaired} plots the within-seed
+FDR difference. The median paired difference is positive on every design, and
+GP has a higher FDR than adaptive on $95.8\%$, $91.7\%$, and $100\%$ of the
+seeds for the off-grid, piecewise, and common-period designs. The conclusion
+does not depend on the seed count.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/p1_gp_paired.png}
+\caption{Paired FDR difference (GP minus adaptive) on the common $24$ seeds.
+Each point is one seed and the horizontal bar marks the median. Almost all
+points lie above the zero line, so GP produces more false edges on the same
+generated data.}
+\label{fig:gppaired}
+\end{figure}
+
+\subsection{Large-sample CI diagnosis}
 \label{sec:population}
 
 A remaining question is whether the high FDR of the un-decomposed signal can
 be fixed inside PCMCI+ by tuning the significance level or the condition
-cardinality. We approximate the population conditional-independence oracle
-with $n=10000$, which is large enough that sampling error is negligible, and
-sweep both tuning axes together with the contemporaneous density and the
-latent count.
+cardinality. We use a large-sample finite-simulation diagnostic at
+$n=10000$, where sampling error is small but not zero, and sweep both tuning
+axes together with the contemporaneous density and the latent count.
 
 Figure~\ref{fig:oracle} gives the answer. Every tuning configuration stays on
 the same high plateau, with FDR between $0.695$ and $0.746$ at the base
@@ -290,8 +308,8 @@ edges, and they do not support graph-accuracy claims.
 The first dataset is the PRSA2017 Beijing air quality record at the
 Aotizhongxin station, with $35{,}064$ hourly observations and six core
 variables, split into eight contiguous windows. The core self-lag edges
-reproduce in all eight windows, which shows that the output is not random
-noise. Decomposition weakens several contemporaneous edges that involve
+reproduce in all eight windows, which indicates output stability across
+windows, but does not by itself validate causal accuracy. Decomposition weakens several contemporaneous edges that involve
 seasonal variables, including O3, TEMP, and PRES, and the chemically grounded
 lagged NO2-to-O3 link becomes clearer. The total number of edges does not
 decrease, so without a ground truth we cannot claim that the real graph is
@@ -314,9 +332,9 @@ graph accuracy.
 The evidence supports a clearly bounded operating domain. The estimator is
 effective on smooth phase paths with slowly evolving waveforms, the conditions
 under which the surrogate gate opens and the chirp model is well specified.
-On piecewise and nonmonotone paths it closes and fails safely, and on abrupt
-frequency breaks the continuous phase models, including GP and our own, reach
-a shared boundary.
+On piecewise and nonmonotone paths it closes and returns the baseline without
+improvement, and on abrupt frequency breaks the continuous phase models,
+including GP and our own, reach a shared boundary.
 
 Two further limits are empirical. Under latent confounders the FDR rises on
 every pipeline, and LPCMCI does not provide a clear net advantage: its arrow

@@ -45,10 +45,12 @@ decomposition error, and data-driven order selection lacks finite-sample
 guarantees. Mechanism preservation has been accepted as a default premise
 rather than tested, which is the entry point of this paper.
 
-We turn mechanism preservation into a computable, testable problem. The
+We separate seasonal representability from downstream mechanism preservation
+and provide a computable representability diagnostic in settings where the
+seasonal component is known. The
 assumptions are stated explicitly: a parametric chirp model for the periodic
 drift, sub-Gaussian exogenous noise, a restricted eigenvalue condition on the
-design, operationally identifiable semi-synthetic units, and at most twelve
+design, operationally recoverable semi-synthetic units, and at most twelve
 variables. On this basis we propose an adaptive multi-harmonic decomposition.
 The chirp phase is located by global grid profiling, while amplitude and phase
 coefficients use linear least squares. Multiple harmonics share one phase, and
@@ -77,8 +79,9 @@ onto the fitted model space, and a pseudo-true parameter attributes
 misspecification bias to a verifiable energy term. We then give a
 finite-sample error budget that localizes false edges without claiming a
 uniform false-discovery guarantee, and assemble the components into an
-end-to-end theorem giving high-probability graph agreement and asymptotic
-consistency under a test margin.
+end-to-end theorem giving high-probability graph agreement under a test
+margin, with a conditional transfer of the oracle procedure's consistency
+under additional assumptions.
 \item We propose a mechanism-preserving adaptive multi-harmonic estimator.
 The chirp phase is located by grid profiling and the order by blocked
 cross-validation under the Nyquist constraint. An oracle inequality
@@ -87,9 +90,9 @@ region.
 \item We build a four-axis semi-synthetic evaluation and state its scope.
 It keeps a real electricity seasonal skeleton and adds a known graph,
 controlled drift, and latent variables, and covers nonlinear tests, period
-robustness, scale boundaries, and real-data reproducibility. On the
-operationally identifiable $d=12$ units the method beats linear detrending
-with a $100\%$ paired win rate and approaches the shape oracle, while the
+robustness, scale boundaries, and real-data reproducibility. On the latent-free, operationally recoverable $d=12$ units the method beats
+linear detrending in adjacency FDR on every paired unit and approaches the
+shape oracle, while the
 reported scope is an empirical range of at most twelve variables.
 \end{enumerate}
 
