@@ -69,20 +69,22 @@ $60$ units of the scale experiment. The classification uses the recorded
 discovery status and the shape-oracle true positive rate. A unit is marked
 nonconverged when every method is terminated at the timeout, pathological
 when its shape oracle cannot recover the graph with a true positive rate
-below $0.2$, and identifiable otherwise.
+below $0.2$, and assigned to the operational identifiable class otherwise.
+These are empirical classes based on recovery status, not claims of causal
+identifiability.
 
 \begin{table}[ht]
 \centering
 \small
 \caption{Outcome classes over the $60$ scale-experiment units.}
 \label{tab:scaleclasses}
-\begin{tabular}{lccc}
+\begin{tabular}{lccp{150pt}}
 \toprule
 class & count & fraction & defining feature \\
 \midrule
-identifiable   & 44 & 0.733 & PCMCI+ recovers the graph, adaptive wins on FDR \\
-pathological   & 15 & 0.250 & shape oracle TPR $<0.2$, skeleton not sparsifiable \\
-nonconverged   & 1  & 0.017 & all methods stopped at the $240$ s timeout \\
+identifiable   & 44 & 0.733 & PCMCI+ recovers skeleton, adaptive wins on FDR \\
+pathological   & 15 & 0.250 & shape oracle TPR $<0.2$, ParCorr does not sparsify skeleton \\
+nonconverged   & 1  & 0.017 & all methods stopped at $240$ s timeout \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -95,10 +97,10 @@ and the resulting scope restriction.
 
 This appendix gives the complete proofs behind Theorem~\ref{thm:main}. We use
 the notation of Section~\ref{sec:endtoend}: the decomposition error is
-$\delta_i=\hat\varepsilon_i-\varepsilon_i$, the Frisch-Waugh operator for a
+$\delta_i=\hat X_i-X_i$, the Frisch-Waugh operator for a
 conditioning set $Z$ is the orthogonal projection $M_Z=I-P_{\operatorname{span}(Z)}$
 with rank $r_Z$, and the three statistic levels are the population partial
-correlation $\rho$, the finite-sample statistic $R_n$ on the innovations, and
+correlation $\rho$, the finite-sample statistic $R_n$ on the causal process, and
 $\hat R_n$ on the decomposition residuals. The Euclidean norm on $\mathbb R^n$
 is written $\|\cdot\|$, and $\langle\cdot,\cdot\rangle$ is the standard inner
 product.
@@ -138,101 +140,109 @@ statement in Theorem~\ref{thm:main} carries the grid condition explicitly.
 
 \begin{lemma}[Sensitivity of the partial correlation to decomposition error]
 \label{lem:two}
-Fix an orthogonal projection $M$ with $M^\top=M$ and $M^2=M$, and vectors
-with $u_X=M\varepsilon_X$, $u_Y=M\varepsilon_Y$, $e_X=M\delta_X$,
-$e_Y=M\delta_Y$, and $\hat u_X=u_X+e_X$, $\hat u_Y=u_Y+e_Y$. Suppose
+Let $Z$ be the conditioning design with column-space projection
+$P_Z=Z(Z^\top Z)^{-1}Z^\top$ and residual operator $M_Z=I-P_Z$, and let
+$\hat Z=Z+E$ be the design after the conditioning variables are decomposed,
+with operator $M_{\hat Z}=I-P_{\hat Z}$. Write the causal-process vectors as
+$x_X,x_Y$ and the residual vectors as $\hat x_X=x_X+\delta_X$,
+$\hat x_Y=x_Y+\delta_Y$. Assume
 \begin{enumerate}\setlength{\itemsep}{1pt}
-\item[(P1)] $\|u_X\|,\|u_Y\|\ge\sigma_0\sqrt n$;
+\item[(P1)] $\|M_Zx_X\|,\|M_Zx_Y\|\ge\sigma_0\sqrt n$;
 \item[(P2)] $\|\delta_X\|,\|\delta_Y\|\le a_n\sqrt n$;
-\item[(P3)] $a_n<\sigma_0$.
+\item[(P3)] the conditioning design is nondegenerate,
+$\sigma_{\min}(Z)\ge\sqrt{n\lambda_Z}$, with perturbation
+$\|E\|_{\mathrm{op}}\le b_Z\sqrt n$ and $b_Z\le\lambda_Z/2$;
+\item[(P4)] the process scales obey $\|x_X\|,\|x_Y\|\le s\sqrt n$ and
+$\eta_n s+a_n<\sigma_0/2$, where $\eta_n$ is defined below.
 \end{enumerate}
 Then, with
-$R=\langle u_X,u_Y\rangle/(\|u_X\|\|u_Y\|)$ and
-$\hat R=\langle\hat u_X,\hat u_Y\rangle/(\|\hat u_X\|\|\hat u_Y\|)$,
 \begin{equation}
-|\hat R-R|\le\frac{4a_n}{\sigma_0}.
+R=\frac{x_X^\top M_Zx_Y}{\|M_Zx_X\|\|M_Zx_Y\|},\qquad
+\hat R=\frac{\hat x_X^\top M_{\hat Z}\hat x_Y}
+{\|M_{\hat Z}\hat x_X\|\|M_{\hat Z}\hat x_Y\|},
+\label{eq:lemtwoR}
+\end{equation}
+one has
+\begin{equation}
+|\hat R-R|\le\frac{4a_n}{\sigma_0}
++\frac{8s\,b_Z}{\sigma_0\lambda_Z}.
 \label{eq:lemtwo}
 \end{equation}
 \end{lemma}
 
 \begin{proof}
-\emph{Step 1: nonexpansiveness.} For any $v$, since $M(I-M)=0$,
-\[
-\langle Mv,(I-M)v\rangle=\langle v,M(I-M)v\rangle=0,
-\]
-and the Pythagorean identity gives
-$\|v\|^2=\|Mv\|^2+\|(I-M)v\|^2\ge\|Mv\|^2$. Hence $\|Mv\|\le\|v\|$, and
-\[
-\|e_X\|=\|M\delta_X\|\le\|\delta_X\|\le a_n\sqrt n,
-\]
-with the same bound for $e_Y$.
+\emph{Step 1: perturbation of the conditioning projection.} Both $P_Z$ and
+$P_{\hat Z}$ are orthogonal projections onto full column rank spaces. The
+standard subspace-projection bound for a regression projection, under
+$\|E\|_{\mathrm{op}}\le\sigma_{\min}(Z)/2$, gives
+\begin{equation}
+\|P_{\hat Z}-P_Z\|_{\mathrm{op}}
+\le\frac{2\|E\|_{\mathrm{op}}}{\sigma_{\min}(Z)}
+\le\frac{2b_Z}{\lambda_Z}=:\eta_n.
+\label{eq:projpert}
+\end{equation}
+Since $M_Z=I-P_Z$, the residual operators obey the same bound,
+$\|M_{\hat Z}-M_Z\|_{\mathrm{op}}\le\eta_n$. The condition
+$b_Z\le\lambda_Z/2$ is exactly $\|E\|_{\mathrm{op}}\le\sigma_{\min}(Z)/2$, so
+$\hat Z$ stays full column rank and $M_{\hat Z}$ is well defined.
 
-\emph{Step 2: well-definedness.} By (P1), $u_X,u_Y\ne0$. By the reverse
-triangle inequality and Step 1,
-\[
-\|\hat u_X\|\ge\|u_X\|-\|e_X\|
-\ge(\sigma_0-a_n)\sqrt n>0
-\]
-using (P3), and likewise for $\hat u_Y$. Thus both $R$ and $\hat R$ are
-defined.
+\emph{Step 2: difference of the projected vectors.} On the $X$ side,
+\begin{equation}
+\begin{aligned}
+\|M_Zx_X-M_{\hat Z}\hat x_X\|
+&\le\|(M_Z-M_{\hat Z})x_X\|
++\|M_{\hat Z}(x_X-\hat x_X)\|\\
+&\le\|M_{\hat Z}-M_Z\|_{\mathrm{op}}\|x_X\|
++\|M_{\hat Z}\|_{\mathrm{op}}\|\delta_X\|\\
+&\le\sqrt n\,(\eta_n s+a_n),
+\end{aligned}
+\label{eq:vecdiff}
+\end{equation}
+using $\|M_{\hat Z}\|_{\mathrm{op}}\le1$, $\|x_X\|\le s\sqrt n$, and
+$\|\delta_X\|\le a_n\sqrt n$. The same bound holds on the $Y$ side. By the
+reverse triangle inequality and (P4),
+$\|M_{\hat Z}\hat x_X\|\ge\|M_Zx_X\|-\sqrt n(\eta_n s+a_n)
+\ge\sigma_0\sqrt n/2$, so both projected vectors stay nonzero.
 
-\emph{Step 3: unit-vector perturbation bound.} For any nonzero $x,y$,
+\emph{Step 3: unit-vector perturbation.} Set
+$u_X=M_Zx_X/\|M_Zx_X\|$, $\hat u_X=M_{\hat Z}\hat x_X/\|M_{\hat Z}\hat x_X\|$,
+and analogously for $Y$, so $R=\langle u_X,u_Y\rangle$ and
+$\hat R=\langle\hat u_X,\hat u_Y\rangle$. For any nonzero $x,y$,
 \begin{equation}
 \left\|\frac{x}{\|x\|}-\frac{y}{\|y\|}\right\|
 \le\frac{2\|x-y\|}{\|x\|+\|y\|}.
 \label{eq:unitvec}
 \end{equation}
-Let $A=\|x\|$, $B=\|y\|$, and let $\theta$ be the angle between them. Then
-\[
-\begin{aligned}
-\left\|\frac{x}{\|x\|}-\frac{y}{\|y\|}\right\|^2&=2(1-\cos\theta),\\
-\|x-y\|^2&=A^2+B^2-2AB\cos\theta.
-\end{aligned}
-\]
-Since both sides are nonnegative, after squaring it suffices to verify
-\[
-\frac{(A+B)^2}{2}(1-\cos\theta)\le\|x-y\|^2.
-\]
-Twice the difference equals
-\[
-2\|x-y\|^2-(A+B)^2(1-\cos\theta)
-=(A-B)^2(1+\cos\theta)\ge0,
-\]
-because $1+\cos\theta\ge0$. This proves Eq.~\eqref{eq:unitvec}.
+To verify it, write $\|x-y\|^2=A^2+B^2-2AB\cos\theta$ with
+$A=\|x\|$, $B=\|y\|$; after squaring, the difference between the two sides
+reduces to $(A-B)^2(1+\cos\theta)\ge0$. Applying Eq.~\eqref{eq:unitvec} to
+the two $X$ vectors and using
+$\|M_Zx_X\|+\|M_{\hat Z}\hat x_X\|\ge\sigma_0\sqrt n$,
+\begin{equation}
+\|\hat u_X-u_X\|
+\le\frac{2(\eta_n s+a_n)}{\sigma_0}.
+\label{eq:dirX}
+\end{equation}
+The identical bound holds for $Y$.
 
-\emph{Step 4: direction control.} Set
-$p_X=u_X/\|u_X\|$, $\hat p_X=\hat u_X/\|\hat u_X\|$, and analogously for $Y$.
-Then $R=\langle p_X,p_Y\rangle$ and $\hat R=\langle\hat p_X,\hat p_Y\rangle$.
-Applying Eq.~\eqref{eq:unitvec} to $u_X,\hat u_X$,
-\[
-\|\hat p_X-p_X\|
-\le\frac{2\|e_X\|}{\|u_X\|+\|\hat u_X\|}
-\le\frac{2a_n\sqrt n}{\sigma_0\sqrt n}
-=\frac{2a_n}{\sigma_0},
-\]
-using $\|u_X\|+\|\hat u_X\|\ge\|u_X\|\ge\sigma_0\sqrt n$ and
-$2\|e_X\|\le2a_n\sqrt n$. The same bound holds for $Y$.
-
-\emph{Step 5: inner-product split.} Bilinearity gives
-\[
-\hat R-R=\langle\hat p_X-p_X,\hat p_Y\rangle
-+\langle p_X,\hat p_Y-p_Y\rangle.
-\]
-Cauchy-Schwarz and $\|p_X\|=\|\hat p_Y\|=1$ yield
-\[
-|\hat R-R|\le\|\hat p_X-p_X\|+\|\hat p_Y-p_Y\|
-\le\frac{2a_n}{\sigma_0}+\frac{2a_n}{\sigma_0}
-=\frac{4a_n}{\sigma_0}.
-\]
-This proves Eq.~\eqref{eq:lemtwo}. The constant $4$ is the safe constant
-obtained directly from this proof; no claim of optimality is made. Since
-$R,\hat R\in[-1,1]$, one always has $|\hat R-R|\le2$, and the bound may be
-written as $\min\{2,4a_n/\sigma_0\}$.
+\emph{Step 4: inner-product split.} Bilinearity and Cauchy-Schwarz, with all
+four vectors of unit length, give
+\begin{equation}
+|\hat R-R|
+\le\|\hat u_X-u_X\|+\|\hat u_Y-u_Y\|
+\le\frac{4(\eta_n s+a_n)}{\sigma_0}.
+\label{eq:innerjoin}
+\end{equation}
+Substituting $\eta_n=2b_Z/\lambda_Z$ gives
+Eq.~\eqref{eq:lemtwo}. When the conditioning variables are decomposed
+without error, $b_Z=0$, and the bound reduces to the fixed-projection value
+$4a_n/\sigma_0$. No optimality of the constants is claimed, and the bound is
+always capped by $2$.
 \end{proof}
 
 \begin{lemma}[Projected finite-sample concentration]
 \label{lem:three}
-Let $(\varepsilon_{Xt},\varepsilon_{Yt})$ be i.i.d. across samples, with
+Let $(U_{Xt},U_{Yt})$ be independent across time, with
 contemporaneous components allowed to be correlated. Assume zero means,
 variances $\sigma_X^2,\sigma_Y^2$, covariance $\rho\sigma_X\sigma_Y$ with
 $\rho\in(-1,1)$, and normalized marginal sub-Gaussian norms bounded by
@@ -240,9 +250,9 @@ $K\ge1$. Let $M$ be a deterministic orthogonal projection of rank
 $r=\operatorname{rank}(M)$. When a denominator vanishes, set $R_M=0$;
 otherwise define
 \[
-R_M=\frac{\varepsilon_X^\top M\varepsilon_Y}
-{\sqrt{\varepsilon_X^\top M\varepsilon_X}\,
-\sqrt{\varepsilon_Y^\top M\varepsilon_Y}}.
+R_M=\frac{U_X^\top MU_Y}
+{\sqrt{U_X^\top MU_X}\,
+\sqrt{U_Y^\top MU_Y}}.
 \]
 With $x=\log(8/\delta)$, if $r\ge4C_0^2K^4x$ for an absolute constant
 $C_0\ge1$, then with probability at least $1-\delta$,
@@ -252,16 +262,16 @@ $C_0\ge1$, then with probability at least $1-\delta$,
 \end{equation}
 and
 \begin{equation}
-\|M\varepsilon_X\|\ge\sigma_X\sqrt{\frac r2},
+\|MU_X\|\ge\sigma_X\sqrt{\frac r2},
 \qquad
-\|M\varepsilon_Y\|\ge\sigma_Y\sqrt{\frac r2}.
+\|MU_Y\|\ge\sigma_Y\sqrt{\frac r2}.
 \label{eq:lemthreenorm}
 \end{equation}
 \end{lemma}
 
 \begin{proof}
-\emph{Step 1: standardization.} Set $\xi_t=\varepsilon_{Xt}/\sigma_X$ and
-$\eta_t=\varepsilon_{Yt}/\sigma_Y$, with vectors $\xi,\eta$. Then
+\emph{Step 1: standardization.} Set $\xi_t=U_{Xt}/\sigma_X$ and
+$\eta_t=U_{Yt}/\sigma_Y$, with vectors $\xi,\eta$. Then
 $\mathbb E\xi_t^2=\mathbb E\eta_t^2=1$ and $\mathbb E[\xi_t\eta_t]=\rho$. Since
 $M^\top M=M$, the scale factors cancel and, where the denominator is nonzero,
 \[
@@ -341,7 +351,7 @@ and using Eq.~\eqref{eq:crossterm}, $|\rho|\le1$, and $1/(1-\tau)\le2$,
 \emph{Step 6: norm lower bound and threshold check.} From
 $\xi^\top M\xi\ge r(1-\tau)\ge r/2$,
 \[
-\|M\varepsilon_X\|^2=\sigma_X^2\xi^\top M\xi\ge\sigma_X^2\frac r2,
+\|MU_X\|^2=\sigma_X^2\xi^\top M\xi\ge\sigma_X^2\frac r2,
 \]
 giving Eq.~\eqref{eq:lemthreenorm}, and likewise for $Y$. The threshold
 $r\ge4C_0^2K^4x$ implies both $r\ge x$ and $\tau\le1/2$, closing the proof.
@@ -361,8 +371,8 @@ the logarithm. When $r_j\ge\kappa n$, the rate is $O(n^{-1/2})$, and with
 $\delta_s=n^{-2}$ it is $O(\sqrt{\log n/n})$.
 
 \emph{Lag design.} When $Z$ contains lagged observations, let
-$\mathcal F_t=\sigma(\varepsilon_1,\dots,\varepsilon_t)$ and suppose the
-design rows are predetermined, $Z_t\in\mathcal F_{t-1}$. The innovation pair
+$\mathcal F_t=\sigma(U_1,\dots,U_t)$ and suppose the
+design rows are predetermined, $Z_t\in\mathcal F_{t-1}$. The exogenous-noise pair
 at time $t$ is independent of $\mathcal F_{t-1}$, has conditional mean zero,
 and is conditionally sub-Gaussian, so it forms a conditionally sub-Gaussian
 martingale difference sequence. Under the restricted eigenvalue condition
@@ -373,18 +383,20 @@ restricted eigenvalue condition are outside the scope.
 
 \emph{Connection to Lemma~\ref{lem:two}.} If $\sigma_X,\sigma_Y\ge\sigma_{\min}$
 and $r\ge\kappa n$, then on the same good event
-$\|M\varepsilon_X\|,\|M\varepsilon_Y\|\ge\sigma_0\sqrt n$ with
+$\|MU_X\|,\|MU_Y\|\ge\sigma_0\sqrt n$ with
 $\sigma_0=\sigma_{\min}\sqrt{\kappa/2}$, which is condition (P1). Combining
 with a decomposition event giving $\|\delta_X\|,\|\delta_Y\|\le a_n\sqrt n$
-and $a_n<\sigma_0$, the end-to-end bound is
+and the conditioning-design bounds $\lambda_Z,b_Z$, the end-to-end bound is
 \begin{equation}
 |\hat R-\rho|
 \le\frac{4a_n}{\sigma_{\min}\sqrt{\kappa/2}}
++\frac{8s\,b_Z}{\sigma_0\lambda_Z}
 +6C_0K^2\sqrt{\frac{\log(8/\delta)}{\kappa n}}
 \label{eq:endtoendone}
 \end{equation}
 with probability at least $1-\delta-\delta_a$, without requiring the two
-events to be independent.
+events to be independent. The middle term vanishes when the conditioning
+variables are decomposed exactly, $b_Z=0$.
 
 \begin{lemma}[A single test cannot flip]
 \label{lem:four}
@@ -397,7 +409,7 @@ c_\alpha=\frac{t_{\nu,1-\alpha/2}}
 \]
 The actual and oracle decisions use the same deterministic threshold. On the
 intersection of the decomposition and concentration events, define
-$e_n=C_La_n+b_n$, so that $|\hat R_n-\rho|\le e_n$. If the two-sided margin
+$e_n=C_La_n+d_n+b_n$, so that $|\hat R_n-\rho|\le e_n$. If the two-sided margin
 satisfies
 \[
 \big||\rho|-c_\alpha\big|\ge\kappa_n
@@ -446,12 +458,16 @@ quantities
 \min\{\sigma_{0,X,j},\sigma_{0,Y,j}\},
 \qquad C_L=\frac4{\sigma_0},
 \]
+Let $\lambda_Z$ be the smallest restricted-eigenvalue lower bound and $b_Z$
+the largest conditioning-design perturbation over the candidate tests, with
+common process scale $s$. Define the design-projection term
+$d_n=8s\,b_Z/(\sigma_0\lambda_Z)$. Then
 \[
 x_N=\log\frac{8N_n}{\delta_s},
 \qquad
 b_n=6C_0K^2\sqrt{\frac{x_N}{r_{\min}}},
 \qquad
-\bar e_n=C_La_n+b_n.
+\bar e_n=C_La_n+d_n+b_n.
 \]
 Let $G$ be the intersection of the shared decomposition event and all
 concentration events, and let $\underline\kappa_n=\min_j\kappa_{n,j}$ with
@@ -468,13 +484,15 @@ and $\Pr(G)\ge1-\delta_g-\delta_s$.
 
 \begin{proof}
 The shared decomposition event is
-$E_a=\{\max_i\|\delta_i\|/\sqrt n\le a_n\}$. For any variable used by test
-$j$, nonexpansiveness gives $\|M_j\delta_i\|\le\|\delta_i\|\le a_n\sqrt n$, so
-Lemma~\ref{lem:two} yields $|\hat R_{n,j}-R_{n,j}|\le C_La_n$. The multi-test
-version of Lemma~\ref{lem:three} gives $|R_{n,j}-\rho_j|\le b_n$ simultaneously.
+$E_a=\{\max_i\|\delta_i\|/\sqrt n\le a_n\}$, together with the conditioning
+design bounds $\lambda_Z$ and $b_Z$. Lemma~\ref{lem:two} then yields
+$|\hat R_{n,j}-R_{n,j}|\le C_La_n+d_n$, where the first term is the direct
+decomposition error and $d_n$ is the error from the perturbed conditioning
+projection. The multi-test version of Lemma~\ref{lem:three} gives
+$|R_{n,j}-\rho_j|\le b_n$ simultaneously.
 Hence on $G$,
 \[
-|\hat R_{n,j}-\rho_j|\le C_La_n+b_n=\bar e_n
+|\hat R_{n,j}-\rho_j|\le C_La_n+d_n+b_n=\bar e_n
 <\underline\kappa_n\le\kappa_{n,j}
 =\big||\rho_j|-c_{\alpha,j}\big|.
 \]

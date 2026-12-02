@@ -9,10 +9,11 @@ of the true season onto the fitted model class, and derived a channel through
 which a misspecified decomposition converts an irreducible autocorrelated bias
 into lagged false edges. A finite-sample error budget then localizes each
 residual false edge to the shape approximation, the phase grid, or the sampling
-level. These components are tied together by an end-to-end consistency theorem:
-under bounded decomposition error and a test margin, the recovered graph agrees
-with the graph on the true innovations with high probability and converges to
-it asymptotically.
+level. These components are tied together by an end-to-end theorem: under bounded
+decomposition error and a test margin, the recovered graph agrees with the
+graph on the causal process with high probability. This is a finite-sample
+output-stability result, and selection consistency requires the test level
+to vanish with the sample size.
 
 For drifting periodicity we proposed an adaptive multi-harmonic estimator in
 which the chirp phase is located by grid profiling, the harmonic order is
@@ -22,18 +23,21 @@ oracle inequality bounds the prediction penalty of the selected order, and
 controlled ablations show that inside a clearly stated operating region the
 fitted phase and order equal the corresponding oracles with zero phase error.
 The semi-synthetic evaluation keeps a real seasonal skeleton and a known causal
-graph. On the identifiable $d=12$ units the adaptive estimator beats linear
+graph. On the operationally identifiable $d=12$ units the adaptive estimator beats linear
 detrending and four established seasonal methods on nearly every unit, the
 same ordering holds under a nonlinear conditional independence test, and the
 performance is insensitive to the base period. Two real-data checks confirm
 stable and reproducible behavior.
 
-The scope is stated explicitly. The method is intended for systems with at most
-twelve variables, because on the high-dimensional units the downstream PCMCI+
-skeleton cannot be sparsified by any conditional independence test and the
-shape oracle fails on the same units. The finite-harmonic shape floor is a
-physical limitation, and the error budget does not provide a uniform
-false-discovery guarantee once the systematic bias exceeds the test threshold.
+The scope is stated explicitly. The reported evidence covers systems with at
+most twelve variables, an empirical configuration rather than a theoretical
+boundary: on the higher-dimensional units, PCMCI+ with the ParCorr test did
+not sparsify the skeleton and the shape oracle failed on the same units. We do
+not read this as a statement that no conditional independence test could
+recover those units, only that the tests and sample sizes used here did not.
+The finite-harmonic shape floor is an approximation floor of the chosen
+basis, and the error budget does not provide a uniform false-discovery
+guarantee once the systematic bias exceeds the test threshold.
 On real data, where no ground-truth graph is observable, we do not claim a more
 accurate graph. The individual components, including chirp profiling, harmonic
 regression, cross-validation, the surrogate test, and the mathematical tools
@@ -43,7 +47,8 @@ computable criterion, paired with a gated estimator that restores the correct
 model class.
 
 Several directions follow. A discovery algorithm with controlled complexity
-under violated causal sufficiency would lift the twelve-variable boundary, and
+under violated causal sufficiency would extend the empirical range beyond
+twelve variables, and
 validating the pipeline on a wider range of real seasonal skeletons would test
 its generality. Extending the phase model to more general drift forms and
 studying the shape floor under richer harmonic bases are further open problems.

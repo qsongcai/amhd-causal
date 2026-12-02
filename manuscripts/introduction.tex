@@ -55,9 +55,9 @@ entry point of this paper.
 
 We turn mechanism preservation from a default premise into a computable,
 testable problem. The assumptions are stated explicitly. The periodic drift
-follows a parametric chirp model, the innovations are sub-Gaussian, the design
+follows a parametric chirp model, the exogenous noise is sub-Gaussian, the design
 matrix satisfies a restricted eigenvalue condition, the evaluation uses
-identifiable semi-synthetic units, and the number of variables does not exceed
+operationally identifiable semi-synthetic units, and the number of variables does not exceed
 twelve. On this basis we propose a mechanism-preserving adaptive multi-harmonic
 decomposition. The chirp phase is obtained by global grid profiling, while the
 amplitude and phase coefficients inside the grid use linear least squares.
@@ -78,15 +78,17 @@ computable channel from misspecification to lagged false edges and a
 finite-sample error budget, which localizes each false edge to the shape
 approximation, the phase grid, or sampling fluctuation. For adaptive order
 selection, an oracle inequality characterizes the finite-sample excess risk.
-These component results are assembled into an end-to-end consistency theorem:
-under bounded decomposition error, finite-sample concentration, and a test
-margin, the recovered PCMCI+ graph agrees with the graph on the true
-innovations with high probability and converges to it as the sample size
-grows, while soundness and completeness are inherited from PCMCI+ itself.
+These component results are assembled into an end-to-end theorem: under
+bounded decomposition error, finite-sample concentration, and a test margin,
+the recovered PCMCI+ graph agrees with the graph on the causal process with
+high probability. This is a finite-sample output-stability statement, and
+selection consistency follows when the test level is lowered with the sample
+size, while soundness and completeness are inherited from PCMCI+ itself.
 On the empirical side, real data have no observable ground-truth graph. We
 therefore use a semi-synthetic design that keeps the seasonal skeleton of real
 electricity data, adds a known causal graph, and introduces controlled drift
-and latent variables. On the identifiable $d=12$ units, the adaptive method
+and latent variables. On the operationally identifiable $d=12$ units, the
+adaptive method
 beats linear detrending with a paired win rate of $100\%$, performs close to a
 shape oracle, and reproduces the phase oracle run by run with zero phase
 error. A permutation-based nonlinear conditional independence test gives the
@@ -94,9 +96,10 @@ same ordering, and two real-data checks confirm stability and reproducibility.
 Two limits should be stated. The error budget is a diagnostic and attribution
 framework, not a uniform false-discovery guarantee, and semi-synthetic results
 do not directly imply a more accurate graph on real data. In the $60$-unit
-scale experiment, PCMCI+ fails on units whose skeleton no conditional
-independence test can thin out, so we restrict the scope to at most twelve
-variables. Overall, these results give the preprocessing step a formal
+scale experiment, PCMCI+ does not sparsify units whose skeleton the ParCorr
+test cannot thin out at the available sample size, so the reported scope is
+at most twelve variables, an empirical range rather than a theoretical
+limit. Overall, these results give the preprocessing step a formal
 criterion and an error attribution, and build a computable link between
 seasonal decomposition and causal discovery.
 
@@ -122,9 +125,9 @@ explicitly. Since real data lack an observable ground-truth graph, the
 evaluation keeps a real electricity seasonal skeleton and adds a known graph,
 controlled drift, and latent variables. It covers nonlinear tests, period
 robustness, scale boundaries, and real-data reproducibility. On the
-identifiable $d=12$ units the method beats linear detrending with a $100\%$
-paired win rate and approaches the shape oracle, while the scope is restricted
-to at most twelve variables.
+operationally identifiable $d=12$ units the method beats linear detrending
+with a $100\%$ paired win rate and approaches the shape oracle, while the
+reported scope is an empirical range of at most twelve variables.
 \end{enumerate}
 
 The rest of the paper is organized as follows. Section~\ref{sec:related}

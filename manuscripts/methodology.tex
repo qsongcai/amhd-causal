@@ -17,17 +17,31 @@ pipeline.}
 
 For each variable $i=1,\dots,d$ we observe a univariate seasonal time series
 \begin{equation}
-y_i(t)=m_i(t;\theta_{0,i})+\varepsilon_i(t),\qquad t=1,\dots,n,
+y_i(t)=m_i(t;\theta_{0,i})+X_i(t),\qquad t=1,\dots,n,
 \label{eq:obs}
 \end{equation}
-where $m_i(\cdot;\theta_{0,i})$ is a deterministic seasonal function and
-$\varepsilon_i$ is the mechanism innovation. The innovations across variables
-carry the lagged causal dependence of the system. A decomposition estimates the
-seasonal component and passes a residual $\hat\varepsilon_i$ to a
-constraint-based causal discovery algorithm such as PCMCI+. The target of
-decomposition is therefore not to whiten each series. It is to remove the
-deterministic season while preserving the conditional independence structure
-among the innovations. We call this requirement \emph{mechanism preservation}.
+where $m_i(\cdot;\theta_{0,i})$ is a deterministic seasonal component and
+$X_i$ is the stationary causal process that remains after the season is
+removed. The dependence of the system is carried by $X$, not by the
+deterministic season. Each causal process follows a structural equation
+\begin{equation}
+X_{i,t}=f_i\!\left(\{X_{j,t-\tau}\}_{(j,\tau)\in\mathrm{Pa}(i)}\right)+U_{i,t},
+\label{eq:sem}
+\end{equation}
+where $\mathrm{Pa}(i)$ collects the lagged and contemporaneous parents of $i$
+and $U_{i,t}$ is the exogenous structural noise. The independence assumptions
+used below are placed on $U$. Across time the noise vectors $U_t$ are
+independent and sub-Gaussian, while the components of a single $U_t$ may be
+correlated across variables. Because $X$ is built from its own past and from
+$U$, it is generally dependent across time, and we do not impose independence
+on $X$ itself.
+
+A decomposition estimates the seasonal component and passes a residual
+$\hat X_i(t)=y_i(t)-m_i(t;\hat\theta_{n,i})$ to a constraint-based causal
+discovery algorithm such as PCMCI+. The target of decomposition is therefore
+not to whiten each series. It is to remove the deterministic season while the
+residual keeps the conditional independence structure of the causal process
+$X$. We call this requirement \emph{mechanism preservation}.
 
 Let the $L^2$ closure of the fitted seasonal model class be
 \begin{equation}
@@ -38,9 +52,11 @@ Let the $L^2$ closure of the fitted seasonal model class be
 \end{equation}
 The nonlinear least squares estimator and its residual are
 \begin{equation}
-\hat\theta_n=\arg\min_{\theta}Q_n(\theta),\qquad
-Q_n(\theta)=\frac1n\sum_{t=1}^n\big(y(t)-m(t;\theta)\big)^2,\qquad
-\hat\varepsilon(t)=y(t)-m(t;\hat\theta_n).
+\begin{aligned}
+\hat\theta_n&=\arg\min_{\theta}Q_n(\theta),&
+Q_n(\theta)&=\frac1n\sum_{t=1}^n\big(y(t)-m(t;\theta)\big)^2,\\
+\hat X(t)&=y(t)-m(t;\hat\theta_n).
+\end{aligned}
 \label{eq:nls}
 \end{equation}
 The distance from the true season to the fitted model class is the projection
@@ -49,23 +65,33 @@ B_{\mathcal F}(m_0)=\inf_{f\in\mathcal F}\norm{m_0-f}.
 \label{eq:projdistance}
 \end{equation}
 
-\begin{proposition}[Necessary and sufficient condition]
+\begin{proposition}[Representability of the seasonal component]
 \label{prop:iff}
-In the deterministic-basis sense, the decomposition preserves the mechanism if
-and only if $B_{\mathcal F}(m_0)=0$. If $m_0\in\mathcal F$, a consistent
-estimator drives the deterministic bias of the residual to zero. If
-$B_{\mathcal F}(m_0)>0$, every estimator satisfies
+The projection distance states whether the fitted model class can represent
+the true season without an irreducible approximation error. If
+$m_0\in\mathcal F$, then $B_{\mathcal F}(m_0)=0$ and a consistent estimator
+drives the deterministic residual bias to zero. If $B_{\mathcal F}(m_0)>0$,
+every estimator satisfies
 \begin{equation}
-\liminf_{n\to\infty}\norm{\hat\varepsilon-\varepsilon}
+\liminf_{n\to\infty}\norm{\hat X-X}
 \geq B_{\mathcal F}(m_0)>0.
 \label{eq:lowerbound}
 \end{equation}
 \end{proposition}
 
+This is a representability statement about the seasonal function, not by
+itself a statement about conditional independence. A variable-specific
+deterministic offset has a nonzero projection distance yet does not change any
+conditional independence relation, because conditioning removes a constant
+shift. Whether the residual keeps the conditional independence structure is
+decided later by the decomposition error relative to the test margin, not by
+$B_{\mathcal F}$ alone. The projection distance is computable only when the
+data-generating season is known, as in the semi-synthetic design; on real data
+$m_0$ is unknown and the distance cannot be evaluated directly.
+
 The linear case in which the nuisance lies in the design column space is the
-special case $B_{\mathcal F}=0$. Proposition~\ref{prop:iff} upgrades that
-sufficient condition to an equivalence and supplies an explicit lower bound
-when preservation fails.
+special case $B_{\mathcal F}=0$, for which the deterministic residual bias
+vanishes and the lower bound is zero.
 
 \subsection{Misspecification and the false-edge channel}
 
@@ -81,11 +107,11 @@ The misspecified nonlinear least squares estimator converges to
 =\arg\min_{\theta}\norm{m_0-m_\theta}^2.
 \label{eq:pseudo}
 \end{equation}
-The innovations do not change $\theta^*$ because they have zero mean and are
-asymptotically orthogonal to the deterministic season. The residual converges
-pointwise to
+The causal process does not change $\theta^*$ because the exogenous noise has
+zero mean and is asymptotically orthogonal to the deterministic season. The
+residual converges pointwise to
 \begin{equation}
-\hat\varepsilon(t)\to\varepsilon(t)+d(t),\qquad
+\hat X(t)\to X(t)+d(t),\qquad
 d(t)=m_0(t)-m(t;\theta^*),\qquad
 \norm{d}=B_{\mathcal F}(m_0).
 \label{eq:bias}
@@ -118,12 +144,13 @@ projected variables,
 
 \begin{proposition}[Bias bound on the test statistic]
 \label{prop:parcorr}
-Suppose the tested edge is absent, so that the innovations satisfy
-$\langle M_Z\varepsilon_X,M_Z\varepsilon_Y\rangle=0$ in population, and write
-the observed nodes as $x_X=\varepsilon_X+d_X$ and $x_Y=\varepsilon_Y+d_Y$.
-Because the innovations have zero mean and are orthogonal to the deterministic
-bias, the systematic component of the statistic is governed by the bias. By the
-Cauchy-Schwarz inequality and the nonexpansiveness of orthogonal projection,
+Suppose the tested edge is absent, so the causal processes satisfy
+$\langle M_Zx_X,M_Zx_Y\rangle=0$ in population, and write the observed nodes
+as $x_X+d_X$ and $x_Y+d_Y$, where $d_X,d_Y$ are the residual seasonal biases.
+Because the exogenous noise has zero mean and is orthogonal to the
+deterministic bias, the systematic component of the statistic is governed by
+the bias. By the Cauchy-Schwarz inequality and the nonexpansiveness of
+orthogonal projection,
 \begin{equation}
 \big|\rho(X,Y\mid Z)\big|
 \leq\frac{\|M_Zd_X\|\,\|M_Zd_Y\|}
@@ -132,9 +159,9 @@ Cauchy-Schwarz inequality and the nonexpansiveness of orthogonal projection,
 {\sigma_{X\mid Z}\,\sigma_{Y\mid Z}},
 \label{eq:parcorrbound}
 \end{equation}
-where $\sigma_{X\mid Z}=\|M_Z\varepsilon_X\|/\sqrt{n}$ is the conditional
-standard deviation, and the finite-sample statistic differs from this
-population value by an $O_p(n^{-1/2})$ sampling term.
+where $\sigma_{X\mid Z}=\|M_Zx_X\|/\sqrt{n}$ is the conditional standard
+deviation, and the finite-sample statistic differs from this population value
+by an $O_p(n^{-1/2})$ sampling term.
 \end{proposition}
 
 Equation~\eqref{eq:parcorrbound} ties the false-edge channel directly to the
@@ -179,10 +206,11 @@ least squares,
 \end{equation}
 The nonlinear phase parameters are selected by global grid search,
 \begin{equation}
-(\hat p_0,\hat r,\hat q)=\arg\min_{(p_0,r,q)\in\mathcal G}
-\operatorname{RSS}(p_0,r,q,H),
-\qquad
-\mathcal G=\{4,5,\dots,60\}\times\{0,0.05,\dots,1.50\}\times\mathcal Q,
+\begin{aligned}
+(\hat p_0,\hat r,\hat q)&=\arg\min_{(p_0,r,q)\in\mathcal G}
+\operatorname{RSS}(p_0,r,q,H),\\
+\mathcal G&=\{4,5,\dots,60\}\times\{0,0.05,\dots,1.50\}\times\mathcal Q,
+\end{aligned}
 \label{eq:grid}
 \end{equation}
 where the curvature grid is
@@ -228,7 +256,7 @@ and under quadratic growth,
 \end{equation}
 By stability of orthogonal projections under a subspace perturbation, the
 residual bias energy obeys the same order,
-$\|\hat\varepsilon_G-\varepsilon^\star\|
+$\|\hat m_G-m^\star\|
 \leq C_p\sqrt{L_R\delta_G/\mu}$.
 \end{proposition}
 
@@ -296,13 +324,15 @@ The cross-validation rule of Section~\ref{sec:cvH} is data-driven, so it needs
 a guarantee that its selected order does not incur a large prediction penalty.
 We first state the assumptions used by the guarantee.
 
-\begin{assumption}[Restricted eigenvalue and sub-Gaussian innovations]
+\begin{assumption}[Restricted eigenvalue and sub-Gaussian noise]
 \label{ass:re}
-With the phase held fixed, the innovations $\varepsilon(t)$ are independent,
-zero mean, and sub-Gaussian with scale parameter $\sigma$. For every candidate
-order $H\in\mathcal H(p_0)$, the normalized design Gram matrix
+With the phase held fixed, the exogenous noise $U(t)$ is independent across
+time, zero mean, and sub-Gaussian with scale parameter $\sigma$. For every
+candidate order $H\in\mathcal H(p_0)$, the normalized design Gram matrix
 $n^{-1}D_H^\top D_H$ has all eigenvalues in $[\lambda_{\min},\lambda_{\max}]$
-with $\lambda_{\min}>0$.
+with $\lambda_{\min}>0$. The same eigenvalue bound holds for the design on
+each training fold after a contiguous block is removed, with a possibly
+smaller lower bound $\lambda_{\mathrm{fold}}>0$.
 \end{assumption}
 
 For a fixed phase write $S_H$ for the column space of $D_H$, $P_H$ for the
@@ -341,21 +371,26 @@ where $d_{\max}=\max_H d_H$ and $C$ depends only on the fold count,
 $\lambda_{\min}$, and $\lambda_{\max}$.
 \end{proposition}
 
-The argument has two steps. First, the held-out risk on each block is an
-unbiased estimate of the prediction risk on the block design, and the
-sub-Gaussian assumption together with the restricted eigenvalue condition
-gives exponential concentration around its expectation. Second, a union bound
-over the $M$ candidate orders makes the concentration simultaneous, and the
-order minimizing the empirical estimate cannot be worse than the oracle order
-once the common estimation fluctuation is added. The reduced training fold
-size and the block structure are absorbed into the constant $C$. The penalty is
-a model-selection term of order $\sigma^2 d_{\max}/n$ plus a logarithmic term,
-and it vanishes as $n$ grows while the candidate set is held fixed. The
-inequality therefore certifies that the adaptive order is asymptotically as
-good as the best fixed order in the candidate set.
+The argument has two steps. First, the phase is fixed at its full-data
+estimate before the folds are formed, and conditional on that fixed phase,
+the held-out risk of the within-fold linear fit is an unbiased estimate of
+the block prediction risk. The sub-Gaussian assumption together with the
+restricted eigenvalue condition gives exponential concentration around its
+conditional expectation. The phase estimation itself is not re-estimated
+inside the folds, so its error is a separate, non-cross-validated term that
+the inequality does not remove. Second, a union bound over the $M$ candidate
+orders makes the concentration simultaneous, and the empirical minimizer
+incurs no more than the oracle-order risk plus the common estimation
+fluctuation. The reduced training fold size and the block structure are
+absorbed into the constant $C$. The penalty is a model-selection term of
+order $\sigma^2 d_{\max}/n$ plus a logarithmic term, and it vanishes as $n$
+grows while the candidate set is held fixed. In prediction risk, the
+adaptive order therefore matches the best fixed order in the candidate set
+up to a vanishing term; no corresponding optimality is claimed for graph
+recovery.
 
 We next turn the population analysis into a finite-sample statement about a
-single conditional independence test. For an edge absent from the innovation
+single conditional independence test. For an edge absent from the causal
 graph, write the partial correlation statistic as
 \begin{equation}
 \hat\rho_H=b_H+\xi_H,
@@ -371,14 +406,28 @@ c_\alpha=\frac{t_{\nu,1-\alpha/2}}
 {\sqrt{\nu+t_{\nu,1-\alpha/2}^2}},
 \label{eq:critical}
 \end{equation}
-and the systematic component has two sources,
+and the systematic component has two first-order sources. Writing the
+partial correlation as a ratio of quadratic forms, both its numerator and its
+denominator are perturbed, so the two sources interact through the nonlinear
+denominator. A first-order ratio expansion gives
 \begin{equation}
-b_H=b_{\mathrm{shape}}(H)+b_{\mathrm{phase}}.
+|b_H|\le |b_{\mathrm{shape}}(H)|+|b_{\mathrm{phase}}|+c_{\mathrm{int}}(H),
 \label{eq:btwo}
 \end{equation}
-Here $b_{\mathrm{shape}}(H)$ is the partial correlation induced by the
-finite-order shape approximation, and $b_{\mathrm{phase}}$ is the contribution
-of the phase grid error.
+where $b_{\mathrm{shape}}(H)$ is the partial correlation induced by the
+finite-order shape approximation and $b_{\mathrm{phase}}$ is the contribution
+of the phase grid error. Let $D_H$ be the lower bound on the normalization
+denominator, with numerator perturbations $n_s,n_p$ and denominator
+perturbations $d_s,d_p$ for the two sources. The ratio perturbation bound
+gives
+\begin{equation}
+c_{\mathrm{int}}(H)\le
+\frac{2(|d_s|+|d_p|)(|n_s|+|n_p|)}{D_H^2},
+\label{eq:bint}
+\end{equation}
+which is second order when both perturbations are small. The additive form
+$b_H=b_{\mathrm{shape}}+b_{\mathrm{phase}}$ is recovered only after dropping
+$c_{\mathrm{int}}$.
 
 \begin{proposition}[Finite-sample error budget]
 \label{prop:budget}
@@ -397,23 +446,35 @@ piecewise bound
 where $\bar F_{t_\nu}$ is the Student $t$ survival function.
 \end{proposition}
 
-The first branch is the exact nominal level under a correct specification. The
-second branch gives a computable value between $\alpha$ and one. The third
-branch is a trivial bound, meaning that no nontrivial guarantee is available
-once the systematic bias exceeds the test threshold. In our semi-synthetic
-design the phase grid error is empirically zero, so $b_{\mathrm{phase}}=0$ and
-the only systematic term is $b_{\mathrm{shape}}$. At the working sample size a
-substantial fraction of cross-node pairs fall in the third branch, which
-matches the observed false discovery rate and marks the finite-harmonic shape
-floor, not a removable error. The budget is therefore a diagnostic and
-attribution device, not a uniform false-discovery guarantee. It localizes each
-false edge to the shape approximation, the phase grid, or the sampling level.
+The first branch is the nominal level under a correct specification. The
+equality is exact only when the exogenous noise is Gaussian and the design is
+linear with fixed regressors, the conditions under which the residual is
+normal and the Student ratio has its reference distribution. Under the
+sub-Gaussian but non-Gaussian Assumption~\ref{ass:re}, the $t$ reference is
+an asymptotic approximation justified by the central limit theorem, and a
+finite-sample approximation error remains. The second branch gives a
+computable value between $\alpha$ and one, interpreted under the same
+conditions. The third branch is a trivial bound, meaning that no nontrivial
+guarantee is available once the systematic bias exceeds the test threshold.
+In our semi-synthetic design the phase grid error is empirically zero, so
+$b_{\mathrm{phase}}=0$, the interaction term $c_{\mathrm{int}}$ vanishes with
+it, and the only systematic term is $b_{\mathrm{shape}}$. At the working
+sample size a substantial fraction of cross-node pairs fall in the third
+branch, which matches the observed false discovery rate and marks the
+finite-harmonic shape floor, not a removable error. The budget is therefore a
+diagnostic and attribution device, not a uniform false-discovery guarantee.
+It localizes each false edge to the shape approximation, the phase grid, or
+the sampling level.
 
-Read together, the two propositions divide the responsibility cleanly.
-Proposition~\ref{prop:oracle} shows that the order selection cannot be improved
-within the candidate set, and Proposition~\ref{prop:budget} shows that any
-residual false edges under the selected order come from the shape floor, not
-from a poor choice of $H$.
+Read together, the two propositions address different objectives and should
+not be conflated. Proposition~\ref{prop:oracle} controls the prediction risk
+of the selected order: its excess risk over the oracle order is bounded by a
+vanishing model-selection term, but it does not establish that the order is
+best for graph recovery, since minimizing prediction risk and minimizing
+graph error are distinct objectives. Proposition~\ref{prop:budget} then
+attributes the residual false edges under the selected order to the shape
+floor, within the error budget, rather than to a separately identifiable
+mistake in selecting $H$.
 
 \subsection{Red-noise surrogate gate}
 \label{sec:gate}
@@ -438,8 +499,15 @@ and replace the phases by independent uniform draws,
 with the zero-frequency component and, for even $n$, the Nyquist component held
 fixed. The inverse transform gives a surrogate with the same power spectrum and
 hence the same autocorrelation, but without coherent phase alignment. We build
-$K$ such surrogates and evaluate the explained ratio $E_k$ of each on the same
-grid. The empirical $p$-value is
+$K$ such surrogates and evaluate the explained ratio $E_k$ of each on the
+gate grid. The gate is a separate coarse-grid procedure, independent of the
+fine profiling grid used for the main decomposition: it restricts curvature
+to $\{1,2,3\}$ and drift to the $0.1$ to $1.5$ range. The observed series and
+every surrogate are scored on this identical coarse grid by the same
+explained-ratio routine, so the reference distribution is calibrated under
+exactly the computation applied to the observation. Using a finer grid only
+for the observation would invalidate that calibration, and the
+implementation does not do so. The empirical $p$-value is
 \begin{equation}
 \hat p=\frac{1+\sum_{k=1}^{K}\mathbf 1[E_k\geq E]}{K+1}.
 \label{eq:pval}
@@ -475,15 +543,15 @@ does not incur the local LOESS artifacts associated with STL.
 \begin{proposition}[Asymptotic recovery]
 \label{prop:recovery}
 Suppose $m_0=m_{\theta_0}$, the seasonal map is smooth with full-rank Jacobian
-$g_t=\partial m(t;\theta)/\partial\theta|_{\theta_0}$, and the innovations are
-independent, zero mean, and have finite variance. Then
+$g_t=\partial m(t;\theta)/\partial\theta|_{\theta_0}$, and the exogenous noise
+$U$ is independent across time, zero mean, and has finite variance. Then
 \begin{equation}
 \sqrt n(\hat\theta_n-\theta_0)\xrightarrow{d}
 N\!\left(0,\sigma^2 V^{-1}\right),\qquad
 V=\lim_{n\to\infty}\frac1n\sum_{t=1}^n g_tg_t^\top,
 \label{eq:asym}
 \end{equation}
-and the residual satisfies $\hat\varepsilon(t)=\varepsilon(t)+O_p(n^{-1/2})$.
+and the residual satisfies $\hat X(t)=X(t)+O_p(n^{-1/2})$.
 \end{proposition}
 
 Correctly specified nonlinear least squares is therefore asymptotically
@@ -497,14 +565,14 @@ test rather than vanishing deterministically.
 
 The propositions above are component-level results. We now assemble them into
 an end-to-end statement that the graph produced by the full two-stage pipeline
-agrees with the graph obtained by running PCMCI+ on the true innovations.
-For each variable define the decomposition error
-$\delta_i(t)=\hat\varepsilon_i(t)-\varepsilon_i(t)$. For a test of
+agrees with the graph obtained by running PCMCI+ directly on the causal
+process $X$. For each variable define the decomposition error
+$\delta_i(t)=\hat X_i(t)-X_i(t)$. For a test of
 $X,Y$ given $Z$, write $r_Z=\operatorname{rank}(M_Z)$ and distinguish three
 quantities: the population partial correlation $\rho(X,Y\mid Z)$, the
-finite-sample statistic $R_n$ on the true innovations, and $\hat R_n$ on the
+finite-sample statistic $R_n$ on the causal process, and $\hat R_n$ on the
 decomposition residuals. Let $\mathcal T_n$ be the predetermined set of all
-complete test specifications reachable along any answer path, with
+complete test specifications, with
 $N_n=|\mathcal T_n|$, where every conditioning set has size at most
 $K_{\max}=4$, and let $G_n^*$ and $\hat G_n$ denote the oracle and pipeline
 output graphs.
@@ -517,17 +585,22 @@ We use the following conditions.
 and adjacency faithfulness, with no selection variables or measurement error.
 \item[(A2)] \emph{Stationarity and time order.} Within-sample mechanisms are
 stationary, and the time order orients every lagged edge.
-\item[(A3)] \emph{Innovation moments and nondegeneracy.} Innovation pairs are
-i.i.d. across samples, zero mean, and sub-Gaussian with normalized norm at
-most $K$; contemporaneous components may be correlated. Conditional
-nondegeneracy gives $\|M_Z\varepsilon_X\|/\sqrt n\ge\sigma_0$, and the design
-Gram satisfies the restricted eigenvalue condition with $\lambda_{\min}>0$.
+\item[(A3)] \emph{Noise moments and nondegeneracy.} The exogenous noise
+vectors are independent across time, zero mean, and sub-Gaussian with
+normalized norm at most $K$; contemporaneous components may be correlated.
+Conditional nondegeneracy gives $\|M_Zx_X\|/\sqrt n\ge\sigma_0$, and the
+design Gram satisfies the restricted eigenvalue condition with
+$\lambda_{\min}>0$.
 \item[(A4)] \emph{Identification margin.} Every candidate test satisfies
 $\big||\rho|-c_\alpha\big|\ge\kappa_n$, so true edges obey
 $|\rho|\ge c_\alpha+\kappa_n$ and nonedges obey
 $|\rho|\le c_\alpha-\kappa_n$, with $c_\alpha>\kappa_n$.
 \item[(A5)] \emph{Decomposition error.} With probability at least $1-\delta_g$,
-$\max_i\norm{\delta_i}/\sqrt n\le a_n$.
+$\max_i\norm{\delta_i}/\sqrt n\le a_n$. Since the conditioning design
+perturbation $E$ has at most $d_Z\le K_{\max}$ columns, each bounded by
+$a_n\sqrt n$, its operator norm obeys
+$\|E\|_{\mathrm{op}}\le\|E\|_F\le\sqrt{d_Z}\,a_n\sqrt n$, so one may take
+$b_Z=\sqrt{d_Z}\,a_n$.
 \item[(A6)] \emph{Finite-sample concentration.} With probability at least
 $1-\delta_s$, every test obeys $|R_n-\rho|\le b_n$ simultaneously.
 \end{itemize}
@@ -535,9 +608,10 @@ $1-\delta_s$, every test obeys $|R_n-\rho|\le b_n$ simultaneously.
 
 \begin{theorem}[High-probability graph agreement and asymptotic consistency]
 \label{thm:main}
-Under Assumption~\ref{ass:endtoend}, if
+Under Assumption~\ref{ass:endtoend}, define the conditioning-design term
+$d_n=8s\,b_Z/(\sigma_0\lambda_Z)$. If
 \begin{equation}
-\kappa_n>C_L a_n+b_n,
+\kappa_n>C_L a_n+d_n+b_n,
 \qquad C_L=\frac{4}{\sigma_0},
 \label{eq:thmcond}
 \end{equation}
@@ -546,21 +620,34 @@ then
 \Pr(\hat G_n=G_n^*)\ge 1-\delta_g-\delta_s.
 \label{eq:thmgraph}
 \end{equation}
-Combined with the soundness and completeness of PCMCI+ under consistent tests,
-$\hat G_n$ is sound and complete for the true time-series CPDAG with the same
-probability. If the margin is fixed at $\kappa_n\ge\kappa>0$, the errors obey
-$a_n,b_n\to0$, and the budgets obey $\delta_g(n),\delta_s(n)\to0$, then
-$\Pr(\hat G_n=G_n^*)\to1$.
+This is a finite-sample output-stability statement: at the fixed test level
+$\alpha$, the pipeline graph equals the graph PCMCI+ produces on the causal
+process, and both runs share the same level-$\alpha$ errors. It does not by
+itself imply selection consistency for the true graph. If the test level is
+lowered with the sample size, $\alpha(n)\to0$, the margin is kept at
+$\kappa_n\ge\kappa>0$, all errors obey $a_n,d_n,b_n\to0$, and the budgets
+obey $\delta_g(n),\delta_s(n)\to0$, then
+$\Pr(\hat G_n=G_n^{\mathrm{true}})\to1$. The probability separates as
+\begin{equation}
+\Pr(\hat G_n\neq G_n^{\mathrm{true}})
+\le\Pr(\hat G_n\neq G_n^*)+\Pr(G_n^*\neq G_n^{\mathrm{true}}),
+\label{eq:probsplit}
+\end{equation}
+where the second term is the finite-sample error of PCMCI+ on the causal
+process and is controlled separately.
 \end{theorem}
 
 The proof, given in full in Appendix~\ref{app:proofs}, chains six lemmas.
 Lemma~1 decomposes $a_n$ and records the fixed-grid bias. Lemma~2 bounds the
-sensitivity of the partial correlation to the decomposition error by
-$|\hat R_n-R_n|\le C_La_n$ through the unit-vector perturbation bound.
+sensitivity of the partial correlation to both the direct decomposition error
+and the perturbation of the conditioning projection,
+$|\hat R_n-R_n|\le C_La_n+d_n$, through a subspace-projection bound and the
+unit-vector perturbation argument.
 Lemma~3 establishes the projected concentration $b_n=O(n^{-1/2})$ by writing
 the statistic as a ratio of quadratic forms and applying Hanson-Wright, or its
 martingale-difference version under the lagged design. Lemma~4 shows that a
-single test cannot flip when the two-sided margin exceeds $C_La_n+b_n$.
+single test cannot flip when the two-sided margin exceeds
+$C_La_n+d_n+b_n$.
 Lemma~5 applies a union bound over all $N_n$ specifications. Lemma~6 uses
 execution-path induction on a fixed lexicographic schedule, and the
 order-independence of PCMCI+ transfers the graph-equality conclusion to the

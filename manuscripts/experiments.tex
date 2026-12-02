@@ -108,7 +108,7 @@ $n_{\mathrm{latent}}$ & method & TPR & FDR & SHD \\
 The tail reading agrees with the mean. Across the $d=12$ units, the adaptive
 FDR has median $0.372$, $95$th percentile $0.604$, and maximum $0.606$. The
 baseline reaches $0.706$, $0.765$, and $0.774$ at the same positions, and the
-shape oracle reaches $0.362$, $0.533$, and $0.574$. On every identifiable
+shape oracle reaches $0.362$, $0.533$, and $0.574$. On every operationally identifiable
 unit the adaptive FDR is strictly below the baseline, a paired win rate of
 $100\%$.
 
@@ -198,8 +198,8 @@ would retain the fixed-grid bias stated in the methodology, so the zero error
 is not a grid-independent property. The phase search
 therefore adds no cost. The remaining error has a clear three-part
 attribution. The phase component is zero. The largest component is the
-finite-harmonic approximation of the non-sinusoidal shape, a physical
-limitation that accounts for most of the residual FDR. The small FDR that
+finite-harmonic approximation of the non-sinusoidal shape, an approximation
+floor of the finite-order basis that accounts for most of the residual FDR. The small FDR that
 remains even for the shape oracle is produced by the ParCorr test itself,
 while its TPR stays at one.
 
@@ -347,15 +347,19 @@ real-world graph accuracy.
 
 The scale experiment covers $60$ units across $d\in\{12,16,20\}$, two latent
 settings, two client lengths, and five seeds. Figure~\ref{fig:scale}
-summarizes the performance by dimension. It exposes a hard boundary of
+summarizes the performance by dimension. It exposes an empirical limit of
 the downstream discovery algorithm rather than of the decomposition. The
-units fall into three classes. Forty-four units ($73.3\%$) are identifiable
-by PCMCI+. On these units the adaptive FDR beats detrending with a paired
-win rate of $100\%$, and the mean FDR gap to the shape oracle is $0.052$.
-Fifteen units ($25.0\%$) are pathological: the skeleton cannot be sparsified
-by any conditional independence test, the shape oracle TPR falls below $0.2$,
-and the three methods return nearly identical numbers. One unit ($1.7\%$)
-does not converge and is terminated at the $240$-second timeout for all three
+units fall into three operational classes, classified by the recorded
+discovery status and shape-oracle TPR, not by causal identifiability.
+Forty-four units ($73.3\%$) are classified as identifiable: PCMCI+ recovers
+the skeleton and the adaptive FDR beats detrending with a paired win rate of
+$100\%$, with a mean FDR gap to the shape oracle of $0.052$. Fifteen units
+($25.0\%$) are classified as pathological: under the ParCorr test at the
+available sample size the skeleton is not sparsified, the shape oracle TPR
+falls below $0.2$, and the three methods return nearly identical numbers.
+This is a statement about the tests used here, not a proof that no other
+conditional independence test could succeed. One unit ($1.7\%$) does not
+converge and is terminated at the $240$-second timeout for all three
 methods.
 
 \begin{figure}[t]
@@ -363,31 +367,34 @@ methods.
 \includegraphics[width=\textwidth]{figures/pkg6_scale_boxplot.png}
 \caption{PCMCI+ performance across the converged semi-synthetic units by
 dimension. At $d=12$ the adaptive estimator clearly separates from
-detrending, while at higher dimensions the unsparsifiable units compress all
-three methods toward similar values.}
+detrending, while at higher dimensions the units not sparsified by ParCorr
+compress all three methods toward similar values.}
 \label{fig:scale}
 \end{figure}
 
 The root cause is the worst-case complexity of the PCMCI+ skeleton on graphs
-that no conditional independence test can thin out. When a contemporaneous
+that the ParCorr test cannot thin out at the available sample size. When a
+contemporaneous
 clique leaves many neighbors for a node, the skeleton materializes a large
 number of conditioning combinations, and the cost explodes. Because the shape
 oracle fails on the same units, the decomposition layer is not responsible.
 The violated assumption is the causal sufficiency and testability premise of
 PCMCI+ itself.
 
-In the language of the consistency theorem, the identifiable units are those
+In the language of the consistency theorem, the operationally identifiable units are those
 where the test margin exceeds the combined decomposition and sampling error,
-$\kappa_n>C_La_n+b_n$, so no single test decision flips. On the pathological
+$\kappa_n>C_La_n+d_n+b_n$, so no single test decision flips. On the pathological
 units the margin collapses: population partial correlations lie close to the
-test threshold and the condition $\kappa_n>C_La_n+b_n$ fails. The theorem
+test threshold and the condition $\kappa_n>C_La_n+d_n+b_n$ fails. The theorem
 therefore predicts the same split observed here, and it does not cover the
 margin-violating regime.
 
-This motivates an explicit scope restriction. We state the method for systems
-with $d\leq 12$, where every unit is identifiable and the adaptive advantage
-holds on every unit. We do not claim applicability to the high-dimensional,
-unsparsifiable regime, and we report the nonconverged and pathological units
-instead of excluding them. Lifting this boundary would require a discovery
-algorithm with controlled complexity under violated causal sufficiency, which
-we leave to future work.
+This motivates an explicit scope statement. The reported evidence covers
+systems with $d\leq 12$, where every unit is in the operational identifiable
+class and the adaptive advantage holds on every unit. This is an empirical
+range, not a theoretical dimension limit, and we do not claim applicability
+to the higher-dimensional regime that the ParCorr test did not sparsify. We
+report the nonconverged and pathological units instead of excluding them.
+Extending the empirical range would require a discovery algorithm with
+controlled complexity under violated causal sufficiency, which we leave to
+future work.

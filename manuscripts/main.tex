@@ -27,8 +27,8 @@
 
 \begin{frontmatter}
 
-\title{Mechanism-Preserving Adaptive Decomposition for Causal Discovery on
-Nonstationary Seasonal Time Series}
+\title{Adaptive Seasonal Decomposition for Causal Discovery under Drifting
+Periodicity}
 
 \author[btbu]{Qingsong Cai\corref{cor1}}
 \ead{caiqs@btbu.edu.cn}
@@ -53,8 +53,8 @@ country={China}}
 Decomposition-based causal discovery pipelines remove a seasonal component
 before running a constraint-based learner on the residual. Their validity
 rests on an implicit mechanism-preservation condition: the residual must
-retain the conditional independence structure of the underlying innovations.
-We show that this condition has a sharp characterization through the
+retain the conditional independence structure of the causal process. We show
+that this condition has a deterministic-basis characterization through the
 projection distance of the true season onto the fitted model class, and that
 a misspecified decomposition leaves a strongly autocorrelated irreducible
 bias that the lagged independence tests convert into false edges. Motivated
@@ -64,22 +64,23 @@ with an inner least squares step, multiple harmonics share that phase,
 and the harmonic order is chosen by blocked cross-validation under the
 Nyquist constraint, with an oracle inequality on its finite-sample risk. A
 phase-randomized gate calibrated against red-noise surrogates decides whether
-a coherent season is present. An end-to-end consistency theorem states that,
-under bounded decomposition error and a margin on the population tests, the
-recovered graph agrees with the PCMCI+ graph on the true innovations with high
-probability and converges to it asymptotically. Because no
+a coherent season is present. An end-to-end theorem gives a finite-sample
+output-stability guarantee: under bounded decomposition error and a margin on
+the population tests, the recovered graph agrees with high probability with
+the PCMCI+ graph on the causal process. When the test level is lowered with
+the sample size, the same conditions yield selection consistency. Because no
 ground-truth graph is observable on real data, evaluation uses a
 semi-synthetic design that keeps a real electricity seasonal skeleton and
 imposes a known causal graph with controlled drift and latent confounders. On
-the identifiable $d=12$ units the adaptive estimator beats linear detrending
-with a paired win rate of $100\%$, closely matches a shape oracle, and
-reproduces the phase oracle run by run with zero phase error. A
+the operationally identifiable $d=12$ units the adaptive estimator beats
+linear detrending with a paired win rate of $100\%$, closely matches a shape
+oracle, and reproduces the phase oracle run by run with zero phase error. A
 permutation-based nonlinear conditional independence test confirms the same
 ordering, and two real-data checks verify reproducible behavior without
-claiming a more accurate graph. On a $60$-unit scale experiment, PCMCI+
-fails on units whose skeleton no conditional independence test can thin out,
-which motivates restricting the scope to systems with at most twelve
-variables.
+claiming a more accurate graph. On a $60$-unit scale experiment, PCMCI+ does
+not sparsify units whose skeleton the ParCorr test cannot thin out at the
+available sample size, which motivates reporting an empirical scope of at
+most twelve variables.
 \end{abstract}
 
 \begin{highlights}
