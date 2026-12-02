@@ -78,6 +78,11 @@ computable channel from misspecification to lagged false edges and a
 finite-sample error budget, which localizes each false edge to the shape
 approximation, the phase grid, or sampling fluctuation. For adaptive order
 selection, an oracle inequality characterizes the finite-sample excess risk.
+These component results are assembled into an end-to-end consistency theorem:
+under bounded decomposition error, finite-sample concentration, and a test
+margin, the recovered PCMCI+ graph agrees with the graph on the true
+innovations with high probability and converges to it as the sample size
+grows, while soundness and completeness are inherited from PCMCI+ itself.
 On the empirical side, real data have no observable ground-truth graph. We
 therefore use a semi-synthetic design that keeps the seasonal skeleton of real
 electricity data, adds a known causal graph, and introduces controlled drift
@@ -103,7 +108,9 @@ the true season onto the fitted model space, and a pseudo-true parameter
 attributes misspecification bias to a verifiable energy term. Building on this,
 we characterize the computable channel from misspecification to lagged false
 edges and give a finite-sample error budget that localizes false edges without
-claiming a uniform false-discovery guarantee.
+claiming a uniform false-discovery guarantee. We then assemble these
+components into an end-to-end consistency theorem that gives high-probability
+graph agreement and asymptotic consistency under a test margin.
 \item We propose a mechanism-preserving adaptive multi-harmonic estimator. The
 chirp phase is obtained by global grid profiling and the harmonic order is
 selected by blocked cross-validation under the Nyquist constraint. An oracle

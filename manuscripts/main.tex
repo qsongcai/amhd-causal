@@ -64,7 +64,10 @@ with an inner least squares step, multiple harmonics share that phase,
 and the harmonic order is chosen by blocked cross-validation under the
 Nyquist constraint, with an oracle inequality on its finite-sample risk. A
 phase-randomized gate calibrated against red-noise surrogates decides whether
-a coherent season is present. Because no
+a coherent season is present. An end-to-end consistency theorem states that,
+under bounded decomposition error and a margin on the population tests, the
+recovered graph agrees with the PCMCI+ graph on the true innovations with high
+probability and converges to it asymptotically. Because no
 ground-truth graph is observable on real data, evaluation uses a
 semi-synthetic design that keeps a real electricity seasonal skeleton and
 imposes a known causal graph with controlled drift and latent confounders. On
@@ -82,6 +85,7 @@ variables.
 \begin{highlights}
 \item A projection criterion states when seasonal decomposition preserves mechanisms.
 \item A finite-sample error budget ties false edges to decomposition bias.
+\item An end-to-end theorem gives high-probability graph agreement and asymptotic consistency.
 \item An adaptive multi-harmonic chirp model selects its order by blocked cross-validation.
 \item On semi-synthetic data the estimator matches the phase oracle run by run.
 \end{highlights}

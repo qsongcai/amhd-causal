@@ -191,7 +191,11 @@ Table~\ref{tab:oracle} shows the decisive result: the adaptive estimator and
 the phase oracle are identical run by run. Across all runs, TPR, FDR, and SHD
 agree on $100\%$ of
 the runs for every metric, with a maximum difference of zero. The estimated
-chirp phase has zero error relative to the true phase. The phase search
+chirp phase has zero error relative to the true phase. This is the
+exact-grid-hit case of the consistency theorem: the data-generating phase
+parameters lie on the profiling grid. A phase that falls between grid points
+would retain the fixed-grid bias stated in the methodology, so the zero error
+is not a grid-independent property. The phase search
 therefore adds no cost. The remaining error has a clear three-part
 attribution. The phase component is zero. The largest component is the
 finite-harmonic approximation of the non-sinusoidal shape, a physical
@@ -371,6 +375,14 @@ number of conditioning combinations, and the cost explodes. Because the shape
 oracle fails on the same units, the decomposition layer is not responsible.
 The violated assumption is the causal sufficiency and testability premise of
 PCMCI+ itself.
+
+In the language of the consistency theorem, the identifiable units are those
+where the test margin exceeds the combined decomposition and sampling error,
+$\kappa_n>C_La_n+b_n$, so no single test decision flips. On the pathological
+units the margin collapses: population partial correlations lie close to the
+test threshold and the condition $\kappa_n>C_La_n+b_n$ fails. The theorem
+therefore predicts the same split observed here, and it does not cover the
+margin-violating regime.
 
 This motivates an explicit scope restriction. We state the method for systems
 with $d\leq 12$, where every unit is identifiable and the adaptive advantage
