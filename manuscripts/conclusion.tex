@@ -32,15 +32,17 @@ detrending and established seasonal methods on nearly every unit, the same
 ordering holds under a nonlinear test, and two real-data checks confirm
 stable and reproducible behavior.
 
-The scope is stated explicitly. The reported evidence covers systems with at
-most twelve variables, an empirical configuration rather than a theoretical
-boundary, because on higher-dimensional units PCMCI+ with ParCorr did not
-sparsify the skeleton and the idealized shape reference failed on the same
-units. This is not a statement that no test could recover those units, only
-that the tests and sample sizes used here did not. The error budget likewise provides no
+The scope is stated explicitly. The main validation is carried out at $d=12$,
+where the units are operationally recoverable, while $d=16$ and $d=20$ are
+scale stress tests. On these higher-dimensional units the adjacency FDR rises
+even without latent confounders and PCMCI+ with ParCorr does not sparsify the
+skeleton, so the low-FDR operating region is an empirical configuration for
+the tested sample sizes rather than a theoretical boundary. This is not a
+statement that no test could recover larger systems, only that the tests and
+sample sizes used here did not. The error budget likewise provides no
 uniform false-discovery guarantee once the systematic bias exceeds the test
 threshold, and on real data we do not claim a more accurate graph. The
-individual components are established; our contribution is their
+individual components are established. Our contribution is their
 specialization to seasonal misspecification into a computable error-control
 criterion, together with a gated estimator that restores the correct model
 class. Within the stated operating region the full pipeline keeps a low
@@ -48,8 +50,8 @@ false-discovery rate, while the gate's own marginal FDR effect is small and
 its main cost is runtime.
 
 Several directions follow. A discovery algorithm with controlled complexity
-under violated causal sufficiency would extend the empirical range beyond
-twelve variables, validating the pipeline on a wider range of real seasonal
-skeletons would test its generality, and extending the phase model to richer
-drift forms and the harmonic basis to reduce the shape floor are further open
-problems.
+under violated causal sufficiency would extend the validated range beyond the
+$d=12$ operating region, applying the pipeline to a wider range of real
+seasonal skeletons would test its generality, and extending the phase model
+to richer drift forms and the harmonic basis to reduce the shape floor are
+further open problems.

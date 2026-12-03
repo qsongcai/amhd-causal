@@ -2,6 +2,8 @@
 \appendix
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHtable}{S\arabic{table}}
+\renewcommand{\theHfigure}{S\arabic{figure}}
 \setcounter{table}{0}
 \setcounter{figure}{0}
 
@@ -52,10 +54,7 @@ The main-text discovery table, the supplementary metric tables, and the
 corresponding figures are generated from the same per-run records, not from
 separate configurations. Each record stores the data-generation setting, the
 seed, the discovery parameters, the timeout status, and the scoring version,
-so every reported number can be traced to a named run. The coarse eight-point
-phase grid and the fine $26$-point grid are named separately wherever both
-appear, and their run times are not compared as if the two grids were
-identical.
+so every reported number can be traced to a named run.
 
 \subsection{Real-data domain plausibility}
 \label{app:domain}
@@ -143,8 +142,9 @@ other latent-condition row. Six of the 25 LPCMCI runs (24\%) time out, so
 the latent-condition comparison is restricted to the 19 converged units,
 and all PCMCI+ rows in that block are recomputed on those same units rather
 than averaged over 25. On this paired comparison LPCMCI has the highest TPR
-and arrow recall, but its adjacency FDR is also higher than the PCMCI+ rows,
-so the two methods do not separate into a clear ordering.
+and arrow recall, but on the same adaptive residuals its adjacency FDR,
+$0.541$, is higher than the $0.480$ of PCMCI+, so the two methods do not
+separate into a clear ordering.
 
 \begin{table}[ht]
 \centering
@@ -224,7 +224,7 @@ rates pool all tests across the $25$ units; graph scores are unit means.}
 quantity & true process $M$ & shape oracle \\
 \midrule
 number of tests & $24{,}431$ & $24{,}458$ \\
-overall flip rate & $0.0244$ & $0.0241$ \\
+overall flip rate & $0.0248$ & $0.0241$ \\
 strongly dependent flip rate & $0.0007$ & $0.0007$ \\
 borderline dependent flip rate & $0.1828$ & $0.1726$ \\
 borderline independent flip rate & $0.2034$ & $0.2025$ \\
@@ -390,7 +390,8 @@ test rather than vanishing deterministically.
 
 We derive the reference law used in Proposition~\ref{prop:budget} and record
 the exact discovery configuration. Fix an absent edge and a conditioning set
-$Z$ with $\nu=n-d_H-d_Z$ degrees of freedom. Under a Gaussian linear model
+$Z$ with $\nu=T-d_Z-2$ degrees of freedom, where $T=n-\tau_{\max}$ is the
+usable length after the lag truncation. Under a Gaussian linear model
 with fixed regressors, Frisch-Waugh reduction leaves a normal numerator and an
 independent chi-square denominator, so the studentized statistic admits the
 representation
@@ -442,6 +443,19 @@ test errors the order independence is approximate, which is the regime in
 which Lemma~\ref{lem:six} compares the fixed lexicographic induction with the
 standard implementation.
 
+We verify the degrees of freedom on a real replayed record rather than using
+an idealized threshold. For the first reference triple of unit seed $46$,
+$X=(0,-1)$ against $Y=(0,0)$ with an empty conditioning set, the constructed
+array has usable length $T=996$ and dimension $2$, so the software uses
+$\nu=T-2=994$, returns statistic $0.01401$ and two-sided $p=0.65866$.
+Recomputing the $p$-value from the same statistic with $\nu=994$ reproduces
+$0.65866$ exactly, which confirms that the software does not subtract the
+external harmonic count. Replacing this convention by the earlier
+$\nu=n-d_H-d_Z$ would shift the critical value by only about $6\times10^{-5}$
+at these degrees of freedom and changes no decision, but the text reports the
+software threshold so that the theorem and Figure~\ref{fig:mechanism} compare
+the same decision.
+
 \subsection{Proofs of end-to-end consistency}
 \label{app:proofs}
 
@@ -455,40 +469,33 @@ $\hat R_n$ on the decomposition residuals. The Euclidean norm on $\mathbb R^n$
 is written $\|\cdot\|$, and $\langle\cdot,\cdot\rangle$ is the standard inner
 product.
 
-\begin{lemma}[Composition of the decomposition error]
+\paragraph{Decomposition error: sources.}
 \label{lem:one}
-The decomposition error bound $a_n$ in (A5) aggregates four terms: the
+The decomposition error bound $a_n$ in (A5) collects four sources rather
+than being derived as one residual norm: the
 nonlinear least squares recovery term of order $O(n^{-1/2})$ from
 Proposition~\ref{prop:recovery}, the order-selection variance of order
 $O(\operatorname{tr}(P_H\Sigma_X)/n)$ from the blocked-CV rule of
 Section~\ref{prop:oracle}, the gate error from Proposition~\ref{prop:gate},
 and the grid profiling term of order $O(\sqrt{L_G})$ from
 Proposition~\ref{prop:grid}.
-\end{lemma}
-
-\begin{proof}
 The first term is the asymptotic recovery rate under correct specification,
 the second is the order-selection variance of the blocked-CV rule, and the
 third records the surrogate gate's role on a non-seasonal series, which is
-kept as a separate gate term rather than a probability budget. For the
-fourth term, recall from
-Eq.~\eqref{eq:covering} that the profiling covering radius is the per-axis
-vector $\boldsymbol\delta_G=(\Delta p_0,\Delta r,\Delta q)$, and
-Proposition~\ref{prop:grid} gives the coordinate-wise Lipschitz risk bound
-$L_G=L_p\Delta p_0+L_r\Delta r+L_q\Delta q$, with residual bias energy of
-order $\sqrt{L_G}$. Combining the four terms yields the bound summarized by
-$a_n$.
+kept as a separate term rather than a probability budget. For the fourth,
+recall from Eq.~\eqref{eq:covering} that the profiling covering radius is
+the per-axis vector $\boldsymbol\delta_G=(\Delta p_0,\Delta r,\Delta q)$,
+and Proposition~\ref{prop:grid} gives the coordinate-wise Lipschitz risk
+bound $L_G=L_p\Delta p_0+L_r\Delta r+L_q\Delta q$, with residual bias
+energy of order $\sqrt{L_G}$.
 
 The fixed-grid bias must be stated explicitly. With fixed grid spacings
 $\Delta p_0=1$, $\Delta r=0.05$, and $\Delta q=0.5$, the per-axis vector
 $\boldsymbol\delta_G$ does not shrink with $n$, so the profiling term is a
-nonvanishing constant bias. For $a_n\to0$ to hold, one of the following is
-required: the grid is refined with $n$ so that all three spacings vanish, or
-the true phase and curvature are represented exactly on the grid. The
-deterministic stability claim does not need this condition; it only requires
-$a_n$ to be small on the current grid. This is why the asymptotic
-statement in Theorem~\ref{thm:main} carries the grid condition explicitly.
-\end{proof}
+nonvanishing constant bias. The deterministic stability claim does not
+need this term to vanish; it only requires $a_n$ to be small on the current
+grid, which is the finite-sample condition used directly in
+Theorem~\ref{thm:main}.
 
 \begin{lemma}[Sensitivity of the partial correlation to decomposition error]
 \label{lem:two}
@@ -593,7 +600,7 @@ always capped by $2$.
 \end{proof}
 
 \emph{Reduction from the causal-process statistic to a noise quadratic form.}
-The concentration lemma is stated on the exogenous noise $U$, whereas the
+The concentration lemma is stated on the exogenous noise $U$, while the
 end-to-end statistic $R_n$ is computed on the causal process $X$. We make the
 link explicit under the linear scope of Theorem~\ref{thm:main}. For a stable
 linear structural equation, each causal process is a linear function of the
@@ -785,7 +792,7 @@ $|\hat R_n|>c_\alpha$, where
 \[
 c_\alpha=\frac{t_{\nu,1-\alpha/2}}
 {\sqrt{\nu+t_{\nu,1-\alpha/2}^2}},
-\qquad\nu=n-d_H-d_Z.
+\qquad\nu=T-d_Z-2,\quad T=n-\tau_{\max}.
 \]
 The pipeline and causal-process decisions use the same deterministic
 threshold. Let $R_n$ be the sample statistic on the causal process and
@@ -933,16 +940,12 @@ per-step coupling. Lagged edges are
 oriented by the time order, and contemporaneous orientation is covered by the
 same mechanism.
 
-\emph{Asymptotics.} The execution-path induction is the deterministic core
-of Theorem~\ref{thm:main}: once the per-test condition holds,
+The execution-path induction is the deterministic core of
+Theorem~\ref{thm:main}: once the per-test condition holds,
 $\hat G_n=G_n^*$ follows without a probabilistic step. The concentration
 lemma is an optional probability result recorded separately and is not used
 in this argument. That $G_n^*$ equals the true CPDAG is not a consequence
-of the induction; it is the separate soundness and completeness result of
-PCMCI+ under consistent tests, invoked after checking that its assumptions
-match (A1), (A2), and the algorithm version. For the asymptotic transfer,
-suppose the oracle PCMCI+ procedure is itself consistent and the
-deterministic decomposition errors obey $a_n,d_n\to0$. The per-test
-condition then holds for every test as the sample grows, so the stability
-result transfers the oracle consistency to the pipeline. No finite-sample
-probability is claimed for the data-driven projection.
+of the induction. It is the separate soundness and completeness result of
+PCMCI+ under consistent tests, outside the scope of this deterministic
+stability statement, which makes no asymptotic transfer and claims no
+finite-sample probability for the data-driven projection.

@@ -51,8 +51,9 @@ independence outcome and provide a computable representability diagnostic in
 settings where the seasonal component is known. The
 assumptions are stated explicitly: a parametric chirp model for the periodic
 drift, sub-Gaussian exogenous noise, a restricted eigenvalue condition on the
-design, operationally recoverable semi-synthetic units, and at most twelve
-variables. On this basis we propose an adaptive multi-harmonic decomposition.
+design, operationally recoverable semi-synthetic units, and a main validation
+at $d=12$ with $d=16$ and $d=20$ as scale stress tests. On this basis we
+propose an adaptive multi-harmonic decomposition.
 The chirp phase is located by global grid profiling, while amplitude and phase
 coefficients use linear least squares. Multiple harmonics share one phase, and
 the order is selected by blocked cross-validation under the Nyquist constraint.
@@ -66,9 +67,10 @@ The results carry two honest limits. The error budget is a diagnostic and
 attribution framework, not a uniform false-discovery guarantee, and
 semi-synthetic results do not directly imply a more accurate graph on real
 data. On the scale experiment PCMCI+ does not sparsify units whose skeleton
-the ParCorr test cannot thin out at the available sample size, so the reported
-scope is at most twelve variables, an empirical range rather than a
-theoretical limit. Overall, the work gives the preprocessing step a formal
+the ParCorr test cannot thin out at the available sample size, so the main
+validation is carried out at $d=12$ and the higher dimensions are scale
+stress tests, an empirical range rather than a theoretical limit. Overall,
+the work gives the preprocessing step a formal
 criterion and an error attribution, and builds a computable link between
 seasonal decomposition and causal discovery.
 
@@ -81,10 +83,10 @@ independence is preserved, and a pseudo-true parameter attributes
 the misspecification bias to a verifiable energy term. We then give a
 finite-sample error budget that attributes the residual false edges without
 claiming a uniform false-discovery guarantee, and assemble the components into
-an end-to-end decision stability result for the linear ParCorr pipeline: a
-test keeps its decision when the perturbation stays inside its margin, with a
-conditional transfer of the oracle procedure's consistency under additional
-assumptions.
+an end-to-end deterministic decision stability result for the linear ParCorr
+pipeline: a test keeps its decision when the perturbation stays inside its
+margin, with no consistency transfer and no probability claim for the
+data-driven projection.
 \item We propose an adaptive multi-harmonic estimator whose decomposition
 error is controlled inside a stated operating region. The chirp phase is
 located by grid profiling and the order by blocked cross-validation under
@@ -96,8 +98,8 @@ controlled drift, and latent variables, and covers nonlinear tests, period
 robustness, scale boundaries, and real-data reproducibility. On the
 latent-free, operationally recoverable $d=12$ units the method lowers
 adjacency FDR relative to linear detrending on every paired unit and
-approaches an idealized shape reference, while the reported scope is an
-empirical range of at most twelve variables.
+approaches an idealized shape reference, while the main validation is at
+$d=12$ and the larger dimensions are scale stress tests.
 \end{enumerate}
 
 The rest of the paper is organized as follows. Section~\ref{sec:related}

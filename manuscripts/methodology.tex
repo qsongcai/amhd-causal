@@ -134,12 +134,13 @@ chirp experiments its lag-one autocorrelation ranges from $0.72$ to $0.96$.
 
 \begin{proposition}[Lagged false-edge channel]
 \label{prop:channel}
-A lagged conditional independence test mistakes the autocorrelation and the
-lagged cross-correlation of the bias for lagged causal links. This is the
-dominant channel of false edges under misspecification. Contemporaneous bias
-terms from variables with distinct base frequencies are nearly orthogonal, so
-the induced errors are predominantly lagged links, not contemporaneous
-ones.
+A lagged conditional independence test can mistake the autocorrelation and
+the lagged cross-correlation of the bias for lagged causal links. In our
+semi-synthetic setting most of the observed false edges were lagged rather
+than contemporaneous, which is an empirical observation for this design
+rather than a universal ranking. Contemporaneous bias terms from variables
+with distinct base frequencies are nearly orthogonal, which is consistent
+with that observed pattern.
 \end{proposition}
 
 We make this channel computable. For a lagged ParCorr test of
@@ -281,7 +282,8 @@ than that point, so
 R(\hat p_0,\hat r,\hat q)-R(p_0^\star,r^\star,q^\star)\leq L_G.
 \label{eq:gridcell}
 \end{equation}
-Under quadratic growth,
+Under quadratic growth in the identifiable region $r>0$, where at $r=0$ the
+curvature $q$ is not identified because the phase does not depend on it,
 \begin{equation}
 \|(\hat p_0,\hat r,\hat q)-(p_0^\star,r^\star,q^\star)\|
 \leq\sqrt{\frac{L_G}{\mu}}.
@@ -296,7 +298,9 @@ $\|\hat m_G-m^\star\|
 The first bound needs only coordinate-wise Lipschitz continuity and shows that
 the prediction risk of the grid estimator is within $O(L_G)$ of the continuous
 three-parameter optimum, including the curvature axis. The parameter and
-residual bounds additionally use identifiability through quadratic growth.
+residual bounds additionally use identifiability through quadratic growth
+and are restricted to the $r>0$ region, since at $r=0$ the curvature is not
+identifiable.
 Jointly refining all three spacings drives $L_G$ and the downstream bounds to
 zero. Refining a single spacing removes only its own term, while the other two
 remain. The cumulative-phase Lipschitz constants are evaluated on a fixed
@@ -373,11 +377,14 @@ We first state the assumptions used by the guarantee.
 \label{ass:re}
 With the phase held fixed, the exogenous noise $U(t)$ is independent across
 time, zero mean, and sub-Gaussian with scale parameter $\sigma$. For every
-candidate order $H\in\mathcal H(p_0)$, the normalized design Gram matrix
-$n^{-1}D_H^\top D_H$ has all eigenvalues in $[\lambda_{\min},\lambda_{\max}]$
-with $\lambda_{\min}>0$. The same eigenvalue bound holds for the design on
-each training fold after a contiguous block is removed, with a possibly
-smaller lower bound $\lambda_{\mathrm{fold}}>0$.
+candidate order $H\in\mathcal H(p_0)$ on a full-rank, identifiable design,
+the normalized design Gram matrix $n^{-1}D_H^\top D_H$ has all eigenvalues
+in $[\lambda_{\min},\lambda_{\max}]$ with $\lambda_{\min}>0$. Rank-deficient
+grid points are excluded from this condition and counted by their effective
+rank as described in Section~\ref{sec:algorithm}. The same eigenvalue bound
+holds for the full-rank design on each training fold after a contiguous
+block is removed, with a possibly smaller lower bound
+$\lambda_{\mathrm{fold}}>0$.
 \end{assumption}
 
 For a fixed phase write $S_H$ for the column space of $D_H$, $P_H$ for the
@@ -429,10 +436,13 @@ graph, write the partial correlation statistic as
 \label{eq:statdecomp}
 \end{equation}
 where $b_H$ is the systematic component of the residual seasonal bias and
-$\xi_H$ is the sampling fluctuation. Under the null of no edge, the ParCorr
-statistic uses a Student $t$ reference with $\nu=n-d_H-d_Z$ degrees of
-freedom, where $d_Z$ is the dimension of the conditioning set. The two-sided
-test rejects at level $\alpha$ when $|\hat\rho_H|>c_\alpha$, with
+$\xi_H$ is the sampling fluctuation. After the lag truncation the usable
+sample length is $T=n-\tau_{\max}$, and the ParCorr statistic uses a Student
+$t$ reference with $\nu=T-d_Z-2$ degrees of freedom, where $d_Z$ is the
+dimension of the conditioning set. This is exactly the convention of the
+software implementation, which does not subtract the number of harmonics used
+by the external preprocessing. The two-sided test rejects at level
+$\alpha$ when $|\hat\rho_H|>c_\alpha$, with
 \begin{equation}
 c_\alpha=\frac{t_{\nu,1-\alpha/2}}
 {\sqrt{\nu+t_{\nu,1-\alpha/2}^2}},
@@ -478,16 +488,16 @@ No finite-sample concentration bound is transferred from the independent
 innovations to the time-dependent process or to the data-driven projection,
 so the error budget is kept entirely deterministic. The non-central Student
 reference of Section~\ref{app:noncentral} is an idealized Gaussian
-fixed-design calculation, not a guarantee for the fitted residual. In our
-semi-synthetic design the phase grid error is empirically zero, so
-$b_{\mathrm{phase}}=0$, the interaction term $c_{\mathrm{int}}$ vanishes with
-it, and the only systematic term is $b_{\mathrm{shape}}$. The residual false
-edges at the working sample size are consistent with this finite-harmonic
-shape floor, which is not a removable error. The budget is therefore a
+fixed-design calculation, not a guarantee for the fitted residual. We do not
+have per-variable phase error measurements, so the phase term cannot be set
+to zero from graph agreement alone and is kept as an unknown component. The
+systematic bias may therefore contain both the finite-harmonic shape floor
+and a phase contribution, and the residual false edges at the working sample
+size are not attributed to the shape term alone. The budget is therefore a
 qualitative attribution device, not a uniform false-discovery guarantee. It
-indicates whether the dominant residual source is the shape approximation,
-the phase grid, or the sampling level, without assigning every individual
-false edge to a single cause.
+indicates whether the residual source is the shape approximation, the phase
+grid, or the sampling level, without assigning every individual false edge
+to a single cause or treating the phase term as known to be zero.
 
 The order selection and the single-test analysis serve different purposes and
 should not be conflated. The blocked-CV rule of Section~\ref{prop:oracle} is
@@ -590,6 +600,25 @@ and~\ref{sec:cvH}.
 \end{minipage}}
 \end{center}
 
+\emph{Handling of the search boundary.} Step 6 evaluates the phase at the fixed
+$H=3$, including the short base periods $p_0=4,5$, and the order is not
+truncated during this phase search. A design can then be rank deficient: at
+$r=0$, the highest harmonic is partly degenerate, for example the
+$\sin(\pi t)$ column is identically zero when $p_0$ is even and $H=p_0/2$.
+The implementation neither drops a nominal column nor truncates the order. It
+builds an SVD basis, keeps only the singular values above the numerical
+cutoff, and evaluates the residual sum of squares on the truncated basis,
+which reproduces the effective rank used by the least-squares pseudoinverse.
+At $r=0$ and $H=3$ the measured effective ranks are $5,6,7$ for
+$p_0=4,5,6$, against $8$ nominal columns, so the design dimension is counted
+by its effective rank rather than by $2+2H$. The restricted eigenvalue
+condition below is therefore asserted only on full-rank, identifiable
+designs. A second consequence is that at $r=0$ the phase does not depend on
+$q$, so the curvature is not identifiable and the parameter bounds of
+Proposition~\ref{prop:grid} are restricted to the $r>0$ region. The
+fixed-window risk comparison does not use this identifiability and remains
+valid at $r=0$.
+
 \subsection{End-to-end consistency guarantee}
 \label{sec:endtoend}
 
@@ -649,19 +678,25 @@ $b_Z=\sqrt{d_Z}\,a_n$.
 \begin{theorem}[Deterministic decision stability, linear ParCorr pipeline]
 \label{thm:main}
 Consider the fixed-schedule PCMCI+ procedure with ParCorr under
-Assumption~\ref{ass:endtoend}, and define the conditioning-design term
-$d_n=8s\,b_Z/(\sigma_0\lambda_Z)$ and the deterministic perturbation
-$\eta_n=C_La_n+d_n$ with $C_L=4/\sigma_0$. For each complete test
-$q=(i,j,\tau,Z)$, let $R_q$ be the sample statistic on the causal process
-and $\hat R_q$ the statistic on the decomposition residuals, at a common
-threshold $c_q$. If
+Assumption~\ref{ass:endtoend}. For each complete test $q=(i,j,\tau,Z)$, let
+$R_q$ be the sample statistic on the causal process and $\hat R_q$ the
+statistic on the decomposition residuals, at a common threshold $c_q$. Define
+the sample margin and the deterministic perturbation bound
 \begin{equation}
-|\hat R_q-R_q|<\bigl||R_q|-c_q\bigr|,
+m_q:=\bigl||R_q|-c_q\bigr|,\qquad
+\eta_q:=C_La_n+d_n,
+\label{eq:thmdefs}
+\end{equation}
+where $C_L=4/\sigma_0$ and $d_n=8s\,b_Z/(\sigma_0\lambda_Z)$ are the
+constants of Lemma~\ref{lem:two}, with the conditioning-design term $b_Z$.
+If
+\begin{equation}
+|\hat R_q-R_q|<m_q
 \label{eq:thmcond}
 \end{equation}
-for every test, a bound that holds whenever
-$\eta_n<\bigl||R_q|-c_q\bigr|$, then no test changes its decision and the
-pipeline graph equals the graph on the causal process,
+for every test, a condition that holds whenever $\eta_q<m_q$, then no test
+changes its decision and the pipeline graph equals the graph on the causal
+process,
 \begin{equation}
 \hat G_n=G_n^*.
 \label{eq:thmgraph}
@@ -675,27 +710,13 @@ $(i,j,\tau,Z)$. The standard tigramite implementation, which sorts parents
 by test strength, is a separate object and is not covered by this theorem.
 The graph truth is a third object, distinct from both schedules. The
 experiments compare preprocessing inputs and do not directly compare the
-two schedules, so no empirical schedule-consistency claim is made. The
-asymptotic statement is a transfer, not a standalone consistency theorem.
-Suppose the oracle PCMCI+ procedure is itself consistent under an explicitly
-stated sequence of test levels and a signal-strength condition, so that
-$G_n^*\to G_n^{\mathrm{true}}$, and suppose the decomposition errors obey
-$a_n,d_n\to0$. Then the stability condition transfers this consistency
-to the pipeline, giving $\hat G_n\to G_n^{\mathrm{true}}$, with the error
-separated as
-\begin{equation}
-\mathbf 1\{\hat G_n\neq G_n^{\mathrm{true}}\}
-\leq \mathbf 1\{\hat G_n\neq G_n^*\}
-+\mathbf 1\{G_n^*\neq G_n^{\mathrm{true}}\},
-\label{eq:probsplit}
-\end{equation}
-where the second term is the error of PCMCI+ on the causal process and is
-controlled separately.
+two schedules, so no empirical schedule-consistency claim is made.
 \end{theorem}
 
 The proof, given in full in Appendix~\ref{app:proofs}, is deterministic and
 uses the perturbation bound rather than a concentration argument.
-Lemma~\ref{lem:one} decomposes $a_n$ and records the fixed-grid bias.
+The source summary in Appendix~\ref{app:proofs} lists the terms behind
+$a_n$ and records the fixed-grid bias.
 Lemma~\ref{lem:two} bounds the sensitivity of the partial correlation to
 both the direct decomposition error and the perturbation of the conditioning
 projection, $|\hat R_n-R_n|\le C_La_n+d_n$, through a subspace-projection
@@ -713,16 +734,16 @@ the theorem does not cover. The experiments compare preprocessing inputs,
 not the two schedules, so no schedule-consistency claim is transferred
 from this proof.
 
-Two scope conditions are carried explicitly. The asymptotic claim needs either
-a refining grid or an exact phase hit, because a fixed profiling grid leaves a
+Two scope conditions are carried explicitly. A fixed profiling grid leaves a
 nonvanishing bias, and soundness and completeness are claimed only under
-causal sufficiency, not in the latent-confounder setting. The component results remain the building blocks:
-Propositions~\ref{prop:grid} and~\ref{prop:gate}, together with the
-blocked-CV rule of Section~\ref{prop:oracle}, supply the terms that
-Lemma~\ref{lem:one} aggregates, while the nonlinear least-squares
-asymptotics moved to Appendix~\ref{app:nls} support the bias decomposition,
-and the theorem contributes their system-level assembly into a single
-decision stability statement.
+causal sufficiency, not in the latent-confounder setting. The component
+results remain the building blocks: Propositions~\ref{prop:grid}
+and~\ref{prop:gate}, together with the blocked-CV rule of
+Section~\ref{prop:oracle}, supply the terms collected in the source summary
+of Appendix~\ref{app:proofs}, while the nonlinear least-squares asymptotics
+moved to Appendix~\ref{app:nls} support the bias decomposition, and the
+theorem contributes their system-level assembly into a single decision
+stability statement.
 
 \begin{remark}
 The mathematical tools used here, including function-space projection,

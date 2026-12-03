@@ -8,11 +8,16 @@ seasonal series has no observable ground-truth graph. We resolve this with a
 semi-synthetic construction that keeps a real seasonal skeleton and imposes a
 known causal mechanism under controlled drift.
 
-The seasonal skeleton comes from hourly electricity load profiles. We retain
-the empirical, non-sinusoidal seasonal shape and the innovation distribution,
-and resample the mechanism innovations by drawing with replacement from the
-empirical innovation pool, independent and identically distributed draws, not
-a block bootstrap. About $65\%$ of the
+The seasonal skeleton comes from the UCI Electricity Load Diagrams data set,
+hourly client load profiles recorded from 2011 to 2014. We use clients $100$
+and $200$ as two distinct source pools. The seasonal shape is the empirical
+profile after linear detrending, averaged over the $24$-hour cycle and
+standardized. The innovation pool is the residual after removing that daily
+shape, prewhitened by an AR(1) fit and standardized. We retain this
+non-sinusoidal shape and this innovation distribution, and resample the
+mechanism innovations by drawing with replacement from the empirical
+innovation pool, independent and identically distributed draws, not a block
+bootstrap. About $65\%$ of the
 variables receive a season. Their base periods are drawn from
 $\{12,15,24,30,45\}$, and the remaining variables carry no season. Each
 seasonal variable follows the chirp phase of Eq.~\eqref{eq:phase}, so its
@@ -104,6 +109,39 @@ replicates & stress $100$ seeds (E4: $50$), $d=12$ scale $25$ units, GP $24$ see
 \end{tabular}
 \end{table}
 
+Table~\ref{tab:index} maps every experiment to its source slice, grid, seed
+range, and the figure or table that displays it.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Experiment index: each reported result is traced to its source slice,
+search grid, seed range, and the figure or table that displays it. The full
+phase grid is $57\times31\times8$ ($p_0$, $r$, $q$) as in
+Table~\ref{tab:protocol}; reduced grids are noted explicitly. All slices use
+the UCI Electricity Load Diagrams 2011--2014 source pools.}
+\label{tab:index}
+\setlength{\emergencystretch}{2em}
+\begin{tabular}{p{0.95in}p{1.45in}p{0.55in}p{0.66in}p{1.28in}}
+\toprule
+experiment & source slice & grid & seeds & output \\
+\midrule
+Main $d=12$ & p1\_scale\_e8; clients 100, 200; $n=1000$ & full & 45--69, 25 & tab:d12; fig:scalelpcmci, tab:scaledetail \\
+Scale stress & pkg6\_scale\_v2; $d=12,16,20$; $n=1000$ & full & 5 seeds, 2 clients & tab:scaledetail \\
+Component ablation & p1\_ablation; $n=1000$ & full & 45--69, 25 & fig:ablation \\
+Gate factorial & p1\_factorial; $n=1000$ & full & 45--69, 25 & fig:factorial, tab:factorial \\
+Test-level stability & p1\_trueM; tests/units; $n=1000$ & full & 45--69, 25 & fig:mechanism, tab:truemband, tab:matchcount \\
+Theory discrimination & p1\_theory\_discrim; $n=1000$ & full & 45--69, 25 & tab:discrim \\
+Large-sample diagnosis & p1\_oracle\_e9\_v2; $n=10000$ & full & 45, 1 & fig:oracle \\
+Grid refinement & p1\_grid\_e2; $n=200$--4000 & reduced & 0--29, 30 & fig:gridrefine \\
+GP comparison & p1\_gp\_e7, p1\_gp\_paired & design grid & 0--23, 24 & fig:gp, fig:gppaired, tab:gppaired \\
+Gate calibration & p1\_gate; $n=500$--2000 & gate grid & surrogate runs & fig:gatecalib \\
+Stress designs & p1\_core; $n=1000$ & full & 0--99, 100 & fig:killer, tab:stressdetail \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Main results at $d=12$}
 \label{sec:main}
 
@@ -172,25 +210,31 @@ full pipeline with the surrogate gate. Figure~\ref{fig:ablation} reports the
 adjacency FDR and the seasonal component RMSE with paired bootstrap
 intervals.
 
-The harmonic count is the dominant component. Moving from one to three
-harmonics lowers the mean FDR from $0.442$ to $0.183$ and lowers the
-seasonal RMSE by about $39\%$, from $0.368$ to $0.225$, while TPR stays
-near $0.995$ on both arms. The remaining two components give smaller mean gains, and the paired
-comparison shows that these gains are not uniform across units. Blocked
-cross-validation lowers the mean FDR to $0.175$, but on individual units it
+The multi-harmonic representation is the dominant component. Moving from one
+to three harmonics lowers the mean FDR from $0.442$ to $0.183$ and lowers the
+seasonal RMSE by about $39\%$, from $0.368$ to $0.225$, while TPR stays near
+$0.995$ on both arms. The two adaptive components give much smaller marginal
+gains, and the paired comparison shows that these gains are not uniform across
+units. Blocked cross-validation lowers the mean FDR from $0.183$ to $0.175$,
+but on individual units it
 improves $11$, ties $9$, and worsens $5$ of the $25$ comparisons. The gate
 lowers the mean FDR only slightly further, to $0.164$, with $9$ improvements,
 $9$ ties, and $7$ deteriorations; the deteriorations range from $0.025$ to
 $0.073$. The gate therefore does not provide a worst-case FDR guarantee on
-this system. Its stable contribution is to the seasonal estimate rather than
-to edge selection: it lowers the seasonal component RMSE on all $25$ units,
-from $0.210$ to $0.155$, and this gain does not propagate uniformly into the
-FDR. On a variable where the gate closes, the column is only linearly
+this system.
+
+A same-grid factorial comparison isolates the gate while holding the adaptive
+order selection fixed. Turning the gate on lowers the mean FDR from $0.177$ to
+$0.164$ and raises the mean decomposition time from $4.9$ to $36.2$ seconds,
+with TPR near $0.995$ on both arms. The stable contribution of the gate is to
+the seasonal estimate rather than to edge selection: it lowers the seasonal
+component RMSE on all $25$ units, from $0.210$ to $0.155$, and this gain does
+not propagate uniformly into the FDR. The relevant trade-off is therefore
+between seasonal estimation error and run-time, not between edge precision and
+run-time. On a variable where the gate closes, the column is only linearly
 detrended instead of being forced through a harmonic fit, which prevents
-overfitting on nonseasonal variables. The gate opens on $67.7\%$ of
-variables on average. Its main cost is decomposition time, with no change
-to the near-unity TPR: the surrogate step raises the mean decomposition time
-from about $1.7$ to $38.3$ seconds.
+overfitting on nonseasonal variables. The gate opens on $67.7\%$ of variables
+on average.
 
 \begin{figure}[t]
 \centering
@@ -219,7 +263,7 @@ threshold. The probe takes the reference test list and replays it on the
 adaptive test object, so it is not the intersection of the two executed
 searches.
 
-Across $24{,}431$ replayed tests $2.44\%$ flip. The flips are not
+Across $24{,}431$ replayed tests $2.48\%$ flip. The flips are not
 exchangeable. Strongly decisive tests almost never change: the flip rate is
 $0.07\%$ in the strongly dependent band and $0.99\%$ in the strongly
 independent band. Flips concentrate at the boundary, with rates of
@@ -228,11 +272,52 @@ change in the ParCorr statistic is small, and the paired statistics lie on
 the identity line except near the origin. The stability propagates to the
 graph: the mean adjacency Jaccard is $0.912$, with only $2$ of $25$ units
 exactly matching, while the mean TPR is essentially identical, $0.996$
-for the reference and $0.995$ for the adaptive pipeline. The small
-graph-level FDR difference, $0.140$ versus $0.164$, is therefore
-attributable to a handful of borderline tests rather than systematic
-movement of the decisive edges, which is the empirical counterpart of the
-deterministic decision stability condition.
+for the reference and $0.995$ for the adaptive pipeline. On the reference
+test list, decision flips were concentrated near the significance threshold.
+Because preprocessing also changed the tests selected by PCMCI+, the replay
+does not identify how much of the final graph difference was caused by these
+flips.
+
+A direct comparison of the two stability quantities, reported in
+Table~\ref{tab:discrim}, separates what the a priori bound can decide from
+what the observed deterministic inequality shows. For each replayed test we
+evaluate the Lemma~2 perturbation bound
+$\eta_q$ and the observed perturbation $|\hat R_q-R_q|$ against the margin
+$m_q$.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{8pt}
+\caption{Per-test discriminating power on the reference list, pooled over the
+$25$ units. The flip rate is the share of decisions that change in each band.
+The last two columns give the share of tests for which the a priori bound
+$\eta_q$ and the observed perturbation stay below the margin $m_q$.}
+\label{tab:discrim}
+\begin{tabular}{lrrrr}
+\toprule
+evidence band & tests & flip rate & $|\hat R_q-R_q|<m_q$ & $\eta_q<m_q$ \\
+\midrule
+strongly dependent   & $11{,}320$ & $0.07\%$ & $99.84\%$ & $0.00\%$ \\
+borderline dependent & $1{,}581$  & $18.28\%$ & $69.39\%$ & $0.00\%$ \\
+borderline independent & $1{,}013$ & $20.34\%$ & $52.42\%$ & $0.00\%$ \\
+strongly independent & $10{,}517$ & $0.99\%$ & $98.00\%$ & $0.00\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The a priori bound has no per-test discriminating power on these units. The
+global worst-case constants make $\eta_q$ larger than every margin, so
+$\eta_q<m_q$ holds for none of the $24{,}431$ tests. This confirms that the
+lemma is a conservative sufficient condition, not a test-by-test predictor of
+stability. The observed inequality is informative: $95.1\%$ of tests satisfy
+$|\hat R_q-R_q|<m_q$, and none of these tests flips. Every one of the $607$
+flips lies in the remaining region where the observed perturbation reaches
+the margin. The table therefore reconciles the small overall flip rate with
+the rare exact graph match. The two borderline bands have high flip rates,
+$18.28\%$ and $20.34\%$, and preprocessing also changes which tests enter the
+search, so a $2.48\%$ pooled rate does not imply that the $25$ adjacency
+graphs agree.
 
 As a sensitivity analysis we repeat the probe with the shape oracle, which
 reconstructs the causal process from the observed data and includes a
@@ -252,8 +337,8 @@ every adaptive test, as detailed in the supplementary material.
 \caption{Test-level decision stability across $25$ $d=12$ units. Left: the
 decision flip rate by evidence band for the primary reference $M$ and the
 shape-oracle sensitivity check. Right: paired ParCorr statistics on the
-replayed reference triples, with the identity line. Strongly decisive tests
-stay on the diagonal and only borderline tests move.}
+replayed reference triples, with the identity line. Flips were more frequent
+near the threshold, while strongly decisive tests stayed on the diagonal.}
 \label{fig:mechanism}
 \end{figure}
 
@@ -301,13 +386,14 @@ surrogate gate is designed to detect.
 \subsection{Correctness under an in-grid specification}
 \label{sec:ingrid}
 
-A separate check verifies that the global search can hit the correct phase
-when the model is correctly specified and the phase parameters lie on the
-search lattice. Under this in-grid condition, the adaptive estimator and the
-phase oracle produce the same graph decision on $196$ of $210$ paired units,
-$93.3$ percent, with mean FDR $0.441$ against $0.437$ for the oracle. This is
-a correctness sanity check under correct specification, not evidence of
-generalization. Graph agreement measures only the final output, so it does not
+A separate check compares the global search with a phase oracle under correct
+specification and when the phase parameters lie on the search lattice. Under
+this in-grid condition, the adaptive estimator and the phase oracle produce
+the same graph decision on $196$ of $210$ paired units, $93.3$ percent, with
+mean FDR $0.441$ against $0.437$ for the oracle. This is a decision-agreement
+sanity check under correct specification, not evidence that the search
+recovers the exact phase or that the result generalizes. Graph agreement
+measures only the final output, so it does not
 show that the grid search has zero intermediate error; it indicates that any
 residual phase or parameter error stays below the level that changes a graph
 decision when the true phase is representable. The condition is restrictive. On the off-grid
@@ -391,7 +477,7 @@ minus adaptive, so positive values favor adaptive.}
 \label{tab:gppaired}
 \begin{tabular}{lcccc}
 \toprule
-design & mean diff & median diff & GP mean FDR & Fraction with $\mathrm{FDR}_{GP}>\mathrm{FDR}_{adaptive}$ \\
+design & mean diff & median diff & GP mean FDR & adaptive win rate \\
 \midrule
 off-grid      & 0.217 & 0.234 & 0.783 & 0.958 \\
 piecewise     & 0.075 & 0.083 & 0.769 & 0.917 \\
@@ -421,18 +507,19 @@ discovery step cannot sparsify these edges.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/p1_oracle_grid.png}
-\caption{FDR at $n=10000$ against the PCMCI+ significance level for each
-condition cardinality. All four lines stay on the same high plateau, while
-the dashed line marks the adaptive-residualized FDR at $d=12$. Only
-pre-decomposition removes the seasonal false edges.}
+\caption{Solid lines: FDR at $n=10000$ against the PCMCI+ significance level
+for each condition cardinality, all on the same high plateau. The dashed line
+is a cross-experiment reference at $n=1000$, the mean adaptive-residualized
+FDR $0.164$ on the $d=12$ units, and is not paired with the $n=10000$ runs.}
 \label{fig:oracle}
 \end{figure}
 
-The dashed reference in Figure~\ref{fig:oracle} makes the contrast explicit.
-Adaptive pre-decomposition brings the FDR to about $0.20$ on the same system,
-well below the tuning plateau. This is the direct evidence for the two-stage
-design: the decomposition step addresses a bias that the conditional
-independence test cannot resolve on its own.
+The dashed reference in Figure~\ref{fig:oracle} is a cross-experiment marker
+rather than a paired $n=10000$ point. It is the mean adaptive FDR $0.164$ at
+$n=1000$ on the $d=12$ units, well below the $n=10000$ tuning plateau. The
+contrast supports the two-stage design: the decomposition step addresses a
+seasonal bias that the conditional independence test cannot resolve by tuning
+alone.
 
 \subsection{Established seasonal baselines}
 \label{sec:baselines}
@@ -529,10 +616,12 @@ improvement, and on abrupt frequency breaks the continuous phase models,
 including GP and our own, reach a shared boundary.
 
 Two further limits are empirical. Under latent confounders the FDR rises on
-every pipeline, and LPCMCI does not provide a clear net advantage: its arrow
-recall is slightly higher, but its FDR is also higher and $24\%$ of its runs
-hit the timeout. We report the two algorithms side by side rather than
-presenting LPCMCI as uniformly better. The high FDR of the un-decomposed
+every pipeline. On the same adaptive residuals under two latent confounders and
+over the $19$ converged paired runs, LPCMCI reaches FDR $0.541$ and TPR
+$0.993$, compared with $0.480$ and $0.981$ for PCMCI+. Six of the $25$ LPCMCI
+runs, $24\%$, hit the timeout. We report the two algorithms side by side on
+the same residuals and do not present LPCMCI as uniformly better. The high
+FDR of the un-decomposed
 signal is likewise not removable by tuning, and it stays at the same level
 when the sample size is raised from $n=1000$ to $n=10000$, as the
 large-sample diagnosis shows.
