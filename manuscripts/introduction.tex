@@ -76,19 +76,20 @@ The main contributions are as follows.
 \begin{enumerate}
 \item We turn seasonal decomposition into a computable error-control problem.
 The projection distance of the true season onto the fitted model class is a
-necessary diagnostic for representability, not a sufficient condition for
-preserving conditional independence, and a pseudo-true parameter attributes
+diagnostic for representability, logically separate from whether conditional
+independence is preserved, and a pseudo-true parameter attributes
 the misspecification bias to a verifiable energy term. We then give a
-finite-sample error budget that localizes false edges without claiming a
-uniform false-discovery guarantee, and assemble the components into an
-end-to-end theorem for the linear ParCorr pipeline giving high-probability
-graph agreement under a test margin, with a conditional transfer of the
-oracle procedure's consistency under additional assumptions.
+finite-sample error budget that attributes the residual false edges without
+claiming a uniform false-discovery guarantee, and assemble the components into
+an end-to-end decision stability result for the linear ParCorr pipeline: a
+test keeps its decision when the perturbation stays inside its margin, with a
+conditional transfer of the oracle procedure's consistency under additional
+assumptions.
 \item We propose an adaptive multi-harmonic estimator whose decomposition
 error is controlled inside a stated operating region. The chirp phase is
 located by grid profiling and the order by blocked cross-validation under
-the Nyquist constraint. A conditional oracle inequality characterizes the
-finite-sample excess risk.
+the Nyquist constraint. The blocked rule is treated as a prediction-driven
+selection heuristic, without a finite-sample oracle guarantee.
 \item We build a four-axis semi-synthetic evaluation and state its scope.
 It keeps a real electricity seasonal skeleton and adds a known graph,
 controlled drift, and latent variables, and covers nonlinear tests, period

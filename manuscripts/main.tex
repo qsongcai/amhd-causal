@@ -55,9 +55,9 @@ applying a constraint-based learner to the residual. Its validity is governed
 by how the decomposition error propagates into conditional independence
 decisions, not by an unconditional mechanism-preservation requirement. We
 first characterize seasonal representability through the projection distance
-of the true season onto the fitted model class. This distance is a necessary
-diagnostic for representability, not a sufficient condition for preserving
-conditional independence. We then build a finite-sample error budget that
+of the true season onto the fitted model class. This distance is a diagnostic
+for the representability of the seasonal component, logically separate from
+whether conditional independence is preserved. We then build a finite-sample error budget that
 attributes false edges to the residual decomposition bias, using a non-central
 Student reference under Gaussian linear designs and a self-normalized
 concentration bound without Gaussianity. Misspecification leaves an
@@ -67,13 +67,14 @@ false edges.
 For drifting periodicity we propose an adaptive multi-harmonic decomposition.
 The chirp phase is located by global grid profiling with an inner least
 squares step, multiple harmonics share that phase, and the order is selected
-by blocked cross-validation under the Nyquist constraint with a conditional
-oracle inequality on its finite-sample risk. A surrogate gate calibrated
+by blocked cross-validation under the Nyquist constraint, treated as a
+prediction-driven selection heuristic rather than a guaranteed oracle rate.
+A surrogate gate calibrated
 against red-noise phase randomizations decides whether a coherent season is
 present and otherwise returns linear detrending. For the linear
 partial-correlation version of PCMCI+, an end-to-end theorem gives a
-finite-sample output-stability guarantee: under bounded decomposition error
-and a population test margin, the recovered graph agrees with high probability
+deterministic decision stability result: under bounded decomposition error
+and a per-test margin, no test decision flips, so the recovered graph agrees
 with the PCMCI+ graph on the causal process, and the statement transfers an
 external consistency under the additional conditions that make the oracle
 procedure consistent.
@@ -90,9 +91,9 @@ scale experiment defines an empirical scope of at most twelve variables.
 \end{abstract}
 
 \begin{highlights}
-\item A projection distance gives a necessary representability diagnostic, not a sufficient preservation condition.
+\item A projection distance gives an $L^2$ representability diagnostic, logically separate from whether conditional independence is preserved.
 \item A finite-sample error budget ties false edges to decomposition bias.
-\item An end-to-end theorem gives high-probability graph agreement with the PCMCI+ output.
+\item An end-to-end theorem gives deterministic decision stability against the PCMCI+ output under a per-test margin.
 \item An adaptive multi-harmonic chirp model selects its order by blocked cross-validation.
 \item An adaptive gate returns detrending as a conservative baseline fallback when no coherent season is present.
 \end{highlights}

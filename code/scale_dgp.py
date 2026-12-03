@@ -40,16 +40,50 @@ def sample_graph(d, rng, p_lag=0.06, p_cont=0.10):
     return parents, rank
 
 
+def _stable_graph_coef(d, rng, p_lag, p_cont, max_draws=1000):
+    """Sample graph and coefficients, rejecting VAR realizations whose
+    reduced-form companion matrix has spectral radius at least one.
+
+    The structural recursion with contemporaneous edges is written as
+    A0 M_t = A1 M_{t-1} + A2 M_{t-2} + innovation, where A0 is unit
+    diagonal and lower triangular in the random node order. The reduced
+    form is M_t = B1 M_{t-1} + B2 M_{t-2} + error with B_l = A0^{-1} A_l.
+    A realization is stationary only when the companion spectral radius
+    is below one.
+    """
+    for draws in range(1, max_draws + 1):
+        parents, rank = sample_graph(d, rng, p_lag, p_cont)
+        coef = {j: rng.uniform(0.35, 0.6, size=len(parents[j]))
+                * rng.choice([-1, 1], size=len(parents[j]))
+                for j in range(d)}
+        a0 = np.eye(d)
+        a1 = np.zeros((d, d))
+        a2 = np.zeros((d, d))
+        for j in range(d):
+            for (i, lag), c in zip(parents[j], coef[j]):
+                if lag == 0:
+                    a0[j, i] = -c
+                elif lag == 1:
+                    a1[j, i] = c
+                elif lag == 2:
+                    a2[j, i] = c
+        inv_a0 = np.linalg.inv(a0)
+        companion = np.block([
+            [inv_a0 @ a1, inv_a0 @ a2],
+            [np.eye(d), np.zeros((d, d))],
+        ])
+        rho = np.max(np.abs(np.linalg.eigvals(companion)))
+        if rho < 1.0:
+            return parents, rank, coef, draws
+    raise RuntimeError("no stable VAR realization within max_draws")
+
+
 def make_scale_data(d, n, shape, pool, seed=45, r=.5, q=2.0, n_latent=2,
                     p_lag=0.06, p_cont=0.10):
     """Build the observed DataFrame, the ground-truth edge set, and metadata."""
     rng = np.random.RandomState(seed)
-    parents, rank = sample_graph(d, rng, p_lag, p_cont)
-
-    # Edge coefficients and structural recursion.
-    coef = {j: rng.uniform(0.35, 0.6, size=len(parents[j]))
-            * rng.choice([-1, 1], size=len(parents[j]))
-            for j in range(d)}
+    parents, rank, coef, stability_draws = _stable_graph_coef(
+        d, rng, p_lag, p_cont)
     innov = [S.bootstrap_innovations(pool, n, rng) for _ in range(d)]
 
     # Unobserved latent confounders with AR(1) dynamics.
@@ -95,7 +129,8 @@ def make_scale_data(d, n, shape, pool, seed=45, r=.5, q=2.0, n_latent=2,
           for j in range(d) for (i, lag) in parents[j]]
     meta = {"parents": parents, "rank": rank, "periods": periods,
             "is_season": is_season, "n_edges": len(gt),
-            "latent_group": latent_group}
+            "latent_group": latent_group,
+            "stability_draws": stability_draws}
     return df, gt, meta
 
 

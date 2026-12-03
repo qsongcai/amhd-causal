@@ -297,7 +297,11 @@ The first bound needs only coordinate-wise Lipschitz continuity and shows that
 the prediction risk of the grid estimator is within $O(L_G)$ of the continuous
 three-parameter optimum, including the curvature axis. The parameter and
 residual bounds additionally use identifiability through quadratic growth.
-Refining any of the three grid spacings drives all three quantities to zero.
+Jointly refining all three spacings drives $L_G$ and the downstream bounds to
+zero. Refining a single spacing removes only its own term, while the other two
+remain. The cumulative-phase Lipschitz constants are evaluated on the fixed
+observation window in normalized time, where the phase is smooth in bounded
+parameters, so they stay bounded and do not grow with $n$.
 
 Figure~\ref{fig:chirp} illustrates why the chirp model is needed under drift.
 A fixed-period fit leaves a strongly periodic residual, while the adaptive
@@ -383,63 +387,29 @@ H^\star=\arg\min_{H\in\mathcal H(p_0)} \mathcal R(H).
 \label{eq:oracleH}
 \end{equation}
 
-\begin{proposition}[Conditional oracle inequality for the adaptive order]
+\begin{remark}[Blocked cross-validation as a selection heuristic]
 \label{prop:oracle}
-Let $\hat H$ be selected by the blocked rule of Eq.~\eqref{eq:cvH}, let
-$M=|\mathcal H(p_0)|$, and condition on the supplied phase $\hat\phi$ together
-with the filtration it induces. Under Assumption~\ref{ass:re}, for any
-$\delta\in(0,1)$, conditional on $\hat\phi$, with probability at least
-$1-\delta$,
-\begin{equation}
-\mathcal R(\hat H\mid\hat\phi)\leq
-\mathcal R(H^\star_{\hat\phi}\mid\hat\phi)
-+C\frac{\sigma^2}{n}\big(d_{\max}+\log(M/\delta)\big),
-\label{eq:oraclehp}
-\end{equation}
-and in conditional expectation,
-\begin{equation}
-\mathbb E[\mathcal R(\hat H)\mid\hat\phi]\leq
-\mathcal R(H^\star_{\hat\phi}\mid\hat\phi)+C\frac{\sigma^2}{n}
-\big(d_{\max}+\log M\big),
-\label{eq:oracleexp}
-\end{equation}
-where $H^\star_{\hat\phi}$ is the oracle order at the supplied phase,
-$d_{\max}=\max_H d_H$, and $C$ depends only on the fold count,
-$\lambda_{\min}$, and $\lambda_{\max}$. The phase is not re-estimated inside
-the folds, so its error is not cross-validated. Combining the conditional
-bound with the phase error of Proposition~\ref{prop:grid} gives the
-unconditional decomposition
-\begin{equation}
-\mathcal R(\hat H)\leq \mathcal R(H^\star)+
-C\frac{\sigma^2}{n}\big(d_{\max}+\log(M/\delta)\big)+C_\phi L_G,
-\label{eq:oracletotal}
-\end{equation}
-where $H^\star$ is the three-parameter oracle order and $C_\phi L_G$ is the
-separate, non-cross-validated phase term.
-\end{proposition}
+The blocked rule of Eq.~\eqref{eq:cvH} selects the order that minimizes the
+held-out prediction risk with the phase fixed across folds. The phase is
+estimated on the full sample before the folds are formed and is not
+re-estimated inside them, so its error is not cross-validated and the
+held-out block is extrapolation across a missing interval rather than an
+independent validation sample. We make no finite-sample oracle inequality
+claim for the selected order. At the population level its prediction risk is
+decomposed into the oracle risk of Eq.~\eqref{eq:oracleH}, the grid
+discretization error, and the estimation fluctuation of a noisy grid choice.
+The variance contribution of a fixed external phase is
+$\operatorname{tr}(P_H\Sigma_X)/n$, which reduces to $\sigma^2d_H/n$ only
+under homoskedastic innovations. The phase contribution is carried
+separately by the $C_\phi L_G$ term of Proposition~\ref{prop:grid}; it is
+not cross-validated. Blocked CV is retained because it is an effective
+order-selection heuristic, not because it attains a proven oracle rate, and
+no optimality for graph recovery is claimed.
+\end{remark}
 
-The argument has two steps. First, the phase is fixed at its full-data
-estimate before the folds are formed. Because that estimate uses the held-out
-observations, it is a random conditioning variable rather than an external
-fixed input, so Eqs.~\eqref{eq:oraclehp} and \eqref{eq:oracleexp} are
-conditional oracle-style statements, not a strict blocked-CV guarantee. The
-four training blocks are non-contiguous because the held-out block sits
-between them, and the held-out prediction is extrapolation across the missing
-interval, not interpolation. Conditional on the supplied phase, the held-out
-risk of the within-fold linear fit estimates this block-extrapolation risk,
-and the sub-Gaussian assumption together with the restricted eigenvalue
-condition gives exponential concentration around its conditional expectation.
-Second, a union bound over the $M$ candidate orders makes the concentration
-simultaneous, and the empirical minimizer incurs no more than the conditional
-oracle-order risk plus the common estimation fluctuation. The reduced fold
-size and the block structure are absorbed into $C$. Because the phase is not
-re-estimated inside the folds, its selection dependence remains and is added
-back through the $C_\phi L_G$ term of Eq.~\eqref{eq:oracletotal}, using
-Proposition~\ref{prop:grid}. The model-selection penalty vanishes as $n$
-grows with the candidate set fixed, while the phase term vanishes only when
-the grid is refined or the phase is hit exactly. In prediction risk the
-adaptive order matches the best fixed order up to these two vanishing terms;
-no corresponding optimality is claimed for graph recovery.
+Order selection is therefore a prediction-driven heuristic, and its
+usefulness for graph recovery is assessed empirically rather than through a
+finite-sample guarantee.
 
 We next turn the population analysis into a finite-sample statement about a
 single conditional independence test. For an edge absent from the causal
@@ -481,61 +451,46 @@ which is second order when both perturbations are small. The additive form
 $b_H=b_{\mathrm{shape}}+b_{\mathrm{phase}}$ is recovered only after dropping
 $c_{\mathrm{int}}$.
 
-\begin{proposition}[Finite-sample error budget]
+\begin{proposition}[Single-test concentration and error attribution]
 \label{prop:budget}
-For an absent edge, consider the ParCorr rejection probability. Under a
-Gaussian linear model with fixed regressors, the studentized statistic has the
-non-central Student $t$ law derived in Section~\ref{app:noncentral} and the
-rejection probability obeys, exactly,
-\begin{equation}
-\Pr_G\big(|\hat\rho_H|>c_\alpha\big)=
-\begin{cases}
-\alpha, & b_H=0,\\[3pt]
-2\,\bar F_{t_\nu,\lambda_H}\!\big(t_{\nu,1-\alpha/2}\big),
-& 0<|b_H|\leq c_\alpha,\\[3pt]
-1, & |b_H|>c_\alpha,
-\end{cases}
-\label{eq:budget}
-\end{equation}
-where $\bar F_{t_\nu,\lambda_H}$ is the non-central Student survival function
-with non-centrality $\lambda_H$ specified in Section~\ref{app:noncentral},
-which is not assumed to equal $\sqrt{\nu}\,b_H$. Under the sub-Gaussian but
-non-Gaussian Assumption~\ref{ass:re}, Eq.~\eqref{eq:budget} is a CLT-based
-approximation, and the honest finite-sample control is the self-normalized
+For an absent edge, let $b_H$ be the systematic component of
+Eq.~\eqref{eq:statdecomp} and $c_\alpha$ the critical value of
+Eq.~\eqref{eq:critical}. Under the sub-Gaussian
+Assumption~\ref{ass:re}, the self-normalized studentized statistic obeys the
 concentration bound
 \begin{equation}
 \Pr\big(|\hat\rho_H|>c_\alpha\big)
 \leq 2\exp\!\left[-c_0\,\frac{\nu\,(c_\alpha-|b_H|)^2}{K^2}\right],
 \label{eq:budgetconc}
 \end{equation}
-for $|b_H|<c_\alpha$, with the trivial bound one otherwise.
+for $|b_H|<c_\alpha$, with the trivial bound one otherwise. This is a
+single-test rejection probability, not a graph-level false discovery rate,
+and no exact finite-sample rejection probability is claimed for the
+data-driven projection.
 \end{proposition}
 
-Equation~\eqref{eq:budget} is exact under Gaussian noise and fixed
-regressors, when the residual is normal and the studentized ratio has its
-non-central Student reference, with the non-centrality derived in
-Section~\ref{app:noncentral}. Under the sub-Gaussian but non-Gaussian
-Assumption~\ref{ass:re}, the $t$ reference is a CLT approximation and
-Eq.~\eqref{eq:budgetconc} is the finite-sample statement that remains valid
-without Gaussianity. In our semi-synthetic design the phase grid error is
-empirically zero, so $b_{\mathrm{phase}}=0$, the interaction term
-$c_{\mathrm{int}}$ vanishes with it, and the only systematic term is
-$b_{\mathrm{shape}}$. At the working sample size a substantial fraction of
-cross-node pairs fall in the third branch, which matches the observed false
-discovery rate and marks the finite-harmonic shape floor, not a removable
-error. The budget is therefore a diagnostic and attribution device, not a
-uniform false-discovery guarantee. It localizes each false edge to the shape
-approximation, the phase grid, or the sampling level.
+The concentration bound of Eq.~\eqref{eq:budgetconc} remains valid under the
+sub-Gaussian Assumption~\ref{ass:re} without requiring Gaussianity. The
+non-central Student reference of Section~\ref{app:noncentral} is an idealized
+Gaussian fixed-design calculation, not a guarantee for the fitted residual.
+In our semi-synthetic design the phase grid error is empirically zero, so
+$b_{\mathrm{phase}}=0$, the interaction term $c_{\mathrm{int}}$ vanishes with
+it, and the only systematic term is $b_{\mathrm{shape}}$. The residual false
+edges at the working sample size are consistent with this finite-harmonic
+shape floor, which is not a removable error. The budget is therefore a
+qualitative attribution device, not a uniform false-discovery guarantee. It
+indicates whether the dominant residual source is the shape approximation,
+the phase grid, or the sampling level, without assigning every individual
+false edge to a single cause.
 
-Read together, the two propositions address different objectives and should
-not be conflated. Proposition~\ref{prop:oracle} controls the prediction risk
-of the selected order: its excess risk over the oracle order is bounded by a
-vanishing model-selection term, but it does not establish that the order is
-best for graph recovery, since minimizing prediction risk and minimizing
-graph error are distinct objectives. Proposition~\ref{prop:budget} then
-attributes the residual false edges under the selected order to the shape
-floor, within the error budget, rather than to a separately identifiable
-mistake in selecting $H$.
+The order selection and the single-test analysis serve different purposes and
+should not be conflated. The blocked-CV rule of Section~\ref{prop:oracle} is
+a prediction-driven heuristic without a finite-sample oracle guarantee, and
+it does not establish that the order is best for graph recovery, since
+minimizing prediction risk and minimizing graph error are distinct
+objectives. Proposition~\ref{prop:budget} then attributes the residual false
+edges under the selected order to the shape floor, within the error budget,
+rather than to a separately identifiable mistake in selecting $H$.
 
 \subsection{Red-noise surrogate gate}
 \label{sec:gate}
@@ -685,41 +640,48 @@ $1-\delta_s$, every test obeys $|R_n-\rho|\le b_n$ simultaneously.
 \end{itemize}
 \end{assumption}
 
-\begin{theorem}[High-probability graph agreement, linear ParCorr pipeline]
+\begin{theorem}[Deterministic decision stability, linear ParCorr pipeline]
 \label{thm:main}
-For the PCMCI+ implementation with ParCorr specified in
-Section~\ref{app:noncentral}, under Assumption~\ref{ass:endtoend}, define the
-conditioning-design term
-$d_n=8s\,b_Z/(\sigma_0\lambda_Z)$. If
+Consider the fixed-schedule PCMCI+ procedure with ParCorr under
+Assumption~\ref{ass:endtoend}, and define the conditioning-design term
+$d_n=8s\,b_Z/(\sigma_0\lambda_Z)$ and the deterministic perturbation
+$\eta_n=C_La_n+d_n$ with $C_L=4/\sigma_0$. For each complete test
+$q=(i,j,\tau,Z)$, let $\kappa_q$ be the distance from its causal-process
+statistic to the common threshold at level $\alpha$. If, for every test,
 \begin{equation}
-\kappa_n>C_L a_n+d_n+b_n,
-\qquad C_L=\frac{4}{\sigma_0},
+\kappa_q>\eta_n+b_n,
 \label{eq:thmcond}
 \end{equation}
-then
+where the concentration term $b_n$ is included only under the explicit
+predetermined-design condition of Assumption~\ref{ass:endtoend}, then no test
+changes its decision and the pipeline graph equals the graph on the causal
+process,
 \begin{equation}
-\Pr(\hat G_n=G_n^*)\ge 1-\delta_g-\delta_s.
+\hat G_n=G_n^*.
 \label{eq:thmgraph}
 \end{equation}
-This is a finite-sample output-stability statement: at the fixed test level
-$\alpha$, the pipeline graph equals the graph PCMCI+ produces on the causal
-process, and both runs share the same level-$\alpha$ errors. It does not by
-itself imply selection consistency for the true graph. The asymptotic claim
-below is a transfer statement, not a standalone consistency theorem. Suppose
-the oracle PCMCI+ procedure is itself consistent under an explicitly stated
-sequence of test levels, uniform concentration, and a signal-strength
-condition, so that $\Pr(G_n^*\neq G_n^{\mathrm{true}})\to0$, and suppose the
-decomposition errors obey $a_n,d_n,b_n\to0$ with budgets
-$\delta_g(n),\delta_s(n)\to0$. Then the output-stability result transfers
-this consistency to the pipeline, giving
-$\Pr(\hat G_n=G_n^{\mathrm{true}})\to1$. The probability separates as
+This is a deterministic finite-sample stability statement, not a probability
+bound, and it does not by itself imply selection consistency for the true
+graph. The conclusion is defined for the fixed lexicographic schedule in
+which each test is a complete specification $(i,j,\tau,Z)$ with its own margin
+$\kappa_q$. The standard tigramite implementation, which sorts parents by
+test strength, is not covered by this theorem; its finite-sample agreement
+with the fixed schedule is reported empirically. The asymptotic statement is
+a transfer, not a standalone consistency theorem. Suppose the oracle PCMCI+
+procedure is itself consistent under an explicitly stated sequence of test
+levels, uniform concentration, and a signal-strength condition, so that
+$G_n^*\to G_n^{\mathrm{true}}$, and suppose the decomposition errors obey
+$a_n,d_n,b_n\to0$. Then the stability condition transfers this consistency
+to the pipeline, giving $\hat G_n\to G_n^{\mathrm{true}}$, with the error
+separated as
 \begin{equation}
-\Pr(\hat G_n\neq G_n^{\mathrm{true}})
-\le\Pr(\hat G_n\neq G_n^*)+\Pr(G_n^*\neq G_n^{\mathrm{true}}),
+\mathbf 1\{\hat G_n\neq G_n^{\mathrm{true}}\}
+\leq \mathbf 1\{\hat G_n\neq G_n^*\}
++\mathbf 1\{G_n^*\neq G_n^{\mathrm{true}}\},
 \label{eq:probsplit}
 \end{equation}
-where the second term is the finite-sample error of PCMCI+ on the causal
-process and is controlled separately.
+where the second term is the error of PCMCI+ on the causal process and is
+controlled separately.
 \end{theorem}
 
 The proof, given in full in Appendix~\ref{app:proofs}, chains six lemmas.
@@ -739,24 +701,25 @@ shows that a
 single test cannot flip when the two-sided margin exceeds
 $C_La_n+d_n+b_n$.
 Lemma~\ref{lem:five} applies a union bound over all $N_n$ specifications.
-Lemma~\ref{lem:six} uses
-execution-path induction on a fixed lexicographic schedule. The
-graph-equality conclusion transfers to the tigramite 5.2.10.1 PCMCI+
-implementation, which sorts parents by test strength, through its
-order-independence under reliable (oracle) independence tests; with finite
-sample test errors the two runs are approximately equal, as detailed in
-Appendix~\ref{app:proofs}.
+Lemma~\ref{lem:six} uses execution-path induction on a fixed lexicographic
+schedule, which is the schedule the theorem is defined for. The standard
+tigramite 5.2.10.1 PCMCI+ implementation sorts parents by test strength and
+does not satisfy the fixed-schedule condition, so it is not part of the
+theorem. Its agreement with the fixed schedule under reliable independence
+tests is an order-independence property, and under finite sample errors the
+two are approximately equal; this comparison is reported empirically and
+detailed in Appendix~\ref{app:proofs}.
 
 Two scope conditions are carried explicitly. The asymptotic claim needs either
 a refining grid or an exact phase hit, because a fixed profiling grid leaves a
 nonvanishing bias, and soundness and completeness are claimed only under
-causal sufficiency, not in the latent-confounder setting. The component
-propositions remain the building blocks: Propositions~\ref{prop:grid},
-\ref{prop:oracle}, and~\ref{prop:gate} supply the terms that
-Lemma~\ref{lem:one} aggregates, while the nonlinear least-squares asymptotics
-moved to Appendix~\ref{app:nls} support the bias decomposition, and the
-theorem contributes their system-level assembly into a single graph-agreement
-statement.
+causal sufficiency, not in the latent-confounder setting. The component results remain the building blocks:
+Propositions~\ref{prop:grid} and~\ref{prop:gate}, together with the
+blocked-CV rule of Section~\ref{prop:oracle}, supply the terms that
+Lemma~\ref{lem:one} aggregates, while the nonlinear least-squares
+asymptotics moved to Appendix~\ref{app:nls} support the bias decomposition,
+and the theorem contributes their system-level assembly into a single
+decision stability statement.
 
 \begin{remark}
 The mathematical tools used here, including function-space projection,

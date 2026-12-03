@@ -98,9 +98,10 @@ def main():
     print("total units=%d max_conds=%d" % (len(tasks), MAX_CONDS), flush=True)
     if os.path.exists(OUT_CSV):
         os.remove(OUT_CSV)
+    n_workers = int(os.environ.get("PKG6_WORKERS", "24"))
     header = True
     done = 0
-    with Pool(24) as pool:
+    with Pool(n_workers) as pool:
         for nested in pool.imap_unordered(worker, tasks):
             pd.DataFrame(nested).to_csv(OUT_CSV, mode="a", header=header,
                                         index=False)

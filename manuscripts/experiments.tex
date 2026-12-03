@@ -107,12 +107,12 @@ Table~\ref{tab:d12} reports the mean metrics over $25$ units per latent
 setting. Three patterns are stable.
 
 First, adaptive decomposition cuts false discovery sharply relative to
-detrending. Without latent confounders the adjacency FDR is $0.199$ against
-$0.632$ for the baseline, and with two latent confounders it is $0.493$
-against $0.662$. Second, the gain does not come from sacrificing recall. The
-adaptive TPR is $0.954$ without latents and $0.928$ with latents, both above
+detrending. Without latent confounders the adjacency FDR is $0.164$ against
+$0.632$ for the baseline, and with two latent confounders it is $0.477$
+against $0.654$. Second, the gain does not come from sacrificing recall. The
+adaptive TPR is $0.995$ without latents and $0.975$ with latents, both above
 the baseline. Third, the adaptive estimator is close to the shape oracle. Its
-FDR gap to the oracle is $0.032$ without latents and $0.026$ with latents.
+FDR gap to the oracle is $0.028$ without latents and $0.023$ with latents.
 
 \begin{table}[t]
 \centering
@@ -125,14 +125,14 @@ latent setting. Lower FDR is better, higher TPR is better.}
 $n_{\mathrm{latent}}$ & method & adj.\ TPR & adj.\ FDR & arrow recall \\
 \midrule
 \multirow{3}{*}{0}
- & detrend       & 0.921 & 0.632 & 0.743 \\
- & adaptive      & 0.954 & 0.199 & 0.916 \\
- & shape-oracle  & 0.955 & 0.167 & 0.930 \\
+ & detrend       & 0.954 & 0.632 & 0.762 \\
+ & adaptive      & 0.995 & 0.164 & 0.961 \\
+ & shape-oracle  & 0.996 & 0.136 & 0.975 \\
 \midrule
 \multirow{3}{*}{2}
- & detrend       & 0.891 & 0.662 & 0.712 \\
- & adaptive      & 0.928 & 0.493 & 0.835 \\
- & shape-oracle  & 0.932 & 0.467 & 0.844 \\
+ & detrend       & 0.935 & 0.654 & 0.739 \\
+ & adaptive      & 0.975 & 0.477 & 0.876 \\
+ & shape-oracle  & 0.980 & 0.454 & 0.889 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -140,19 +140,93 @@ $n_{\mathrm{latent}}$ & method & adj.\ TPR & adj.\ FDR & arrow recall \\
 The paired comparison confirms the ordering, with the independent generated
 replicate as the statistical unit. On the $25$ latent-free units the adaptive
 FDR is lower than detrending on every unit. The paired difference has mean
-$0.433$ and median $0.428$. A paired bootstrap with $B=10000$, which
+$0.469$ and median $0.453$. A paired bootstrap with $B=10000$, which
 resamples the paired units, gives a $95\%$ confidence interval
-$[0.382,0.479]$ that does not cross zero. The exact sign test on $25$
+$[0.433,0.505]$ that does not cross zero. The exact sign test on $25$
 positive differences gives two-sided $p=5.96\times10^{-8}$, and the $100\%$
 win rate has a $95\%$ Clopper-Pearson interval $[0.863,1]$.
 
-The advantage is slightly weaker but still clear under two latent confounders.
-On the same $25$ units the paired difference has mean $0.169$ and median
-$0.162$, the paired bootstrap interval is $[0.135,0.204]$, and the adaptive
-method wins on $24$ units with one exact tie, a $96\%$ win rate. The exact
-sign test still gives two-sided $p=1.55\times10^{-6}$. The empirical
-foundation is therefore stable rather than driven by a few favorable runs,
-and the $100\%$ wording is restricted to the latent-free condition.
+The advantage is smaller in magnitude but still clear under two latent
+confounders. On the same $25$ units the paired difference has mean $0.177$
+and median $0.165$, the paired bootstrap interval is $[0.146,0.210]$, and
+the adaptive method wins on every unit. The exact sign test on $25$ positive
+differences gives two-sided $p=5.96\times10^{-8}$, with the same
+Clopper-Pearson interval $[0.863,1]$ for the win rate. The empirical
+foundation is therefore stable rather than driven by a few favorable runs.
+Both conditions reach a $100\%$ win rate on the $25$ generated units, while
+the Clopper-Pearson interval keeps the finite-sample wording separate from
+a population guarantee.
+
+\subsection{Component ablation}
+\label{sec:ablation}
+
+A component ablation isolates the contribution of each design choice on the
+latent-free $d=12$ system. Four sequential arms share the same $25$
+generated units: a fixed single harmonic (H1), a fixed three-harmonic basis
+(H3), the blocked cross-validation order selection on top of H3, and the
+full pipeline with the surrogate gate. Figure~\ref{fig:ablation} reports the
+adjacency FDR and the seasonal component RMSE with paired bootstrap
+intervals.
+
+The harmonic count is the dominant component. Moving from one to three
+harmonics lowers the mean FDR from $0.442$ to $0.183$ and halves the
+seasonal RMSE, from $0.368$ to $0.225$, while TPR stays near $0.995$ on
+both arms. The remaining two components give smaller, ordered gains.
+Blocked cross-validation reduces the mean FDR to $0.175$ and the seasonal
+RMSE to $0.210$, and the gate reduces them further to $0.164$ and $0.155$.
+The median FDR follows the same ordering, $0.432$, $0.167$, $0.167$, and
+$0.160$. The gate opens on $67.7\%$ of variables on average. Its main cost
+is decomposition time rather than recall: the surrogate step raises the
+mean decomposition time from about $1.7$ to $38.3$ seconds, with no change
+to the near-unity TPR.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/p1_ablation.png}
+\caption{Component ablation over $25$ paired $d=12$ units. Bars are means
+with nonparametric bootstrap $95\%$ intervals. Increasing the harmonic count
+drives the largest reduction, while order selection and the gate add smaller
+ordered gains.}
+\label{fig:ablation}
+\end{figure}
+
+\subsection{Test-level decision stability}
+\label{sec:mechanism}
+
+The graph-level comparison does not show why the adaptive pipeline stays
+close to the shape oracle. We therefore inspect the individual conditional
+independence tests that PCMCI+ runs, comparing the adaptive residuals
+against the shape oracle on the same $25$ latent-free units. Each complete
+test is classified by its distance from the significance threshold into a
+strongly dependent, borderline dependent, borderline independent, or
+strongly independent evidence band. A flip is recorded when the two
+preprocessings place the test on different sides of the threshold.
+
+Across $24{,}458$ tests only $2.41\%$ flip. The flips are not
+exchangeable. Strongly decisive tests almost never change: the flip rate is
+$0.07\%$ in the strongly dependent band and $0.99\%$ in the strongly
+independent band. Flips concentrate at the boundary, with rates of
+$17.3\%$ and $20.3\%$ in the two borderline bands. The median absolute
+change in the ParCorr statistic is only $0.004$, and the right panel of
+Figure~\ref{fig:mechanism} shows the paired statistics lying on the
+identity line except near the origin. The stability propagates to the
+graph: the mean adjacency Jaccard between the two pipelines is $0.913$,
+with $3$ of $25$ units exactly matching, and the mean TPR is essentially
+identical, $0.996$ for the oracle and $0.995$ for the adaptive pipeline.
+The small graph-level FDR difference, $0.136$ versus $0.164$, is therefore
+attributable to a handful of borderline tests rather than systematic
+movement of the decisive edges, which is the empirical counterpart of the
+deterministic decision stability condition.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/p1_mechanism.png}
+\caption{Test-level decision stability across $25$ $d=12$ units. Left: the
+decision flip rate by evidence band. Right: paired ParCorr statistics,
+oracle against adaptive, with the identity line. Strongly decisive tests
+stay on the diagonal and only borderline tests move.}
+\label{fig:mechanism}
+\end{figure}
 
 \subsection{Stress tests under drift and misspecification}
 \label{sec:stress}
@@ -180,18 +254,20 @@ and not as a solution.
 \includegraphics[width=0.96\textwidth]{figures/p1_killer_fdr.png}
 \caption{FDR across the stress designs. Each line connects the detrend and
 adaptive value, and the green diamond marks the shape oracle. On the piecewise
-and nonmonotone designs the gate closes, so the adaptive point coincides with
-detrending with no improvement over baseline.}
+and nonmonotone designs the gate closes on nearly every unit, so the adaptive
+point coincides with detrending on the decisive majority.}
 \label{fig:killer}
 \end{figure}
 
 The third group is the honest failure. On piecewise periods and nonmonotone
-frequency paths the gate closes on every variable, and the residuals are
-identical to detrending. The estimator does not force a decomposition it
-cannot support, so it returns the baseline without introducing a new error.
-This is a no-harm fallback, not a positive recovery result. The mechanism is
-clear. These paths do not contain a single smooth phase trajectory, which is
-the operating condition the surrogate gate is designed to detect.
+frequency paths the gate closes on nearly every variable, giving a near-complete
+fallback to detrending: the residuals match detrending exactly on 98\% of the
+piecewise units and 96\% of the nonmonotone units, with small differences on
+the remaining few. The estimator does not force a decomposition it cannot
+support, so it returns the baseline on the decisive majority rather than a
+positive recovery result. The mechanism is clear. These paths do not contain
+a single smooth phase trajectory, which is the operating condition the
+surrogate gate is designed to detect.
 
 \subsection{Correctness under an in-grid specification}
 \label{sec:ingrid}
@@ -200,10 +276,12 @@ A separate check verifies that the global search can hit the correct phase
 when the model is correctly specified and the phase parameters lie on the
 search lattice. Under this in-grid condition, the adaptive estimator and the
 phase oracle produce the same graph decision on $196$ of $210$ paired units,
-$93$ percent, with mean FDR $0.441$ against $0.437$ for the oracle. This is a
-correctness sanity check under correct specification, not evidence of
-generalization. It confirms that the grid search introduces no error when the
-true phase is representable. The condition is restrictive. On the off-grid
+$93.3$ percent, with mean FDR $0.441$ against $0.437$ for the oracle. This is
+a correctness sanity check under correct specification, not evidence of
+generalization. Graph agreement measures only the final output, so it does not
+show that the grid search has zero intermediate error; it indicates that any
+residual phase or parameter error stays below the level that changes a graph
+decision when the true phase is representable. The condition is restrictive. On the off-grid
 design reported in the stress tests, the lattice quantization error does not
 vanish and the adaptive estimator no longer matches the phase oracle, which
 defines the approximation floor rather than a removable finite-sample error.
@@ -284,7 +362,7 @@ minus adaptive, so positive values favor adaptive.}
 \label{tab:gppaired}
 \begin{tabular}{lcccc}
 \toprule
-design & mean diff & median diff & GP mean FDR & GP win rate \\
+design & mean diff & median diff & GP mean FDR & Fraction with $\mathrm{FDR}_{GP}>\mathrm{FDR}_{adaptive}$ \\
 \midrule
 off-grid      & 0.217 & 0.234 & 0.783 & 0.958 \\
 piecewise     & 0.075 & 0.083 & 0.769 & 0.917 \\
@@ -369,9 +447,10 @@ mechanisms that use $\tanh$, quadratic, and ReLU links. The decomposition
 layer is unchanged; only the conditional independence test is replaced.
 
 The mean FDR decreases from $0.685$ under detrending to $0.361$ under the
-adaptive estimator and $0.138$ under the shape oracle, and the paired win
-rate over detrending is $100\%$ across $20$ paired units, $10$ seeds under
-two timeout settings. We report the limitation honestly. The
+adaptive estimator and $0.138$ under the shape oracle. The paired win rate
+over detrending is $100\%$: the same $10$ seeds are run under two timeout
+settings (client sizes 100 and 200), giving 10 of 10 wins under each, not 20
+independent repetitions. We report the limitation honestly. The
 CMIknn TPR has a ceiling of $0.833$, and the same lag-two purely quadratic
 edge is missed consistently. This is a power boundary of the test and not a
 failure of the decomposition, because the shape oracle reaches the same TPR.
@@ -429,15 +508,20 @@ signal is likewise not removable by tuning, and it stays at the same level
 when the sample size is raised from $n=1000$ to $n=10000$, as the
 large-sample diagnosis shows.
 
-Accordingly, the reported evidence covers systems with $d\leq 12$, where the
-adaptive advantage holds on every latent-free unit. The $60$-unit scale study
-shows how this advantage degrades as dimension grows, and we report the full
-counts rather than only the favorable regime. At $d=12$ the adaptive method
-wins on all $20$ units across both latent settings. At $d=16$ it wins on
-$12$ of $20$ units and ties on the other $8$, a $60\%$ win rate with no
-losses. At $d=20$ it wins on $13$ of the $20$ units, ties on $5$, loses on
-$1$, and one unit is nonconverged. This is an empirical range and not a
-theoretical dimension limit. We report the nonconverged, tied, and
-limited-gain units instead of excluding them. Extending the empirical range
-would require a discovery algorithm with controlled complexity under
-violated causal sufficiency, which we leave to future work.
+The scale study spans $60$ units across three dimensions, two latent settings,
+two client pools, and five seeds. Relative to detrending, the adaptive method
+lowers the FDR on every unit at every dimension, a $20/20$ win rate at
+$d=12$, $d=16$, and $d=20$, with no ties or losses. The size of the relative
+gain contracts with dimension: the median paired FDR gap (detrend minus
+adaptive) shrinks from $0.360$ at $d=12$ to $0.246$ at $d=16$ and $0.147$
+at $d=20$. The absolute error tells the more important part. Under two latent
+confounders the adaptive FDR stays above $0.5$ at every dimension, and even
+without latents it rises from $0.176$ at $d=12$ to $0.259$ at $d=20$. The
+full paired, oracle, and LPCMCI validation is therefore carried out at
+$d=12$, and we keep the recommended scope at $d\leq12$ rather than enlarge
+it on the strength of a relative win at a high absolute error. The bounded
+condition cardinality keeps every unit convergent, while the worst-case
+discovery time grows with dimension and is reported alongside the metrics.
+Extending the validated range would require a discovery algorithm with
+controlled complexity under violated causal sufficiency, which we leave to
+future work.

@@ -5,14 +5,16 @@ Seasonal preprocessing is usually treated as a routine step before causal
 discovery, yet on nonstationary series it can determine whether the recovered
 graph is meaningful. This paper studied that step directly. We gave a
 computable representability diagnostic based on the projection distance of
-the true season onto the fitted model class, a necessary rather than
-sufficient condition for preserving conditional independence, and derived a
+the true season onto the fitted model class, a diagnostic for the
+representability of the seasonal component, logically separate from whether
+conditional independence is preserved, and derived a
 channel through which a misspecified decomposition converts an irreducible
-autocorrelated bias into lagged false edges. A finite-sample error budget then localizes
-each false edge to the shape approximation, the phase grid, or the sampling
-level. An end-to-end theorem ties these components together: under bounded
-decomposition error and a test margin the recovered graph agrees with the
-graph on the causal process with high probability. Consistency for the true
+autocorrelated bias into lagged false edges. A finite-sample error budget
+attributes the residual false edges to the shape approximation, the phase
+grid, or the sampling level without assigning every edge to a single cause.
+An end-to-end decision stability result ties these components together:
+under bounded decomposition error and a per-test margin, no test decision
+flips, so the recovered graph agrees with the graph on the causal process. Consistency for the true
 graph is not asserted directly: it is transferred from a consistent oracle
 PCMCI+ procedure under additional assumptions, including an appropriate
 sequence of test levels.
