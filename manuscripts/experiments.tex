@@ -112,36 +112,6 @@ replicates & stress $100$ seeds (E4: $50$), $d=12$ scale $25$ units, GP $24$ see
 Table~\ref{tab:index} maps every experiment to its source slice, grid, seed
 range, and the figure or table that displays it.
 
-\begin{table}[ht]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption{Experiment index: each reported result is traced to its source slice,
-search grid, seed range, and the figure or table that displays it. The full
-phase grid is $57\times31\times8$ ($p_0$, $r$, $q$) as in
-Table~\ref{tab:protocol}; reduced grids are noted explicitly. All slices use
-the UCI Electricity Load Diagrams 2011--2014 source pools.}
-\label{tab:index}
-\setlength{\emergencystretch}{2em}
-\begin{tabular}{p{0.95in}p{1.45in}p{0.55in}p{0.66in}p{1.28in}}
-\toprule
-experiment & source slice & grid & seeds & output \\
-\midrule
-Main $d=12$ & p1\_scale\_e8; clients 100, 200; $n=1000$ & full & 45--69, 25 & T\ref{tab:d12}; F\ref{fig:scalelpcmci}, T\ref{tab:scaledetail} \\
-Scale stress & pkg6\_scale\_v2; $d=12,16,20$; $n=1000$ & full & 5 seeds, 2 clients & T\ref{tab:scaledetail} \\
-Component ablation & p1\_ablation; $n=1000$ & full & 45--69, 25 & F\ref{fig:ablation} \\
-Gate factorial & p1\_factorial; $n=1000$ & full & 45--69, 25 & F\ref{fig:factorial}, T\ref{tab:factorial} \\
-Test-level stability & p1\_trueM; tests/units; $n=1000$ & full & 45--69, 25 & F\ref{fig:mechanism}, T\ref{tab:truemband}, T\ref{tab:matchcount} \\
-Theory discrimination & p1\_theory\_discrim; $n=1000$ & full & 45--69, 25 & T\ref{tab:discrim} \\
-Large-sample diagnosis & p1\_oracle\_e9\_v2; $n=10000$ & full & 45, 1 & F\ref{fig:oracle} \\
-Grid refinement & p1\_grid\_e2; $n=200$--4000 & reduced & 0--29, 30 & F\ref{fig:gridrefine} \\
-GP comparison & p1\_gp\_e7, p1\_gp\_paired & design grid & 0--23, 24 & F\ref{fig:gp}, F\ref{fig:gppaired}, T\ref{tab:gppaired} \\
-Gate calibration & p1\_gate; $n=500$--2000 & gate grid & surrogate runs & F\ref{fig:gatecalib} \\
-Stress designs & p1\_core; $n=1000$ & full & 0--99, 100 & F\ref{fig:killer}, T\ref{tab:stressdetail} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
 \subsection{Main results at $d=12$}
 \label{sec:main}
 
@@ -189,15 +159,11 @@ positive differences gives two-sided $p=5.96\times10^{-8}$, and the $100\%$
 win rate has a $95\%$ Clopper-Pearson interval $[0.863,1]$.
 
 The advantage is smaller in magnitude but still clear under two latent
-confounders. On the same $25$ units the paired difference has mean $0.177$
-and median $0.165$, the paired bootstrap interval is $[0.146,0.210]$, and
-the adaptive method wins on every unit. The exact sign test on $25$ positive
-differences gives two-sided $p=5.96\times10^{-8}$, with the same
-Clopper-Pearson interval $[0.863,1]$ for the win rate. The empirical
-foundation is therefore stable rather than driven by a few favorable runs.
-Both conditions reach a $100\%$ win rate on the $25$ generated units, while
-the Clopper-Pearson interval keeps the finite-sample wording separate from
-a population guarantee.
+confounders: the paired difference has mean $0.177$ and median $0.165$,
+with bootstrap interval $[0.146,0.210]$, and the adaptive method again wins
+on every unit (sign test $p=5.96\times10^{-8}$). Both conditions thus reach
+a $100\%$ win rate, whose Clopper-Pearson interval $[0.863,1]$ keeps the
+finite-sample wording separate from a population guarantee.
 
 \subsection{Component ablation}
 \label{sec:ablation}
@@ -313,11 +279,10 @@ lemma is a conservative sufficient condition, not a test-by-test predictor of
 stability. The observed inequality is informative: $95.1\%$ of tests satisfy
 $|\hat R_q-R_q|<m_q$, and none of these tests flips. Every one of the $607$
 flips lies in the remaining region where the observed perturbation reaches
-the margin. The table therefore reconciles the small overall flip rate with
-the rare exact graph match. The two borderline bands have high flip rates,
-$18.28\%$ and $20.34\%$, and preprocessing also changes which tests enter the
-search, so a $2.48\%$ pooled rate does not imply that the $25$ adjacency
-graphs agree.
+the margin. The table therefore reconciles the small overall flip rate with the rare
+exact graph match: because flips concentrate at the boundary and
+preprocessing also changes which tests enter the search, the pooled rate
+does not imply that the $25$ adjacency graphs agree.
 
 As a sensitivity analysis we repeat the probe with the shape oracle, which
 reconstructs the causal process from the observed data and includes a
@@ -330,17 +295,6 @@ or on the detrending step. Because the two PCMCI+ searches follow
 different paths and their executed test sets overlap only partially, the
 replay flip rate describes the reference list and cannot be attributed to
 every adaptive test, as detailed in the supplementary material.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.98\textwidth]{figures/p1_trueM.png}
-\caption{Test-level decision stability across $25$ $d=12$ units. Left: the
-decision flip rate by evidence band for the primary reference $M$ and the
-shape-oracle sensitivity check. Right: paired ParCorr statistics on the
-replayed reference triples, with the identity line. Flips were more frequent
-near the threshold, while strongly decisive tests stayed on the diagonal.}
-\label{fig:mechanism}
-\end{figure}
 
 \subsection{Stress tests under drift and misspecification}
 \label{sec:stress}
@@ -383,70 +337,13 @@ positive recovery result. The mechanism is clear. These paths do not contain
 a single smooth phase trajectory, which is the operating condition the
 surrogate gate is designed to detect.
 
-\subsection{Correctness under an in-grid specification}
-\label{sec:ingrid}
-
-A separate check compares the global search with a phase oracle under correct
-specification and when the phase parameters lie on the search lattice. Under
-this in-grid condition, the adaptive estimator and the phase oracle produce
-the same graph decision on $196$ of $210$ paired units, $93.3$ percent, with
-mean FDR $0.441$ against $0.437$ for the oracle. This is a decision-agreement
-sanity check under correct specification, not evidence that the search
-recovers the exact phase or that the result generalizes. Graph agreement
-measures only the final output, so it does not
-show that the grid search has zero intermediate error; it indicates that any
-residual phase or parameter error stays below the level that changes a graph
-decision when the true phase is representable. The condition is restrictive. On the off-grid
-design reported in the stress tests, the lattice quantization error does not
-vanish and the adaptive estimator no longer matches the phase oracle, which
-defines the approximation floor rather than a removable finite-sample error.
-
 \subsection{Comparison with the GP chirp state-space model}
 \label{sec:gp}
 
-The GP chirp model is the closest adaptive competitor, because it also tracks
-a drifting instantaneous frequency. We implement the original state-space
-estimator of Zhao et al.~\cite{zhao2023} rather than a lightweight substitute.
-The implementation is fixed and fully documented: JAX in double precision, the
-four-dimensional state with a Matérn prior, a filter negative log-likelihood
-calibrated by L-BFGS-B with explicit parameter bounds and up to $200$
-iterations, multi-start initialization from the FFT dominant peak and the
-harmonic-regression period, followed by an extended Kalman filter and smoother.
-When the likelihood fails or the smoothed output is non-finite, the routine
-falls back to a linear-detrend residual and records the failure. The comparison
-therefore concerns this specific implemented configuration over $24$ seeds, not
-the GP state-space modeling paradigm in general.
-
-The model behaves correctly under an ideal coherent chirp with low noise. The
-maximum likelihood estimate is accurate, the instantaneous frequency RMSE is
-$0.00028$, and the filter covariance stays positive definite. Under the
-realistic semi-synthetic signal, where the seasonal amplitude and the
-mechanism innovation are of comparable magnitude, the estimate changes
-qualitatively. The likelihood converges to a near-zero frequency on every
-variable, even when initialized at the true value, and the smoothed residuals
-carry strong artificial autocorrelation. This is a genuine maximum likelihood
-solution and not an optimization failure. The model prefers a near-zero
-frequency with large process noise over a coherent chirp, because the mechanism
-innovation is not itself coherent.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.98\textwidth]{figures/p1_gp_compare.png}
-\caption{GP chirp against detrending and adaptive decomposition over three
-designs. The GP pipeline attains the highest FDR on every design and a TPR of
-only $0.736$, while adaptive decomposition keeps TPR near one. The paired
-rerun on the common $24$ seeds is reported in Figure~\ref{fig:gppaired}.}
-\label{fig:gp}
-\end{figure}
-
-Figure~\ref{fig:gp} reports the end-to-end consequence. The GP FDR is between
-$0.769$ and $0.814$ on the three designs, and its TPR is only $0.736$, so it
-both adds false edges and misses true edges. Adaptive decomposition stays
-near one on TPR and reaches a clearly lower FDR. On the piecewise design the
-extended Kalman filter diverges at the frequency break. We read this as a
-shared boundary of continuous phase and frequency models, including our own,
-rather than a defect unique to this work.
-
+The GP chirp state-space model of Zhao et al.~\cite{zhao2023} is the closest
+adaptive competitor. Its implementation details and the non-paired
+end-to-end comparison are reported in Appendix~\ref{app:gpdetail}. Here we
+keep the comparison on the same 24 seeds for every method.
 The GP run used $24$ seeds while the other pipelines in Figure~\ref{fig:gp}
 used $100$. We therefore rerun detrend and adaptive on the same $24$ seeds
 ($0$ to $23$) and read the persisted GP residuals, so every method is scored
@@ -485,41 +382,6 @@ common period & 0.603 & 0.568 & 0.814 & 1.000 \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\subsection{Large-sample CI diagnosis}
-\label{sec:population}
-
-A remaining question is whether the high FDR of the un-decomposed signal can
-be fixed inside PCMCI+ by tuning the significance level or the condition
-cardinality. We use a large-sample finite-simulation diagnostic at
-$n=10000$, where sampling error is small but not zero, and sweep both tuning
-axes together with the contemporaneous density and the latent count.
-
-Figure~\ref{fig:oracle} gives the answer. Every tuning configuration stays on
-the same high plateau, with FDR between $0.695$ and $0.746$ at the base
-setting. Tightening $\mathrm{pc\_alpha}$ from $0.10$ to $0.01$ or capping the
-condition cardinality does not move the FDR. The same holds across the
-contemporaneous density and latent settings, where the FDR ranges from
-$0.699$ to $0.818$. The seasonal false edges are a systematic bias. The FDR
-stays on the same plateau across the $n=1000$ and $n=10000$ regimes, and the
-discovery step cannot sparsify these edges.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/p1_oracle_grid.png}
-\caption{Solid lines: FDR at $n=10000$ against the PCMCI+ significance level
-for each condition cardinality, all on the same high plateau. The dashed line
-is a cross-experiment reference at $n=1000$, the mean adaptive-residualized
-FDR $0.164$ on the $d=12$ units, and is not paired with the $n=10000$ runs.}
-\label{fig:oracle}
-\end{figure}
-
-The dashed reference in Figure~\ref{fig:oracle} is a cross-experiment marker
-rather than a paired $n=10000$ point. It is the mean adaptive FDR $0.164$ at
-$n=1000$ on the $d=12$ units, well below the $n=10000$ tuning plateau. The
-contrast supports the two-stage design: the decomposition step addresses a
-seasonal bias that the conditional independence test cannot resolve by tuning
-alone.
 
 \subsection{Established seasonal baselines}
 \label{sec:baselines}

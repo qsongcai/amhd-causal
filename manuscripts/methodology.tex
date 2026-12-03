@@ -104,6 +104,31 @@ The linear case in which the nuisance lies in the design column space is the
 special case $B_{\mathcal F}=0$, for which the deterministic residual bias
 vanishes and the lower bound is zero.
 
+\subsection{Adaptive decomposition algorithm}
+\label{sec:algorithm}
+
+The full procedure is summarized as Algorithm~1; the surrogate gate and the
+blocked order selection it uses are those of Sections~\ref{sec:gate}
+and~\ref{sec:cvH}.
+
+\begin{center}
+\fbox{\begin{minipage}{0.94\linewidth}
+\noindent\textbf{Algorithm 1.} Adaptive seasonal decomposition with the surrogate gate.
+\vspace{3pt}
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item Linearly detrend the series to obtain $z$.
+\item Compute the observed explained ratio $E$ on the coarse gate grid at $H=3$.
+\item Build $K$ phase-randomized surrogates and score each on the same grid.
+\item Form $\hat p=(1+\sum_k\mathbf 1[E_k\ge E])/(K+1)$.
+\item If $\hat p\ge\alpha$, return the linearly detrended series (baseline fallback); otherwise continue.
+\item Estimate the phase $(p_0,r,q)$ once on the fine grid at the fixed order $H=3$.
+\item Holding the phase fixed, select $H$ by five-fold blocked cross-validation.
+\item Refit the selected $H$ and the fixed phase on the full series and return the residual.
+\end{enumerate}
+\end{minipage}}
+\end{center}
+
 \subsection{Misspecification and the false-edge channel}
 
 When the model class is misspecified, the estimator no longer targets the true
@@ -241,79 +266,10 @@ band-like spectrum instead of a narrow spectral line, so a spectral estimate
 cannot provide a reliable starting value. The grid also contains $r=0$, which
 recovers a stationary harmonic fit as a special case.
 
-Let $R(p_0,r,q)$ denote the population risk, the limit of the mean squared
-residual, and let $(p_0^\star,r^\star,q^\star)$ be its continuous minimizer
-over the compact parameter space. The profiling grid has spacings
-$\Delta p_0=1$ and $\Delta r=0.05$, and the curvature axis $\mathcal Q$ has
-maximum spacing $\Delta q=0.5$. The three coordinates carry different units,
-so they are not merged into one Euclidean radius. Write the covering radius as
-a vector of per-axis spacings,
-\begin{equation}
-\boldsymbol\delta_G=(\Delta p_0,\Delta r,\Delta q),
-\label{eq:covering}
-\end{equation}
-and control the risk with coordinate-wise Lipschitz constants.
-
-\begin{assumption}[Risk regularity]
-\label{ass:grid}
-For a fixed harmonic order, the design map $(p_0,r,q)\mapsto D_{p_0,r,q,H}$
-is coordinate-wise Lipschitz in $L^2$, so on the compact set there are
-constants $L_p,L_r,L_q$ for which
-\begin{equation}
-|R(p_0,r,q)-R(p_0',r',q')|
-\leq L_p|p_0-p_0'|+L_r|r-r'|+L_q|q-q'|,
-\label{eq:lipcoord}
-\end{equation}
-and in a neighborhood of the minimizer the risk satisfies quadratic growth,
-$R(\theta)-R(\theta^\star)\geq\mu\|\theta-\theta^\star\|^2$ for some $\mu>0$.
-\end{assumption}
-
-\begin{proposition}[Grid profiling error]
-\label{prop:grid}
-Let $(\hat p_0,\hat r,\hat q)$ minimize the risk on the discrete grid and set
-\begin{equation}
-L_G=L_p\Delta p_0+L_r\Delta r+L_q\Delta q.
-\label{eq:gridrisk}
-\end{equation}
-The continuous minimizer lies in a grid cell whose nearest grid point differs
-from it by at most the per-axis spacings, and the grid minimizer is no worse
-than that point, so
-\begin{equation}
-R(\hat p_0,\hat r,\hat q)-R(p_0^\star,r^\star,q^\star)\leq L_G.
-\label{eq:gridcell}
-\end{equation}
-Under quadratic growth in the identifiable region $r>0$, where at $r=0$ the
-curvature $q$ is not identified because the phase does not depend on it,
-\begin{equation}
-\|(\hat p_0,\hat r,\hat q)-(p_0^\star,r^\star,q^\star)\|
-\leq\sqrt{\frac{L_G}{\mu}}.
-\label{eq:gridparam}
-\end{equation}
-By stability of orthogonal projections under a subspace perturbation, the
-residual bias energy obeys the same order,
-$\|\hat m_G-m^\star\|
-\leq C_p\sqrt{L_G/\mu}$.
-\end{proposition}
-
-The first bound needs only coordinate-wise Lipschitz continuity and shows that
-the prediction risk of the grid estimator is within $O(L_G)$ of the continuous
-three-parameter optimum, including the curvature axis. The parameter and
-residual bounds additionally use identifiability through quadratic growth
-and are restricted to the $r>0$ region, since at $r=0$ the curvature is not
-identifiable.
-Jointly refining all three spacings drives $L_G$ and the downstream bounds to
-zero. Refining a single spacing removes only its own term, while the other two
-remain. The cumulative-phase Lipschitz constants are evaluated on a fixed
-observation window, where they are bounded for that window. They do not stay
-bounded as the window grows. At the allowed drift rate $r=0$ the cumulative
-phase is $\phi(t)=2\pi t/p_0$, whose derivative with respect to $p_0$ is
-$2\pi t/p_0^2$ and grows linearly with $t$, because the normalized drift
-argument does not remove the accumulated phase increments. The grid risk
-bound is therefore a fixed-window population-risk comparison, not a
-statement that is uniform in $n$. A result as $n$ grows must specify the
-grid-refinement rate together with the window length, since a fixed grid
-leaves these constants growing. This agrees with the coarse-grid phase RMSE
-rising with sample length in Figure~\ref{fig:gridrefine}.
+The grid profiling error and the risk regularity behind the phase search are
+developed in Appendix~\ref{app:gridrisk}: under coordinate-wise Lipschitz
+risk the grid estimator stays within $O(L_G)$ of the continuous optimum, and
+the parameter bounds are restricted to the identifiable $r>0$ region.
 
 Figure~\ref{fig:chirp} illustrates why the chirp model is needed under drift.
 A fixed-period fit leaves a strongly periodic residual, while the adaptive
@@ -369,68 +325,12 @@ E=\frac{\operatorname{RSS}_0-\operatorname{RSS}(\hat p_0,\hat r,\hat H)}
 \subsection{Order selection: population risk and a selection heuristic}
 \label{sec:guarantee}
 
-The cross-validation rule of Section~\ref{sec:cvH} is data-driven, so it needs
-a guarantee that its selected order does not incur a large prediction penalty.
-We first state the assumptions used by the guarantee.
-
-\begin{assumption}[Restricted eigenvalue and sub-Gaussian noise]
-\label{ass:re}
-With the phase held fixed, the exogenous noise $U(t)$ is independent across
-time, zero mean, and sub-Gaussian with scale parameter $\sigma$. For every
-candidate order $H\in\mathcal H(p_0)$ on a full-rank, identifiable design,
-the normalized design Gram matrix $n^{-1}D_H^\top D_H$ has all eigenvalues
-in $[\lambda_{\min},\lambda_{\max}]$ with $\lambda_{\min}>0$. Rank-deficient
-grid points are excluded from this condition and counted by their effective
-rank as described in Section~\ref{sec:algorithm}. The same eigenvalue bound
-holds for the full-rank design on each training fold after a contiguous
-block is removed, with a possibly smaller lower bound
-$\lambda_{\mathrm{fold}}>0$.
-\end{assumption}
-
-For a fixed phase write $S_H$ for the column space of $D_H$, $P_H$ for the
-orthogonal projection onto $S_H$, and $d_H=2+2H$ for its dimension. Under a
-fixed design the population prediction risk at order $H$ splits into a bias
-term and a variance term,
-\begin{equation}
-\mathcal R(H)=\frac1n\|(I-P_H)m_0\|^2+\frac1n\operatorname{tr}(P_H\Sigma_X),
-\label{eq:risk}
-\end{equation}
-where $m_0$ is the deterministic seasonal component of Eq.~\eqref{eq:obs}.
-The variance term is the general form for the time-dependent process, with
-$\Sigma_X$ its covariance. It reduces to $\sigma^2d_H/n$ only under
-homoskedastic innovations so that $\Sigma_X=\sigma^2I$, a stronger condition
-than independent innovations.
-The oracle order is
-\begin{equation}
-H^\star=\arg\min_{H\in\mathcal H(p_0)} \mathcal R(H).
-\label{eq:oracleH}
-\end{equation}
-
-\begin{remark}[Blocked cross-validation as a selection heuristic]
-\label{prop:oracle}
-The blocked rule of Eq.~\eqref{eq:cvH} selects the order that minimizes the
-held-out prediction risk with the phase fixed across folds. The phase is
-estimated on the full sample before the folds are formed and is not
-re-estimated inside them, so its error is not cross-validated and the
-held-out block is extrapolation across a missing interval rather than an
-independent validation sample. We make no finite-sample oracle inequality
-claim for the selected order. At the population level its prediction risk is
-decomposed into the oracle risk of Eq.~\eqref{eq:oracleH}, the grid
-discretization error, and the estimation fluctuation of a noisy grid choice.
-The variance contribution of a fixed external phase is the general term of
-Eq.~\eqref{eq:risk}. The phase contribution is carried separately by the
-$C_\phi L_G$ term of Proposition~\ref{prop:grid}; it is not cross-validated. Blocked CV is retained because it is an effective
-order-selection heuristic, not because it attains a proven oracle rate, and
-no optimality for graph recovery is claimed.
-\end{remark}
-
-Order selection is therefore a prediction-driven heuristic, and its
-usefulness for graph recovery is assessed empirically rather than through a
-finite-sample guarantee.
-
-We next turn the population analysis into a finite-sample statement about a
-single conditional independence test. For an edge absent from the causal
-graph, write the partial correlation statistic as
+The population risk decomposition, the restricted eigenvalue condition, and
+the oracle order are given in Appendix~\ref{app:gridrisk}. The blocked rule is
+a prediction-driven heuristic without a finite-sample guarantee, and we now
+turn to its finite-sample effect on a single conditional independence test.
+For an edge absent from the causal graph, write the partial correlation
+statistic as
 \begin{equation}
 \hat\rho_H=b_H+\xi_H,
 \label{eq:statdecomp}
@@ -487,20 +387,13 @@ is sensitive to the residual bias, and when $|b_H|$ is well below
 $c_\alpha$ the systematic component alone cannot force a rejection.
 \end{proposition}
 
-No finite-sample concentration bound is transferred from the independent
-innovations to the time-dependent process or to the data-driven projection,
-so the error budget is kept entirely deterministic. The non-central Student
-reference of Section~\ref{app:noncentral} is an idealized Gaussian
-fixed-design calculation, not a guarantee for the fitted residual. We do not
-have per-variable phase error measurements, so the phase term cannot be set
-to zero from graph agreement alone and is kept as an unknown component. The
-systematic bias may therefore contain both the finite-harmonic shape floor
-and a phase contribution, and the residual false edges at the working sample
-size are not attributed to the shape term alone. The budget is therefore a
-qualitative attribution device, not a uniform false-discovery guarantee. It
-indicates whether the residual source is the shape approximation, the phase
-grid, or the sampling level, without assigning every individual false edge
-to a single cause or treating the phase term as known to be zero.
+The non-central Student reference of Section~\ref{app:noncentral} is an
+idealized Gaussian fixed-design calculation, not a guarantee for the fitted
+residual. We do not have per-variable phase error measurements, so the phase
+term cannot be set to zero from graph agreement alone: the residual false
+edges are not attributed to the shape term alone, and the budget is a
+qualitative attribution device rather than a uniform false-discovery
+guarantee.
 
 The order selection and the single-test analysis serve different purposes and
 should not be conflated. The blocked-CV rule of Section~\ref{prop:oracle} is
@@ -577,50 +470,6 @@ non-seasonal autoregressive variables return $p$-values at or above $\alpha$,
 giving zero gate errors in controlled validation. Because every accepted fit
 uses one global design, the residual is a single global linear projection and
 does not incur the local LOESS artifacts associated with STL.
-
-\subsection{Adaptive decomposition algorithm}
-\label{sec:algorithm}
-
-The full procedure is summarized as Algorithm~1; the surrogate gate and the
-blocked order selection it uses are those of Sections~\ref{sec:gate}
-and~\ref{sec:cvH}.
-
-\begin{center}
-\fbox{\begin{minipage}{0.94\linewidth}
-\noindent\textbf{Algorithm 1.} Adaptive seasonal decomposition with the surrogate gate.
-\vspace{3pt}
-\begin{enumerate}
-\setlength{\itemsep}{1pt}
-\item Linearly detrend the series to obtain $z$.
-\item Compute the observed explained ratio $E$ on the coarse gate grid at $H=3$.
-\item Build $K$ phase-randomized surrogates and score each on the same grid.
-\item Form $\hat p=(1+\sum_k\mathbf 1[E_k\ge E])/(K+1)$.
-\item If $\hat p\ge\alpha$, return the linearly detrended series (baseline fallback); otherwise continue.
-\item Estimate the phase $(p_0,r,q)$ once on the fine grid at the fixed order $H=3$.
-\item Holding the phase fixed, select $H$ by five-fold blocked cross-validation.
-\item Refit the selected $H$ and the fixed phase on the full series and return the residual.
-\end{enumerate}
-\end{minipage}}
-\end{center}
-
-\emph{Handling of the search boundary.} Step 6 evaluates the phase at the fixed
-$H=3$, including the short base periods $p_0=4,5$, and the order is not
-truncated during this phase search. A design can then be rank deficient: at
-$r=0$, the highest harmonic is partly degenerate, for example the
-$\sin(\pi t)$ column is identically zero when $p_0$ is even and $H=p_0/2$.
-The implementation neither drops a nominal column nor truncates the order. It
-builds an SVD basis, keeps only the singular values above the numerical
-cutoff, and evaluates the residual sum of squares on the truncated basis,
-which reproduces the effective rank used by the least-squares pseudoinverse.
-At $r=0$ and $H=3$ the measured effective ranks are $5,6,7$ for
-$p_0=4,5,6$, against $8$ nominal columns, so the design dimension is counted
-by its effective rank rather than by $2+2H$. The restricted eigenvalue
-condition below is therefore asserted only on full-rank, identifiable
-designs. A second consequence is that at $r=0$ the phase does not depend on
-$q$, so the curvature is not identifiable and the parameter bounds of
-Proposition~\ref{prop:grid} are restricted to the $r>0$ region. The
-fixed-window risk comparison does not use this identifiability and remains
-valid at $r=0$.
 
 \subsection{Deterministic decision stability under a fixed schedule}
 \label{sec:endtoend}
@@ -718,35 +567,23 @@ two schedules, so no empirical schedule-consistency claim is made.
 
 The proof, given in full in Appendix~\ref{app:proofs}, is deterministic and
 uses the perturbation bound rather than a concentration argument.
-The source summary in Appendix~\ref{app:proofs} lists the terms behind
-$a_n$ and records the fixed-grid bias.
 Lemma~\ref{lem:two} bounds the sensitivity of the partial correlation to
 both the direct decomposition error and the perturbation of the conditioning
 projection, $|\hat R_n-R_n|\le C_La_n+d_n$, through a subspace-projection
-bound and the unit-vector perturbation argument. A single-test step then
-applies the threshold condition of Eq.~\eqref{eq:thmcond}: when the
-perturbation is smaller than the distance from the sample statistic to the
-threshold, the sign of the test decision is preserved. An execution-path
-induction over the fixed lexicographic schedule extends the single-test
-step to every test, which is the schedule the theorem is defined for. The
-projected concentration lemma is recorded separately in the appendix as an
-optional probability result under a predetermined design and is not used
-in the deterministic theorem. The standard tigramite 5.2.10.1 PCMCI+
-implementation sorts parents by test strength and is a separate object that
-the theorem does not cover. The experiments compare preprocessing inputs,
-not the two schedules, so no schedule-consistency claim is transferred
-from this proof.
+bound. A single-test step then applies the threshold condition of
+Eq.~\eqref{eq:thmcond}: when the perturbation is smaller than the distance
+to the threshold, the sign of the decision is preserved. An execution-path
+induction over the fixed lexicographic schedule extends this step to every
+test. The source summary in Appendix~\ref{app:proofs} lists the terms behind
+$a_n$ and records the fixed-grid bias.
 
 Two scope conditions are carried explicitly. A fixed profiling grid leaves a
 nonvanishing bias, and soundness and completeness are claimed only under
 causal sufficiency, not in the latent-confounder setting. The component
-results remain the building blocks: Propositions~\ref{prop:grid}
-and~\ref{prop:gate}, together with the blocked-CV rule of
-Section~\ref{prop:oracle}, supply the terms collected in the source summary
-of Appendix~\ref{app:proofs}, while the nonlinear least-squares asymptotics
-moved to Appendix~\ref{app:nls} support the bias decomposition, and the
-theorem contributes their system-level assembly into a single decision
-stability statement.
+results, Propositions~\ref{prop:grid} and~\ref{prop:gate} together with the
+blocked-CV rule of Section~\ref{prop:oracle} and the nonlinear
+least-squares asymptotics in Appendix~\ref{app:nls}, supply the terms that
+the theorem assembles into a single decision-stability statement.
 
 \begin{remark}
 The mathematical tools used here, including function-space projection,

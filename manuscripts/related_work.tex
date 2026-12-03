@@ -6,40 +6,31 @@
 
 Two recent surveys organize the field. The first \cite{assaad2022} classifies
 methods into constraint-based, score-based, and hybrid families and evaluates
-them across synthetic conditions that vary sample size, autocorrelation, and
-latent confounders. The second \cite{gong2024} separates calibrated
-multivariate time series from event sequences and organizes the methods by
-whether they assume causal sufficiency, together with a catalogue of public
-datasets and evaluation metrics.
+them across varying sample size, autocorrelation, and latent confounders. The
+second \cite{gong2024} separates calibrated multivariate series from event
+sequences and organizes methods by whether they assume causal sufficiency.
 
 The constraint-based PCMCI family is the closest line of work. PCMCI
 \cite{runge2019pcmci} first selects a conditioning set with a fast PC variant
 and then applies a momentary conditional independence test to suppress false
 edges induced by strong autocorrelation. PCMCI+ \cite{runge2020pcmcip} extends
 the framework to contemporaneous links. LPCMCI \cite{gerhardus2020} relaxes
-causal sufficiency for autocorrelated series with latent confounders, and
-J-PCMCI+ \cite{gunther2023} pools multiple datasets with auxiliary context
-variables. The independence test is replaceable. A nearest-neighbor estimator
-of conditional mutual information handles nonlinear dependence
-\cite{runge2018cmi}, and a parallel implementation \cite{hagedorn2022}
-accelerates this information-theoretic route without changing the statistical
-test.
+causal sufficiency with latent confounders, and J-PCMCI+ \cite{gunther2023}
+pools multiple datasets with auxiliary context variables. The independence
+test is replaceable. A nearest-neighbor estimator of conditional mutual
+information handles nonlinear dependence \cite{runge2018cmi}, and a parallel
+implementation \cite{hagedorn2022} accelerates this route without changing
+the test.
 
 Three further families do not build on repeated conditional independence
-tests. Sparse neural networks encode nonlinear Granger causality
-\cite{tank2022}, and a neural Granger model extends discovery to irregular
-samples through joint imputation \cite{cheng2023cuts}. A continuous score
-method casts dynamic structure learning as an optimization problem with a
-smooth acyclicity constraint \cite{pamfil2020}, and a structural vector
-autoregression is identified from non-Gaussian innovations
-\cite{hyvarinen2010}. On the nonparametric side, state-space reconstruction
-supports causal detection in complex ecosystems \cite{sugihara2012}, and a
-recent survey reviews extensions of this empirical dynamic modelling approach
-\cite{munch2023}.
-
-These methods target the discovery stage and assume a stationary, suitably
-preprocessed input. They do not specify how a seasonal component should be
-removed, which is the gap addressed in this paper.
+tests. Neural Granger methods encode nonlinear causality and extend to
+irregular samples \cite{tank2022,cheng2023cuts}, continuous score methods and
+non-Gaussian structural vector autoregression cast learning as constrained
+optimization \cite{pamfil2020,hyvarinen2010}, and state-space reconstruction
+supports nonparametric detection in complex ecosystems \cite{sugihara2012,
+munch2023}. These methods target the discovery stage and assume a stationary,
+suitably preprocessed input. They do not specify how a seasonal component
+should be removed, which is the gap addressed in this paper.
 
 \subsection{Nonstationarity and seasonal confounding}
 \label{sec:rw-nonstat}
@@ -47,37 +38,32 @@ removed, which is the gap addressed in this paper.
 Prior guidance states that trends and seasonal components must be removed
 before independence testing, because unmodelled nonstationarity drives the
 reconstructed graph toward full connectivity \cite{runge2018}. Direct empirical
-evidence, using both semi-synthetic and eddy-covariance data, shows that
-periodic nonstationarity raises the false edge rate under PCMCI and calls for
-cautious interpretation when the stationarity assumption is violated
+evidence shows that periodic nonstationarity raises the false edge rate under
+PCMCI and calls for cautious interpretation when stationarity is violated
 \cite{krich2020}.
 
-SPACETIME explicitly handles nonstationarity by partitioning the series into
-discrete regimes under a minimum description length score, jointly recovering
-changepoints and a causal graph across multiple contexts
-\cite{mameche2025}. The distinction from our setting is in the mathematical
-object used to represent nonstationarity. SPACETIME models discrete regime
+SPACETIME handles nonstationarity by partitioning the series into discrete
+regimes under a minimum description length score, jointly recovering
+changepoints and a causal graph across contexts \cite{mameche2025}. The
+distinction is in the mathematical object: SPACETIME models discrete regime
 switches, while we model a smooth periodic drift with a chirp and control the
 decomposition error relative to the conditional independence decisions on
-the innovations. Regime partitions and a continuously varying period
-therefore answer different forms of nonstationarity.
+the innovations. Regime partitions and a continuously varying period answer
+different forms of nonstationarity.
 
 \subsection{Seasonal decomposition and harmonic regression}
 \label{sec:rw-decomp}
 
 The classical seasonal methods assume a fixed period. STL introduces
-Loess-based smoothing \cite{cleveland1990}. A robust variant handles long
-series with level shifts and outliers \cite{wen2019}. A multi-period extension
-covers several seasonal cycles \cite{bandara2025}, a regression formulation
-frames seasonal-trend decomposition as a regression problem
-\cite{dokumentov2022}, and an additive business forecasting model includes
-seasonal and holiday terms \cite{taylor2018}. Fixed harmonic regression has
-been used to separate seasonal from multi-decadal signals in environmental
-series \cite{brahmey2024}.
-
-For drifting periodicity, a Gaussian-process chirp estimator expressed through
-stochastic differential equations provides the instantaneous frequency with
-posterior uncertainty and an error bound \cite{zhao2023}.
+Loess-based smoothing \cite{cleveland1990}, with a robust variant for level
+shifts and outliers \cite{wen2019}, and a multi-period extension covers
+several seasonal cycles \cite{bandara2025}. Related formulations frame
+decomposition as regression \cite{dokumentov2022}, include seasonal business
+forecasting terms \cite{taylor2018}, and use fixed harmonic regression to
+separate seasonal from multi-decadal signals \cite{brahmey2024}. For drifting
+periodicity, a Gaussian-process chirp estimator expressed through stochastic
+differential equations provides the instantaneous frequency with posterior
+uncertainty and an error bound \cite{zhao2023}.
 
 The fixed-period methods leave residual periodic correlation when the period
 drifts, and the probabilistic chirp estimator is not connected to downstream
@@ -88,10 +74,11 @@ harmonic order by blocked cross-validation, and feed the residual to PCMCI+.
 \subsection{Benchmarking and evaluation}
 \label{sec:rw-bench}
 
-CausalTime generates realistic time series with ground-truth graphs by
-learning the dynamics from real observations and then splitting the model into
-causal, residual, and noise terms \cite{cheng2024causaltime}. We share the semi-synthetic logic but keep a real seasonal skeleton and
-impose controlled drift together with a known causal chain, so that the
-evaluation isolates seasonal misspecification rather than general forecasting
-fidelity. On real data, where no ground-truth graph is observable, we restrict
-our claims to qualitative checks and finite-sample uncertainty analysis.
+CausalTime generates realistic series with ground-truth graphs by learning the
+dynamics from real observations and splitting the model into causal,
+residual, and noise terms \cite{cheng2024causaltime}. We share the
+semi-synthetic logic but keep a real seasonal skeleton and impose controlled
+drift together with a known causal chain, so the evaluation isolates seasonal
+misspecification rather than general forecasting fidelity. On real data,
+where no ground-truth graph is observable, we restrict our claims to
+qualitative checks and finite-sample uncertainty analysis.

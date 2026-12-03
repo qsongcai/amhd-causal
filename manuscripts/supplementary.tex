@@ -56,6 +56,37 @@ separate configurations. Each record stores the data-generation setting, the
 seed, the discovery parameters, the timeout status, and the scoring version,
 so every reported number can be traced to a named run.
 
+The experiment index in Table~\ref{tab:index} traces each reported result to
+its source slice and the figure or table that displays it.
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Experiment index: each reported result is traced to its source slice,
+search grid, seed range, and the figure or table that displays it. The full
+phase grid is $57\times31\times8$ ($p_0$, $r$, $q$) as in
+Table~\ref{tab:protocol}; reduced grids are noted explicitly. All slices use
+the UCI Electricity Load Diagrams 2011--2014 source pools.}
+\label{tab:index}
+\setlength{\emergencystretch}{2em}
+\begin{tabular}{p{0.95in}p{1.45in}p{0.55in}p{0.66in}p{1.28in}}
+\toprule
+experiment & source slice & grid & seeds & output \\
+\midrule
+Main $d=12$ & p1\_scale\_e8; clients 100, 200; $n=1000$ & full & 45--69, 25 & T\ref{tab:d12}; F\ref{fig:scalelpcmci}, T\ref{tab:scaledetail} \\
+Scale stress & pkg6\_scale\_v2; $d=12,16,20$; $n=1000$ & full & 5 seeds, 2 clients & T\ref{tab:scaledetail} \\
+Component ablation & p1\_ablation; $n=1000$ & full & 45--69, 25 & F\ref{fig:ablation} \\
+Gate factorial & p1\_factorial; $n=1000$ & full & 45--69, 25 & F\ref{fig:factorial}, T\ref{tab:factorial} \\
+Test-level stability & p1\_trueM; tests/units; $n=1000$ & full & 45--69, 25 & F\ref{fig:mechanism}, T\ref{tab:truemband}, T\ref{tab:matchcount} \\
+Theory discrimination & p1\_theory\_discrim; $n=1000$ & full & 45--69, 25 & T\ref{tab:discrim} \\
+Large-sample diagnosis & p1\_oracle\_e9\_v2; $n=10000$ & full & 45, 1 & F\ref{fig:oracle} \\
+Grid refinement & p1\_grid\_e2; $n=200$--4000 & reduced & 0--29, 30 & F\ref{fig:gridrefine} \\
+GP comparison & p1\_gp\_e7, p1\_gp\_paired & design grid & 0--23, 24 & F\ref{fig:gp}, F\ref{fig:gppaired}, T\ref{tab:gppaired} \\
+Gate calibration & p1\_gate; $n=500$--2000 & gate grid & surrogate runs & F\ref{fig:gatecalib} \\
+Stress designs & p1\_core; $n=1000$ & full & 0--99, 100 & F\ref{fig:killer}, T\ref{tab:stressdetail} \\
+\bottomrule
+\end{tabular}
+\end{table}
 \subsection{Real-data domain plausibility}
 \label{app:domain}
 
@@ -260,8 +291,19 @@ reference statistics lie on the identity line. The high correlation and
 the close band-specific rates indicate that the two references give
 similar results, not that they are formally statistically equivalent, and
 the error-propagation explanation is an artifact of neither the reference
-choice nor the detrending step. The corresponding figure is reported in
-the main text.
+choice nor the detrending step. The corresponding figure is
+Figure~\ref{fig:mechanism}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/p1_trueM.png}
+\caption{Test-level decision stability across $25$ $d=12$ units. Left: the
+decision flip rate by evidence band for the primary reference $M$ and the
+shape-oracle sensitivity check. Right: paired ParCorr statistics on the
+replayed reference triples, with the identity line. Flips were more frequent
+near the threshold, while strongly decisive tests stayed on the diagonal.}
+\label{fig:mechanism}
+\end{figure}
 
 \subsection{Independent factorial rerun}
 \label{app:factorial}
@@ -354,6 +396,48 @@ $0.64$. On the piecewise design the extended Kalman filter diverges at the
 break near $t=133$. The optimization converges in every case, so the
 convergence flag alone does not indicate a valid fit.
 
+The GP chirp model is the closest adaptive competitor, because it also tracks
+a drifting instantaneous frequency. We implement the original state-space
+estimator of Zhao et al.~\cite{zhao2023} rather than a lightweight substitute.
+The implementation is fixed and fully documented: JAX in double precision, the
+four-dimensional state with a Matérn prior, a filter negative log-likelihood
+calibrated by L-BFGS-B with explicit parameter bounds and up to $200$
+iterations, multi-start initialization from the FFT dominant peak and the
+harmonic-regression period, followed by an extended Kalman filter and smoother.
+When the likelihood fails or the smoothed output is non-finite, the routine
+falls back to a linear-detrend residual and records the failure. The comparison
+therefore concerns this specific implemented configuration over $24$ seeds, not
+the GP state-space modeling paradigm in general.
+
+The model behaves correctly under an ideal coherent chirp with low noise. The
+maximum likelihood estimate is accurate, the instantaneous frequency RMSE is
+$0.00028$, and the filter covariance stays positive definite. Under the
+realistic semi-synthetic signal, where the seasonal amplitude and the
+mechanism innovation are of comparable magnitude, the estimate changes
+qualitatively. The likelihood converges to a near-zero frequency on every
+variable, even when initialized at the true value, and the smoothed residuals
+carry strong artificial autocorrelation. This is a genuine maximum likelihood
+solution and not an optimization failure. The model prefers a near-zero
+frequency with large process noise over a coherent chirp, because the mechanism
+innovation is not itself coherent.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/p1_gp_compare.png}
+\caption{GP chirp against detrending and adaptive decomposition over three
+designs. The GP pipeline attains the highest FDR on every design and a TPR of
+only $0.736$, while adaptive decomposition keeps TPR near one. The paired
+rerun on the common $24$ seeds is reported in Figure~\ref{fig:gppaired}.}
+\label{fig:gp}
+\end{figure}
+
+Figure~\ref{fig:gp} reports the end-to-end consequence. The GP FDR is between
+$0.769$ and $0.814$ on the three designs, and its TPR is only $0.736$, so it
+both adds false edges and misses true edges. Adaptive decomposition stays
+near one on TPR and reaches a clearly lower FDR. On the piecewise design the
+extended Kalman filter diverges at the frequency break. We read this as a
+shared boundary of continuous phase and frequency models, including our own,
+rather than a defect unique to this work.
 \subsection{Nonlinear least-squares asymptotics}
 \label{app:nls}
 
@@ -457,6 +541,214 @@ $\nu=n-d_H-d_Z$ would shift the critical value by only about $6\times10^{-5}$
 at these degrees of freedom and changes no decision, but the text reports the
 software threshold so that the theorem and Figure~\ref{fig:mechanism} compare
 the same decision.
+
+\subsection{Grid profiling and order-selection risk analysis}
+\label{app:gridrisk}
+
+This appendix collects the grid profiling error, the population risk
+decomposition, and the search-boundary handling that support the methodology.
+Let $R(p_0,r,q)$ denote the population risk, the limit of the mean squared
+residual, and let $(p_0^\star,r^\star,q^\star)$ be its continuous minimizer
+over the compact parameter space. The profiling grid has spacings
+$\Delta p_0=1$ and $\Delta r=0.05$, and the curvature axis $\mathcal Q$ has
+maximum spacing $\Delta q=0.5$. The three coordinates carry different units,
+so they are not merged into one Euclidean radius. Write the covering radius as
+a vector of per-axis spacings,
+\begin{equation}
+\boldsymbol\delta_G=(\Delta p_0,\Delta r,\Delta q),
+\label{eq:covering}
+\end{equation}
+and control the risk with coordinate-wise Lipschitz constants.
+
+\begin{assumption}[Risk regularity]
+\label{ass:grid}
+For a fixed harmonic order, the design map $(p_0,r,q)\mapsto D_{p_0,r,q,H}$
+is coordinate-wise Lipschitz in $L^2$, so on the compact set there are
+constants $L_p,L_r,L_q$ for which
+\begin{equation}
+|R(p_0,r,q)-R(p_0',r',q')|
+\leq L_p|p_0-p_0'|+L_r|r-r'|+L_q|q-q'|,
+\label{eq:lipcoord}
+\end{equation}
+and in a neighborhood of the minimizer the risk satisfies quadratic growth,
+$R(\theta)-R(\theta^\star)\geq\mu\|\theta-\theta^\star\|^2$ for some $\mu>0$.
+\end{assumption}
+
+\begin{proposition}[Grid profiling error]
+\label{prop:grid}
+Let $(\hat p_0,\hat r,\hat q)$ minimize the risk on the discrete grid and set
+\begin{equation}
+L_G=L_p\Delta p_0+L_r\Delta r+L_q\Delta q.
+\label{eq:gridrisk}
+\end{equation}
+The continuous minimizer lies in a grid cell whose nearest grid point differs
+from it by at most the per-axis spacings, and the grid minimizer is no worse
+than that point, so
+\begin{equation}
+R(\hat p_0,\hat r,\hat q)-R(p_0^\star,r^\star,q^\star)\leq L_G.
+\label{eq:gridcell}
+\end{equation}
+Under quadratic growth in the identifiable region $r>0$, where at $r=0$ the
+curvature $q$ is not identified because the phase does not depend on it,
+\begin{equation}
+\|(\hat p_0,\hat r,\hat q)-(p_0^\star,r^\star,q^\star)\|
+\leq\sqrt{\frac{L_G}{\mu}}.
+\label{eq:gridparam}
+\end{equation}
+By stability of orthogonal projections under a subspace perturbation, the
+residual bias energy obeys the same order,
+$\|\hat m_G-m^\star\|
+\leq C_p\sqrt{L_G/\mu}$.
+\end{proposition}
+
+The first bound needs only coordinate-wise Lipschitz continuity and shows that
+the prediction risk of the grid estimator is within $O(L_G)$ of the continuous
+three-parameter optimum, including the curvature axis. The parameter and
+residual bounds additionally use identifiability through quadratic growth
+and are restricted to the $r>0$ region, since at $r=0$ the curvature is not
+identifiable.
+Jointly refining all three spacings drives $L_G$ and the downstream bounds to
+zero. Refining a single spacing removes only its own term, while the other two
+remain. The cumulative-phase Lipschitz constants are evaluated on a fixed
+observation window, where they are bounded for that window. They do not stay
+bounded as the window grows. At the allowed drift rate $r=0$ the cumulative
+phase is $\phi(t)=2\pi t/p_0$, whose derivative with respect to $p_0$ is
+$2\pi t/p_0^2$ and grows linearly with $t$, because the normalized drift
+argument does not remove the accumulated phase increments. The grid risk
+bound is therefore a fixed-window population-risk comparison, not a
+statement that is uniform in $n$. A result as $n$ grows must specify the
+grid-refinement rate together with the window length, since a fixed grid
+leaves these constants growing. This agrees with the coarse-grid phase RMSE
+rising with sample length in Figure~\ref{fig:gridrefine}.
+
+\begin{assumption}[Restricted eigenvalue and sub-Gaussian noise]
+\label{ass:re}
+With the phase held fixed, the exogenous noise $U(t)$ is independent across
+time, zero mean, and sub-Gaussian with scale parameter $\sigma$. For every
+candidate order $H\in\mathcal H(p_0)$ on a full-rank, identifiable design,
+the normalized design Gram matrix $n^{-1}D_H^\top D_H$ has all eigenvalues
+in $[\lambda_{\min},\lambda_{\max}]$ with $\lambda_{\min}>0$. Rank-deficient
+grid points are excluded from this condition and counted by their effective
+rank as described in Section~\ref{sec:algorithm}. The same eigenvalue bound
+holds for the full-rank design on each training fold after a contiguous
+block is removed, with a possibly smaller lower bound
+$\lambda_{\mathrm{fold}}>0$.
+\end{assumption}
+
+For a fixed phase write $S_H$ for the column space of $D_H$, $P_H$ for the
+orthogonal projection onto $S_H$, and $d_H=2+2H$ for its dimension. Under a
+fixed design the population prediction risk at order $H$ splits into a bias
+term and a variance term,
+\begin{equation}
+\mathcal R(H)=\frac1n\|(I-P_H)m_0\|^2+\frac1n\operatorname{tr}(P_H\Sigma_X),
+\label{eq:risk}
+\end{equation}
+where $m_0$ is the deterministic seasonal component of Eq.~\eqref{eq:obs}.
+The variance term is the general form for the time-dependent process, with
+$\Sigma_X$ its covariance. It reduces to $\sigma^2d_H/n$ only under
+homoskedastic innovations so that $\Sigma_X=\sigma^2I$, a stronger condition
+than independent innovations.
+The oracle order is
+\begin{equation}
+H^\star=\arg\min_{H\in\mathcal H(p_0)} \mathcal R(H).
+\label{eq:oracleH}
+\end{equation}
+
+\begin{remark}[Blocked cross-validation as a selection heuristic]
+\label{prop:oracle}
+The blocked rule of Eq.~\eqref{eq:cvH} selects the order that minimizes the
+held-out prediction risk with the phase fixed across folds. The phase is
+estimated on the full sample before the folds are formed and is not
+re-estimated inside them, so its error is not cross-validated and the
+held-out block is extrapolation across a missing interval rather than an
+independent validation sample. We make no finite-sample oracle inequality
+claim for the selected order. At the population level its prediction risk is
+decomposed into the oracle risk of Eq.~\eqref{eq:oracleH}, the grid
+discretization error, and the estimation fluctuation of a noisy grid choice.
+The variance contribution of a fixed external phase is the general term of
+Eq.~\eqref{eq:risk}. The phase contribution is carried separately by the
+$C_\phi L_G$ term of Proposition~\ref{prop:grid}; it is not cross-validated. Blocked CV is retained because it is an effective
+order-selection heuristic, not because it attains a proven oracle rate, and
+no optimality for graph recovery is claimed.
+\end{remark}
+
+Order selection is therefore a prediction-driven heuristic, and its
+usefulness for graph recovery is assessed empirically rather than through a
+finite-sample guarantee.
+
+\emph{Handling of the search boundary.} Step 6 evaluates the phase at the fixed
+$H=3$, including the short base periods $p_0=4,5$, and the order is not
+truncated during this phase search. A design can then be rank deficient: at
+$r=0$, the highest harmonic is partly degenerate, for example the
+$\sin(\pi t)$ column is identically zero when $p_0$ is even and $H=p_0/2$.
+The implementation neither drops a nominal column nor truncates the order. It
+builds an SVD basis, keeps only the singular values above the numerical
+cutoff, and evaluates the residual sum of squares on the truncated basis,
+which reproduces the effective rank used by the least-squares pseudoinverse.
+At $r=0$ and $H=3$ the measured effective ranks are $5,6,7$ for
+$p_0=4,5,6$, against $8$ nominal columns, so the design dimension is counted
+by its effective rank rather than by $2+2H$. The restricted eigenvalue
+condition below is therefore asserted only on full-rank, identifiable
+designs. A second consequence is that at $r=0$ the phase does not depend on
+$q$, so the curvature is not identifiable and the parameter bounds of
+Proposition~\ref{prop:grid} are restricted to the $r>0$ region. The
+fixed-window risk comparison does not use this identifiability and remains
+valid at $r=0$.
+
+
+\subsection{Correctness under an in-grid specification}
+\label{sec:ingrid}
+
+A separate check compares the global search with a phase oracle under correct
+specification and when the phase parameters lie on the search lattice. Under
+this in-grid condition, the adaptive estimator and the phase oracle produce
+the same graph decision on $196$ of $210$ paired units, $93.3$ percent, with
+mean FDR $0.441$ against $0.437$ for the oracle. This is a decision-agreement
+sanity check under correct specification, not evidence that the search
+recovers the exact phase or that the result generalizes. Graph agreement
+measures only the final output, so it does not
+show that the grid search has zero intermediate error; it indicates that any
+residual phase or parameter error stays below the level that changes a graph
+decision when the true phase is representable. The condition is restrictive. On the off-grid
+design reported in the stress tests, the lattice quantization error does not
+vanish and the adaptive estimator no longer matches the phase oracle, which
+defines the approximation floor rather than a removable finite-sample error.
+
+\subsection{Large-sample CI diagnosis}
+\label{sec:population}
+
+A remaining question is whether the high FDR of the un-decomposed signal can
+be fixed inside PCMCI+ by tuning the significance level or the condition
+cardinality. We use a large-sample finite-simulation diagnostic at
+$n=10000$, where sampling error is small but not zero, and sweep both tuning
+axes together with the contemporaneous density and the latent count.
+
+Figure~\ref{fig:oracle} gives the answer. Every tuning configuration stays on
+the same high plateau, with FDR between $0.695$ and $0.746$ at the base
+setting. Tightening $\mathrm{pc\_alpha}$ from $0.10$ to $0.01$ or capping the
+condition cardinality does not move the FDR. The same holds across the
+contemporaneous density and latent settings, where the FDR ranges from
+$0.699$ to $0.818$. The seasonal false edges are a systematic bias. The FDR
+stays on the same plateau across the $n=1000$ and $n=10000$ regimes, and the
+discovery step cannot sparsify these edges.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/p1_oracle_grid.png}
+\caption{Solid lines: FDR at $n=10000$ against the PCMCI+ significance level
+for each condition cardinality, all on the same high plateau. The dashed line
+is a cross-experiment reference at $n=1000$, the mean adaptive-residualized
+FDR $0.164$ on the $d=12$ units, and is not paired with the $n=10000$ runs.}
+\label{fig:oracle}
+\end{figure}
+
+The dashed reference in Figure~\ref{fig:oracle} is a cross-experiment marker
+rather than a paired $n=10000$ point. It is the mean adaptive FDR $0.164$ at
+$n=1000$ on the $d=12$ units, well below the $n=10000$ tuning plateau. The
+contrast supports the two-stage design: the decomposition step addresses a
+seasonal bias that the conditional independence test cannot resolve by tuning
+alone.
+
 
 \subsection{Proofs of deterministic decision stability}
 \label{app:proofs}
@@ -626,166 +918,6 @@ The following concentration lemma is an optional probability result under a
 predetermined design. The deterministic theorem does not use it, and it is
 retained only to record what a finite-sample probability statement would
 require.
-
-\begin{lemma}[Projected finite-sample concentration]
-\label{lem:three}
-Let $(U_{Xt},U_{Yt})$ be independent across time. In the latent-free model
-the contemporaneous components are independent, so $\rho=0$; the parameter
-$\rho$ is retained to cover the latent-confounder stress test, where the
-contemporaneous covariance is nonzero. Assume zero means,
-variances $\sigma_X^2,\sigma_Y^2$, covariance $\rho\sigma_X\sigma_Y$ with
-$\rho\in(-1,1)$, and normalized marginal sub-Gaussian norms bounded by
-$K\ge1$. Let $M$ be a deterministic orthogonal projection of rank
-$r=\operatorname{rank}(M)$. When a denominator vanishes, set $R_M=0$;
-otherwise define
-\[
-R_M=\frac{U_X^\top MU_Y}
-{\sqrt{U_X^\top MU_X}\,
-\sqrt{U_Y^\top MU_Y}}.
-\]
-With $x=\log(8/\delta)$, if $r\ge4C_0^2K^4x$ for an absolute constant
-$C_0\ge1$, then with probability at least $1-\delta$,
-\begin{equation}
-|R_M-\rho|\le6C_0K^2\sqrt{\frac{x}{r}},
-\label{eq:lemthree}
-\end{equation}
-and
-\begin{equation}
-\|MU_X\|\ge\sigma_X\sqrt{\frac r2},
-\qquad
-\|MU_Y\|\ge\sigma_Y\sqrt{\frac r2}.
-\label{eq:lemthreenorm}
-\end{equation}
-\end{lemma}
-
-\begin{proof}
-\emph{Step 1: standardization.} Set $\xi_t=U_{Xt}/\sigma_X$ and
-$\eta_t=U_{Yt}/\sigma_Y$, with vectors $\xi,\eta$. Then
-$\mathbb E\xi_t^2=\mathbb E\eta_t^2=1$ and $\mathbb E[\xi_t\eta_t]=\rho$. Since
-$M^\top M=M$, the scale factors cancel and, where the denominator is nonzero,
-\[
-R_M=\frac{\xi^\top M\eta}
-{\sqrt{\xi^\top M\xi}\,\sqrt{\eta^\top M\eta}}.
-\]
-
-\emph{Step 2: expectations of the quadratic forms.} Independence across
-samples and zero means give
-$\mathbb E[\xi_i\xi_j]=\mathbf 1_{\{i=j\}}$ and
-$\mathbb E[\xi_i\eta_j]=\rho\,\mathbf 1_{\{i=j\}}$. Hence
-\[
-\mathbb E[\xi^\top M\xi]=\operatorname{tr}(M)=r,
-\quad
-\mathbb E[\eta^\top M\eta]=r,
-\quad
-\mathbb E[\xi^\top M\eta]=\rho r.
-\]
-
-\emph{Step 3: Hanson-Wright with explicit constants.} The Hanson-Wright
-inequality states that for a vector $W$ with independent zero-mean coordinates
-satisfying $\|W_t\|_{\psi_2}\le K$, there is an absolute constant $c>0$ such
-that for any deterministic $A$,
-\[
-\Pr\big(|W^\top AW-\mathbb E[W^\top AW]|>s\big)
-\le2\exp\!\left[-c\min\left\{
-\frac{s^2}{K^4\|A\|_F^2},\frac{s}{K^2\|A\|_{\mathrm{op}}}\right\}\right].
-\]
-For the rank-$r$ projection, $\|M\|_{\mathrm{op}}=1$ and $\|M\|_F^2=r$. Choose
-$C_0\ge1$ so that $c\min\{C_0^2,C_0\}\ge1$, and set
-$\tau=C_0K^2\sqrt{x/r}$. Taking $s=r\tau=C_0K^2\sqrt{rx}$, under $r\ge x$ both
-arguments of the minimum are at least $x$, so
-\begin{equation}
-\Pr\left(
-\left|\frac{W^\top MW-\mathbb E[W^\top MW]}{r}\right|>\tau
-\right)\le2e^{-x}.
-\label{eq:hwone}
-\end{equation}
-
-\emph{Step 4: polarization for the cross term.} The stacked vector does not
-have independent coordinates because $\xi_t,\eta_t$ may be correlated.
-Define $w_t^\pm=(\xi_t\pm\eta_t)/2$. For each fixed sign, the coordinates are
-independent measurable functions of the independent pairs, have zero mean,
-and satisfy $\|w_t^\pm\|_{\psi_2}\le K$ by the triangle inequality for the
-Orlicz norm. Apply Eq.~\eqref{eq:hwone} to the four vectors
-$\xi,\eta,w^+,w^-$. They need not be mutually independent; a union bound gives
-total failure probability $4\cdot2e^{-x}=8e^{-x}=\delta$. On the good event,
-\[
-\left|\frac{\xi^\top M\xi}{r}-1\right|\le\tau,
-\qquad
-\left|\frac{\eta^\top M\eta}{r}-1\right|\le\tau,
-\]
-and, since $\mathbb E(w_t^\pm)^2=(1\pm\rho)/2$,
-\[
-\left|\frac{(w^\pm)^\top Mw^\pm}{r}-\frac{1\pm\rho}{2}\right|\le\tau.
-\]
-The polarization identity
-$(w^+)^\top Mw^+-(w^-)^\top Mw^-=\xi^\top M\eta$ then gives
-\begin{equation}
-\left|\frac{\xi^\top M\eta}{r}-\rho\right|\le2\tau.
-\label{eq:crossterm}
-\end{equation}
-
-\emph{Step 5: normalization.} Write
-$A=\xi^\top M\xi/r$, $B=\eta^\top M\eta/r$, $T=\xi^\top M\eta/r$, and
-$D=\sqrt{AB}$. For $\tau\le1/2$, $A,B\in[1-\tau,1+\tau]$, so
-$D\ge1-\tau\ge1/2$ and $|D-1|\le\tau$. Splitting
-\[
-R_M-\rho=\frac{T-\rho}{D}+\rho\frac{1-D}{D},
-\]
-and using Eq.~\eqref{eq:crossterm}, $|\rho|\le1$, and $1/(1-\tau)\le2$,
-\[
-|R_M-\rho|\le\frac{2\tau+\tau}{1-\tau}\le6\tau
-=6C_0K^2\sqrt{\frac{x}{r}}.
-\]
-
-\emph{Step 6: norm lower bound and threshold check.} From
-$\xi^\top M\xi\ge r(1-\tau)\ge r/2$,
-\[
-\|MU_X\|^2=\sigma_X^2\xi^\top M\xi\ge\sigma_X^2\frac r2,
-\]
-giving Eq.~\eqref{eq:lemthreenorm}, and likewise for $Y$. The threshold
-$r\ge4C_0^2K^4x$ implies both $r\ge x$ and $\tau\le1/2$, closing the proof.
-\end{proof}
-
-\emph{Multi-test version.} For a predetermined candidate set of size $N$ with
-projections $M_j$, ranks $r_j$, and $r_{\min}=\min_j r_j$, set
-$x_N=\log(8N/\delta_s)$ and allocate $\delta_s/N$ to each test. If
-$r_{\min}\ge4C_0^2K^4x_N$, then with probability at least $1-\delta_s$,
-\[
-|R_{M_j}-\rho_j|
-\le6C_0K^2\sqrt{\frac{x_N}{r_j}}
-\]
-simultaneously for all $j$, with no independence required across tests. The
-superset size $N$, not the random number of tests actually executed, enters
-the logarithm. When $r_j\ge\kappa n$, the rate is $O(n^{-1/2})$, and with
-$\delta_s=n^{-2}$ it is $O(\sqrt{\log n/n})$.
-
-\emph{Lag design.} When $Z$ contains lagged observations, let
-$\mathcal F_t=\sigma(U_1,\dots,U_t)$ and suppose the
-design rows are predetermined, $Z_t\in\mathcal F_{t-1}$. The exogenous-noise pair
-at time $t$ is independent of $\mathcal F_{t-1}$, has conditional mean zero,
-and is conditionally sub-Gaussian, so it forms a conditionally sub-Gaussian
-martingale difference sequence. Under the restricted eigenvalue condition
-with $\lambda_{\min}>0$, the martingale-difference version of Hanson-Wright
-gives the same bound as Step 3, and the polarization argument carries over
-verbatim. Contemporaneous endogenous regressors, weak dependence, or a failed
-restricted eigenvalue condition are outside the scope.
-
-\emph{Connection to Lemma~\ref{lem:two}.} If $\sigma_X,\sigma_Y\ge\sigma_{\min}$
-and $r\ge\kappa n$, then on the same good event
-$\|MU_X\|,\|MU_Y\|\ge\sigma_0\sqrt n$ with
-$\sigma_0=\sigma_{\min}\sqrt{\kappa/2}$, which is condition (P1). Combining
-with a decomposition event giving $\|\delta_X\|,\|\delta_Y\|\le a_n\sqrt n$
-and the conditioning-design bounds $\lambda_Z,b_Z$, the end-to-end bound is
-\begin{equation}
-|\hat R-\rho|
-\le\frac{4a_n}{\sigma_{\min}\sqrt{\kappa/2}}
-+\frac{8s\,b_Z}{\sigma_0\lambda_Z}
-+6C_0K^2\sqrt{\frac{\log(8/\delta)}{\kappa n}}
-\label{eq:endtoendone}
-\end{equation}
-with probability at least $1-\delta-\delta_a$, without requiring the two
-events to be independent. The middle term vanishes when the conditioning
-variables are decomposed exactly, $b_Z=0$.
 
 \begin{lemma}[A single test cannot flip]
 \label{lem:four}
