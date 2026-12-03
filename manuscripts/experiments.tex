@@ -116,15 +116,13 @@ range, and the figure or table that displays it.
 \label{sec:main}
 
 Table~\ref{tab:d12} reports the mean metrics over $25$ units per latent
-setting. Three patterns are stable.
-
-First, adaptive decomposition cuts false discovery sharply relative to
-detrending. Without latent confounders the adjacency FDR is $0.164$ against
+setting. Adaptive decomposition cuts false discovery sharply relative to
+detrending: without latent confounders the adjacency FDR is $0.164$ against
 $0.632$ for the baseline, and with two latent confounders it is $0.477$
-against $0.654$. Second, the gain does not come from sacrificing recall. The
+against $0.654$. The gain does not come from sacrificing recall, since the
 adaptive TPR is $0.995$ without latents and $0.975$ with latents, both above
-the baseline. Third, the adaptive estimator is close to the shape oracle. Its
-FDR gap to the oracle is $0.028$ without latents and $0.023$ with latents.
+the baseline. The adaptive estimator also stays close to the shape oracle,
+with an FDR gap of $0.028$ without latents and $0.023$ with latents.
 
 \begin{table}[t]
 \centering
@@ -301,21 +299,21 @@ every adaptive test, as detailed in the supplementary material.
 
 The default setting still contains a smooth chirp. We therefore test the
 estimator on the full stress family and report the result in
-Figure~\ref{fig:killer}. The designs separate into three groups, and we report
-each honestly.
+Figure~\ref{fig:killer}. The designs fall into three groups distinguished by
+the size of the adaptive gain.
 
-The first group shows a large gain. On a common period and near-common periods
-the adaptive FDR falls to $0.182$ and $0.246$ from $0.771$ and $0.687$, and
-on waveform evolution it falls to $0.230$ from $0.694$. These are the
-conditions under which spurious contemporaneous edges are produced by shared
-or slowly evolving seasonality, and the estimator removes them.
+The largest gains appear on common and near-common periods and on waveform
+evolution. The adaptive FDR falls to $0.182$ and $0.246$ from $0.771$ and
+$0.687$ on the two common-period designs, and to $0.230$ from $0.694$ on
+waveform evolution. Shared or slowly evolving seasonality produces spurious
+contemporaneous edges under these conditions, and the estimator removes them.
 
-The second group shows only a limited gain. On the off-grid design the FDR
-falls to $0.563$ from $0.690$, and on the phase jump and amplitude modulation
-designs it falls to $0.642$ and $0.645$ from about $0.69$. The advantage is
-real, with paired confidence intervals that do not cross zero, but the
-absolute FDR remains high. We therefore describe it as a limited improvement
-and not as a solution.
+The gain is smaller on the off-grid, phase jump, and amplitude modulation
+designs. The FDR falls to $0.563$ from $0.690$ on the off-grid design, and to
+$0.642$ and $0.645$ from about $0.69$ on the phase jump and amplitude
+modulation designs. Paired confidence intervals do not cross zero, but the
+absolute FDR remains high, so we treat these as limited improvements rather
+than solutions.
 
 \begin{figure}[t]
 \centering
@@ -327,15 +325,12 @@ point coincides with detrending on the decisive majority.}
 \label{fig:killer}
 \end{figure}
 
-The third group is the honest failure. On piecewise periods and nonmonotone
-frequency paths the gate closes on nearly every variable, giving a near-complete
-fallback to detrending: the residuals match detrending exactly on 98\% of the
-piecewise units and 96\% of the nonmonotone units, with small differences on
-the remaining few. The estimator does not force a decomposition it cannot
-support, so it returns the baseline on the decisive majority rather than a
-positive recovery result. The mechanism is clear. These paths do not contain
-a single smooth phase trajectory, which is the operating condition the
-surrogate gate is designed to detect.
+On piecewise periods and nonmonotone frequency paths, the adaptive pipeline
+returned the detrended residuals exactly on 98\% of the piecewise units and
+96\% of the nonmonotone units. The gate closes on nearly every variable in
+these designs, with small differences on the remaining few, because the paths
+do not contain a single smooth phase trajectory, which is the operating
+condition the surrogate gate is designed to detect.
 
 \subsection{Comparison with the GP chirp state-space model}
 \label{sec:gp}
@@ -386,12 +381,11 @@ common period & 0.603 & 0.568 & 0.814 & 1.000 \\
 \subsection{Established seasonal baselines}
 \label{sec:baselines}
 
-A reviewer could read detrending as a weak opponent. We therefore compare
-against established seasonal methods that all estimate the season from the
-data: STL with auto and oracle periods, fixed-period harmonic regression, and
-a state-space model with a stochastic seasonal component. Every pipeline
-feeds the same PCMCI+ call with identical settings, so the only quantity that
-changes is the residualization.
+We compare the adaptive estimator against established seasonal methods that
+estimate the season from the data: STL with auto and oracle periods,
+fixed-period harmonic regression, and a state-space model with a stochastic
+seasonal component. Every pipeline feeds the same PCMCI+ call with identical
+settings, so the only quantity that changes is the residualization.
 
 The four seasonal baselines behave almost identically, with mean FDR between
 $0.686$ and $0.705$, and none separates from detrending. The adaptive
@@ -404,7 +398,7 @@ methods. Figure~\ref{fig:competitive} shows the per-unit distribution.
 \includegraphics[width=0.95\textwidth]{figures/baseline_fdr_swarm.png}
 \caption{Per-unit FDR for each pipeline; dark bars mark the median. The
 seasonal baselines cluster near $0.7$, while the adaptive estimator and the
-shape oracle spread over clearly lower values.}
+shape oracle spread over lower values.}
 \label{fig:competitive}
 \end{figure}
 
@@ -428,10 +422,10 @@ The mean FDR decreases from $0.685$ under detrending to $0.361$ under the
 adaptive estimator and $0.138$ under the shape oracle. The paired win rate
 over detrending is $100\%$: the same $10$ seeds are run under two timeout
 settings (client sizes 100 and 200), giving 10 of 10 wins under each, not 20
-independent repetitions. We report the limitation honestly. The
-CMIknn TPR has a ceiling of $0.833$, and the same lag-two purely quadratic
-edge is missed consistently. This is a power boundary of the test and not a
-failure of the decomposition, because the shape oracle reaches the same TPR.
+independent repetitions. The CMIknn TPR has a ceiling of $0.833$, and the
+same lag-two purely quadratic edge is missed consistently. This is a power
+boundary of the test rather than a failure of the decomposition, because the
+shape oracle reaches the same TPR.
 
 \subsection{Real-data qualitative checks}
 \label{sec:real}
@@ -470,9 +464,9 @@ it to real-world graph accuracy.
 \subsection{Scope and limitations}
 \label{sec:limitation}
 
-The evidence supports a clearly bounded operating domain. The estimator is
-effective on smooth phase paths with slowly evolving waveforms, the conditions
-under which the surrogate gate opens and the chirp model is well specified.
+The evidence defines a bounded operating domain. The estimator is effective
+on smooth phase paths with slowly evolving waveforms, the conditions under
+which the surrogate gate opens and the chirp model is well specified.
 On piecewise and nonmonotone paths it closes and returns the baseline without
 improvement, and on abrupt frequency breaks the continuous phase models,
 including GP and our own, reach a shared boundary.

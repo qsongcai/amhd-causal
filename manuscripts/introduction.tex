@@ -1,97 +1,96 @@
 \section{Introduction}
 \label{sec:intro}
 
-Periodic or seasonal time series arise across climate monitoring, energy
-grids, ecological observation, and industrial sensing. Their variables
-couple through time-lagged effects, and the central question is which
-variable drives the other, since this underpins explanation, intervention,
-and control. Autocorrelation, common drivers, and changing distributions
-all add statistical dependence, so separating genuine causation from
-spurious association is the core problem of time-series causal discovery.
+Consider a seasonal variable whose period changes slowly over time. A
+template built on one fixed period tracks the signal early in the record but
+falls progressively out of phase as the local period moves, and the residual
+keeps a periodic component that no longer aligns with the template. Because
+this residual stays autocorrelated at the seasonal lags, a lagged conditional
+independence test can read its periodic correlation as a time-lagged causal
+link. The error originates in preprocessing rather than in the discovery
+algorithm, yet it surfaces as a structural edge in the recovered graph.
+Seasonal series of this kind arise across climate monitoring, energy grids,
+ecological observation, and industrial sensing, where variables couple
+through time-lagged effects and the central question is which variable drives
+the other.
 
-Causal structure learning is the main branch. Constraint-based methods
-such as the PCMCI family recover structure through conditional
-independence tests \cite{runge2019pcmci,runge2020pcmcip}, score-based
-methods select a model under an acyclicity constraint \cite{pamfil2020},
-functional and Granger-causal methods build on predictive dependence
-\cite{tank2022}, and nonparametric approaches use state-space
-reconstruction \cite{sugihara2012}. The behavior of independence
-testing under autocorrelation and nonlinearity determines whether the
-inferred graph is reliable \cite{runge2018cmi}, while separate lines
-study latent confounders \cite{gerhardus2020}, irregular sampling
-\cite{cheng2023cuts}, and nonstationary drift. These methods largely
-assume a stationary, suitably preprocessed input, and preprocessing has
-been treated as a secondary engineering step rather than connected to
-causal discovery. This paper targets that intersection, the
-decomposition of nonstationary seasonal series with a focus on smooth
-periodic drift.
+Constraint-based discovery is the main branch for answering this question.
+The PCMCI family recovers structure through conditional independence tests
+\cite{runge2019pcmci,runge2020pcmcip}, score-based methods select a model
+under an acyclicity constraint \cite{pamfil2020}, functional and
+Granger-causal methods build on predictive dependence \cite{tank2022}, and
+nonparametric approaches use state-space reconstruction \cite{sugihara2012}.
+The behavior of independence testing under autocorrelation and nonlinearity
+determines whether the inferred graph is reliable \cite{runge2018cmi}, while
+separate lines study latent confounders \cite{gerhardus2020} and irregular
+sampling \cite{cheng2023cuts}. These methods largely assume a stationary,
+suitably preprocessed input, and preprocessing has been treated as a
+secondary engineering step rather than as part of causal discovery. We focus
+on that intersection, the decomposition of nonstationary seasonal series
+under smooth periodic drift.
 
-The existing seasonal tools have clear limits. STL and its robust,
-multi-period variants \cite{cleveland1990,wen2019,bandara2025} and
-fixed harmonic regression \cite{brahmey2024} assume a fixed period, so
-the residual retains periodic correlation when the period drifts. A
+The existing seasonal tools do not cover this setting. STL and its robust,
+multi-period variants \cite{cleveland1990,wen2019,bandara2025} and fixed
+harmonic regression \cite{brahmey2024} assume a fixed period, so the
+residual retains periodic correlation when the period drifts. A
 Gaussian-process chirp estimator tracks the instantaneous frequency
 \cite{zhao2023} but is not linked to downstream causal discovery, and
 nonstationary causation work partitions the series into discrete regimes
-\cite{mameche2025} rather than describing smooth drift. Prior studies
-note that unmodelled seasons push the graph toward full connectivity
-\cite{runge2018} and raise the false edge rate \cite{krich2020}, largely
-as an empirical warning. Three problems remain open: no computable
-diagnostic quantifies how well a fitted model class represents the true
-season, no operational analysis attributes residual false edges to the
-decomposition error, and data-driven order selection lacks finite-sample
-guarantees. Mechanism preservation has been accepted as a default
-premise rather than tested, and a zero projection distance has been
-informally treated as its guarantee, which is the entry point of this
-paper.
+\cite{mameche2025} rather than describing smooth drift. Earlier studies note
+that unmodelled seasons push the graph toward full connectivity
+\cite{runge2018} and raise the false edge rate \cite{krich2020}, largely as
+an empirical warning. Three problems remain open: no computable diagnostic
+quantifies how well a fitted model class represents the true season, no
+operational analysis attributes residual false edges to the decomposition
+error, and data-driven order selection lacks finite-sample guarantees.
+Mechanism preservation has been accepted as a default premise rather than
+tested, and a zero projection distance has been informally treated as its
+guarantee. This distinction is the entry point of our work.
 
 We separate seasonal representability from the downstream conditional
-independence outcome and provide a computable diagnostic when the
-seasonal component is known. The assumptions are stated explicitly: a
-parametric chirp model, sub-Gaussian exogenous noise, a restricted
-eigenvalue condition on the design, operationally recoverable
-semi-synthetic units, and a main validation at $d=12$ with $d=16$ and
-$d=20$ as scale stress tests. We propose an adaptive multi-harmonic
-decomposition: the chirp phase is located by global grid profiling,
-multiple harmonics share that phase, the order is selected by blocked
-cross-validation under the Nyquist constraint, and a phase-randomized
-gate, calibrated against red-noise surrogates, returns linear
-detrending when no coherent season is present. The residual is passed
-to PCMCI+ \cite{runge2020pcmcip}, with the test switched between
+independence outcome and provide a computable diagnostic when the seasonal
+component is known. We state the assumptions explicitly: a parametric chirp
+model, sub-Gaussian exogenous noise, a restricted eigenvalue condition on
+the design, operationally recoverable semi-synthetic units, and a main
+validation at $d=12$ with $d=16$ and $d=20$ as scale stress tests. We
+propose an adaptive multi-harmonic decomposition: the chirp phase is
+located by global grid profiling, multiple harmonics share that phase, the
+order is selected by blocked cross-validation under the Nyquist constraint,
+and a phase-randomized gate, calibrated against red-noise surrogates,
+returns linear detrending when no coherent season is present. The residual
+is passed to PCMCI+ \cite{runge2020pcmcip}, with the test switched between
 linear partial correlation and nearest-neighbor conditional mutual
-information \cite{runge2018cmi}. Two honest limits apply. The error
-budget is an attribution device rather than a uniform false-discovery
-guarantee, and semi-synthetic results do not directly imply a more
-accurate graph on real data.
+information \cite{runge2018cmi}. Two scope conditions follow from the
+analysis. The error budget is an attribution device rather than a uniform
+false-discovery guarantee, and semi-synthetic results do not by themselves
+establish a more accurate graph on real data.
 
 The main contributions are as follows.
 \begin{enumerate}
 \item We turn seasonal decomposition into a computable error-control
-problem. The projection distance of the true season onto the fitted
-model class is a diagnostic for representability, logically separate
-from whether conditional independence is preserved, and a pseudo-true
-parameter attributes the misspecification bias to a verifiable energy
-term. A finite-sample error budget then attributes residual false edges
-without claiming a uniform false-discovery guarantee, assembled into
-an end-to-end deterministic decision stability result for the linear
-ParCorr pipeline: a test keeps its decision when the perturbation
-stays inside its margin, with no consistency transfer and no
-probability claim for the data-driven projection.
-\item We propose an adaptive multi-harmonic estimator whose
-decomposition error is controlled inside a stated operating region.
-The chirp phase is located by grid profiling and the order by blocked
-cross-validation under the Nyquist constraint. The blocked rule is
-treated as a prediction-driven selection heuristic, without a
-finite-sample oracle guarantee.
-\item We build a four-axis semi-synthetic evaluation and state its
-scope. It keeps a real electricity seasonal skeleton and adds a known
-graph, controlled drift, and latent variables, covering nonlinear
-tests, period robustness, scale boundaries, and real-data
-reproducibility. On the latent-free, operationally recoverable
-$d=12$ units the method lowers adjacency FDR relative to linear
-detrending on every paired unit and approaches an idealized shape
-reference, while the main validation stays at $d=12$ and the larger
-dimensions are scale stress tests.
+problem. The projection distance of the true season onto the fitted model
+class is a diagnostic for representability, logically separate from whether
+conditional independence is preserved, and a pseudo-true parameter
+attributes the misspecification bias to a verifiable energy term. A
+finite-sample error budget then attributes residual false edges without
+claiming a uniform false-discovery guarantee, assembled into an end-to-end
+deterministic decision stability result for the linear ParCorr pipeline: a
+test keeps its decision when the perturbation stays inside its margin, with
+no consistency transfer and no probability claim for the data-driven
+projection.
+\item We propose an adaptive multi-harmonic estimator whose decomposition
+error is controlled inside a stated operating region. The chirp phase is
+located by grid profiling and the order by blocked cross-validation under
+the Nyquist constraint. We treat the blocked rule as a prediction-driven
+selection heuristic, without a finite-sample oracle guarantee.
+\item We build a four-axis semi-synthetic evaluation and state its scope.
+It keeps a real electricity seasonal skeleton and adds a known graph,
+controlled drift, and latent variables, covering nonlinear tests, period
+robustness, scale boundaries, and real-data reproducibility. On the
+latent-free, operationally recoverable $d=12$ units the method lowers
+adjacency FDR relative to linear detrending on every paired unit and
+approaches an idealized shape reference, while the main validation stays at
+$d=12$ and the larger dimensions are scale stress tests.
 \end{enumerate}
 
 The rest of the paper is organized as follows. Section~\ref{sec:related}

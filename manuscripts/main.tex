@@ -50,34 +50,39 @@ city={Beijing},
 country={China}}
 
 \begin{abstract}
-Causal discovery on seasonal time series usually removes the periodic
-component before applying a constraint-based learner, but a drifting period
-makes this decomposition a source of error rather than a routine preprocessing
-step. A misspecified seasonal fit leaves an autocorrelated residual bias that
-lagged conditional independence tests convert into false edges, and this
-failure is not captured by an unconditional mechanism-preservation requirement.
+Causal discovery on seasonal time series typically removes the periodic
+component before applying a constraint-based learner. This step assumes that
+the period stays fixed over the record. When the period drifts, a fixed-period
+template gradually falls out of alignment with the signal, and the residual
+retains periodic correlation that lagged conditional independence tests can
+read as causal links. An unconditional mechanism-preservation requirement
+does not detect this failure, because it does not relate the residual bias to
+the test threshold.
 
-We present an adaptive multi-harmonic decomposition for drifting periodicity.
-The chirp phase is located by global grid profiling, multiple harmonics share
-that phase, the order is selected by blocked cross-validation under the
-Nyquist constraint, and a red-noise surrogate gate returns linear detrending
-when no coherent season is present. For the linear partial-correlation version
-of PCMCI+, a fixed-schedule theorem gives a deterministic sufficient
-condition: if the per-test perturbation is smaller than the margin between the
-sample statistic and its threshold, no decision flips and the recovered graph
-agrees with the fixed-schedule PCMCI+ graph on the causal process.
+We address drifting periodicity with an adaptive multi-harmonic decomposition.
+A non-sinusoidal seasonal shape needs several harmonics, and we let these
+harmonics share one chirp phase so that they follow the same drifting period.
+The chirp phase is located by global grid profiling, the harmonic order is
+selected by blocked cross-validation under the Nyquist constraint, and a
+red-noise surrogate gate returns linear detrending when no coherent season is
+present. For the linear partial-correlation version of PCMCI+ run on a fixed
+schedule, a deterministic theorem gives a sufficient condition: if the
+per-test perturbation is smaller than the margin between the sample statistic
+and its threshold, no decision flips, and the recovered graph agrees with the
+fixed-schedule PCMCI+ graph on the causal process.
 
-Evaluation uses a semi-synthetic design that keeps a real electricity seasonal
-skeleton and adds a known graph under controlled drift and latent confounders.
-On the latent-free $d=12$ units that form the main validation, the adaptive
-estimator lowers the mean adjacency false discovery rate from $0.632$ to
-$0.164$ and raises the true positive rate from $0.954$ to $0.995$ relative to
-linear detrending. On the reference test list only $2.48\%$ of decisions flip,
-yet the adjacency graph matches exactly on just $2$ of $25$ units, because the
-replayed flips concentrate near the threshold while preprocessing also changes
-which tests PCMCI+ selects. A nonlinear test gives the same ordering, and two
-real-data checks verify reproducibility. The $d=16$ and $d=20$ units are scale
-stress tests rather than part of the main validation.
+We evaluate the method with a semi-synthetic design that keeps a real
+electricity seasonal skeleton and adds a known graph under controlled drift
+and latent confounders. On the latent-free $d=12$ units that form the main
+validation, the adaptive estimator lowers the mean adjacency false discovery
+rate from $0.632$ to $0.164$ and raises the true positive rate from $0.954$ to
+$0.995$ relative to linear detrending. On the reference test list, only
+$2.48\%$ of decisions flip, yet the adjacency graph matches exactly on just
+$2$ of $25$ units: the replayed flips concentrate near the threshold, while
+preprocessing also changes which tests PCMCI+ selects. A nonlinear test gives
+the same ordering, and two real-data checks verify reproducibility. The
+$d=16$ and $d=20$ units are scale stress tests rather than part of the main
+validation.
 \end{abstract}
 
 \begin{highlights}

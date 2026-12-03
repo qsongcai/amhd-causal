@@ -98,10 +98,9 @@ plausibility, but it is not treated as edge evidence and does not orient the
 graph.
 
 The detailed window-by-window findings are reported in
-Section~\ref{sec:real}. One additional point is worth noting here. The
-self-lag edges reproduce in all eight windows under both the raw and the
-adaptive residuals, so this stability is not created by the decomposition
-step. Under the rule above, these checks serve only to judge plausibility and
+Section~\ref{sec:real}. The self-lag edges reproduce in all eight windows
+under both the raw and the adaptive residuals, so this stability is not
+created by the decomposition step. Under the rule above, these checks serve only to judge plausibility and
 never as edge evidence.
 
 \subsection{Stress-test detail and gate calibration}
@@ -184,7 +183,9 @@ separate into a clear ordering.
 \caption{Detailed $d=12$ metrics. The latent-free block averages $25$ units;
 the latent-confounder block is a paired comparison over the same $19$ units
 on which LPCMCI converges. Every pipeline uses PCMCI+ except the LPCMCI row,
-which runs on the adaptive residuals.}
+which runs on the adaptive residuals. The main-text table averages these
+PCMCI+ conditions over all $25$ units; the $19$-unit restriction here applies
+only to the paired comparison that includes LPCMCI.}
 \label{tab:scaledetail}
 \begin{tabular}{rlcccc}
 \toprule
@@ -437,7 +438,7 @@ both adds false edges and misses true edges. Adaptive decomposition stays
 near one on TPR and reaches a clearly lower FDR. On the piecewise design the
 extended Kalman filter diverges at the frequency break. We read this as a
 shared boundary of continuous phase and frequency models, including our own,
-rather than a defect unique to this work.
+not a defect unique to this work.
 \subsection{Nonlinear least-squares asymptotics}
 \label{app:nls}
 
@@ -512,7 +513,7 @@ a fixed-design reference, not a guarantee for the data-driven projection.
 When $b_H=0$, $\lambda_H=0$ and the central Student law gives the nominal
 level $\alpha$. Without Gaussianity, the normal numerator and the
 chi-square denominator in Eq.~\eqref{eq:trep} are no longer exact, and the
-non-central Student law is a CLT approximation rather than a finite-sample
+non-central Student law becomes a CLT approximation, not a finite-sample
 guarantee. No probability bound is claimed for the data-driven projection,
 whose stability is stated deterministically in the main theorem.
 
@@ -712,7 +713,7 @@ residual phase or parameter error stays below the level that changes a graph
 decision when the true phase is representable. The condition is restrictive. On the off-grid
 design reported in the stress tests, the lattice quantization error does not
 vanish and the adaptive estimator no longer matches the phase oracle, which
-defines the approximation floor rather than a removable finite-sample error.
+defines the approximation floor, not a removable finite-sample error.
 
 \subsection{Large-sample CI diagnosis}
 \label{sec:population}
@@ -776,7 +777,7 @@ Proposition~\ref{prop:grid}.
 The first term is the asymptotic recovery rate under correct specification,
 the second is the order-selection variance of the blocked-CV rule, and the
 third records the surrogate gate's role on a non-seasonal series, which is
-kept as a separate term rather than a probability budget. For the fourth,
+kept as a separate term, not a probability budget. For the fourth,
 recall from Eq.~\eqref{eq:covering} that the profiling covering radius is
 the per-axis vector $\boldsymbol\delta_G=(\Delta p_0,\Delta r,\Delta q)$,
 and Proposition~\ref{prop:grid} gives the coordinate-wise Lipschitz risk
