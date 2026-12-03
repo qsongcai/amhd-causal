@@ -390,8 +390,10 @@ test rather than vanishing deterministically.
 
 We derive the reference law used in Proposition~\ref{prop:budget} and record
 the exact discovery configuration. Fix an absent edge and a conditioning set
-$Z$ with $\nu=T-d_Z-2$ degrees of freedom, where $T=n-\tau_{\max}$ is the
-usable length after the lag truncation. Under a Gaussian linear model
+$Z$ with $\nu=T-d_Z-2$ degrees of freedom, where $T$ is the number of valid
+columns in the array built by \texttt{construct\_array}. Under the default
+cut-off \texttt{2xtau\_max}, $T=n-2\tau_{\max}=996$ for the reported
+configuration. Under a Gaussian linear model
 with fixed regressors, Frisch-Waugh reduction leaves a normal numerator and an
 independent chi-square denominator, so the studentized statistic admits the
 representation
@@ -456,7 +458,7 @@ at these degrees of freedom and changes no decision, but the text reports the
 software threshold so that the theorem and Figure~\ref{fig:mechanism} compare
 the same decision.
 
-\subsection{Proofs of end-to-end consistency}
+\subsection{Proofs of deterministic decision stability}
 \label{app:proofs}
 
 This appendix gives the complete proofs behind Theorem~\ref{thm:main}. We use
@@ -792,7 +794,7 @@ $|\hat R_n|>c_\alpha$, where
 \[
 c_\alpha=\frac{t_{\nu,1-\alpha/2}}
 {\sqrt{\nu+t_{\nu,1-\alpha/2}^2}},
-\qquad\nu=T-d_Z-2,\quad T=n-\tau_{\max}.
+\qquad\nu=T-d_Z-2.
 \]
 The pipeline and causal-process decisions use the same deterministic
 threshold. Let $R_n$ be the sample statistic on the causal process and

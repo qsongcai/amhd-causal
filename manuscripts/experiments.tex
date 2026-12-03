@@ -127,17 +127,17 @@ the UCI Electricity Load Diagrams 2011--2014 source pools.}
 \toprule
 experiment & source slice & grid & seeds & output \\
 \midrule
-Main $d=12$ & p1\_scale\_e8; clients 100, 200; $n=1000$ & full & 45--69, 25 & tab:d12; fig:scalelpcmci, tab:scaledetail \\
-Scale stress & pkg6\_scale\_v2; $d=12,16,20$; $n=1000$ & full & 5 seeds, 2 clients & tab:scaledetail \\
-Component ablation & p1\_ablation; $n=1000$ & full & 45--69, 25 & fig:ablation \\
-Gate factorial & p1\_factorial; $n=1000$ & full & 45--69, 25 & fig:factorial, tab:factorial \\
-Test-level stability & p1\_trueM; tests/units; $n=1000$ & full & 45--69, 25 & fig:mechanism, tab:truemband, tab:matchcount \\
-Theory discrimination & p1\_theory\_discrim; $n=1000$ & full & 45--69, 25 & tab:discrim \\
-Large-sample diagnosis & p1\_oracle\_e9\_v2; $n=10000$ & full & 45, 1 & fig:oracle \\
-Grid refinement & p1\_grid\_e2; $n=200$--4000 & reduced & 0--29, 30 & fig:gridrefine \\
-GP comparison & p1\_gp\_e7, p1\_gp\_paired & design grid & 0--23, 24 & fig:gp, fig:gppaired, tab:gppaired \\
-Gate calibration & p1\_gate; $n=500$--2000 & gate grid & surrogate runs & fig:gatecalib \\
-Stress designs & p1\_core; $n=1000$ & full & 0--99, 100 & fig:killer, tab:stressdetail \\
+Main $d=12$ & p1\_scale\_e8; clients 100, 200; $n=1000$ & full & 45--69, 25 & T\ref{tab:d12}; F\ref{fig:scalelpcmci}, T\ref{tab:scaledetail} \\
+Scale stress & pkg6\_scale\_v2; $d=12,16,20$; $n=1000$ & full & 5 seeds, 2 clients & T\ref{tab:scaledetail} \\
+Component ablation & p1\_ablation; $n=1000$ & full & 45--69, 25 & F\ref{fig:ablation} \\
+Gate factorial & p1\_factorial; $n=1000$ & full & 45--69, 25 & F\ref{fig:factorial}, T\ref{tab:factorial} \\
+Test-level stability & p1\_trueM; tests/units; $n=1000$ & full & 45--69, 25 & F\ref{fig:mechanism}, T\ref{tab:truemband}, T\ref{tab:matchcount} \\
+Theory discrimination & p1\_theory\_discrim; $n=1000$ & full & 45--69, 25 & T\ref{tab:discrim} \\
+Large-sample diagnosis & p1\_oracle\_e9\_v2; $n=10000$ & full & 45, 1 & F\ref{fig:oracle} \\
+Grid refinement & p1\_grid\_e2; $n=200$--4000 & reduced & 0--29, 30 & F\ref{fig:gridrefine} \\
+GP comparison & p1\_gp\_e7, p1\_gp\_paired & design grid & 0--23, 24 & F\ref{fig:gp}, F\ref{fig:gppaired}, T\ref{tab:gppaired} \\
+Gate calibration & p1\_gate; $n=500$--2000 & gate grid & surrogate runs & F\ref{fig:gatecalib} \\
+Stress designs & p1\_core; $n=1000$ & full & 0--99, 100 & F\ref{fig:killer}, T\ref{tab:stressdetail} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -281,8 +281,8 @@ flips.
 A direct comparison of the two stability quantities, reported in
 Table~\ref{tab:discrim}, separates what the a priori bound can decide from
 what the observed deterministic inequality shows. For each replayed test we
-evaluate the Lemma~2 perturbation bound
-$\eta_q$ and the observed perturbation $|\hat R_q-R_q|$ against the margin
+evaluate the perturbation bound of Lemma~\ref{lem:two},
+$\eta_q$, and the observed perturbation $|\hat R_q-R_q|$ against the margin
 $m_q$.
 
 \begin{table}[ht]

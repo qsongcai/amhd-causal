@@ -436,12 +436,15 @@ graph, write the partial correlation statistic as
 \label{eq:statdecomp}
 \end{equation}
 where $b_H$ is the systematic component of the residual seasonal bias and
-$\xi_H$ is the sampling fluctuation. After the lag truncation the usable
-sample length is $T=n-\tau_{\max}$, and the ParCorr statistic uses a Student
-$t$ reference with $\nu=T-d_Z-2$ degrees of freedom, where $d_Z$ is the
-dimension of the conditioning set. This is exactly the convention of the
-software implementation, which does not subtract the number of harmonics used
-by the external preprocessing. The two-sided test rejects at level
+$\xi_H$ is the sampling fluctuation. Let $T$ be the number of valid columns
+in the array that \texttt{construct\_array} builds for the test. The default
+cut-off \texttt{2xtau\_max} discards $2\tau_{\max}$ leading samples, so
+$T=n-2\tau_{\max}$, which equals $996$ for $n=1000$ and $\tau_{\max}=2$.
+The ParCorr statistic uses a Student $t$ reference with $\nu=T-d_Z-2$
+degrees of freedom, where $d_Z$ is the dimension of the conditioning set.
+This is exactly the convention of the software implementation, which does
+not subtract the number of harmonics used by the external preprocessing.
+The two-sided test rejects at level
 $\alpha$ when $|\hat\rho_H|>c_\alpha$, with
 \begin{equation}
 c_\alpha=\frac{t_{\nu,1-\alpha/2}}
@@ -619,7 +622,7 @@ Proposition~\ref{prop:grid} are restricted to the $r>0$ region. The
 fixed-window risk comparison does not use this identifiability and remains
 valid at $r=0$.
 
-\subsection{End-to-end consistency guarantee}
+\subsection{Deterministic decision stability under a fixed schedule}
 \label{sec:endtoend}
 
 The propositions above are component-level results. We now assemble them into
@@ -640,7 +643,7 @@ conditioning dimension observed among the executed tests, so $d_Z\le
 K_{\max}$. Let $G_n^*$ and $\hat G_n$ denote the oracle and pipeline output
 graphs.
 
-\begin{assumption}[Consistency assumptions]
+\begin{assumption}[Stability assumptions]
 \label{ass:endtoend}
 We use the following conditions.
 \begin{itemize}\setlength{\itemsep}{1pt}

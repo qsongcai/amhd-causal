@@ -14,10 +14,11 @@ attributes the residual false edges to the shape approximation, the phase
 grid, or the sampling level without assigning every edge to a single cause.
 An end-to-end decision stability result ties these components together:
 under bounded decomposition error and a per-test margin, no test decision
-flips, so the recovered graph agrees with the graph on the causal process. Consistency for the true
-graph is not asserted directly: it is transferred from a consistent oracle
-PCMCI+ procedure under additional assumptions, including an appropriate
-sequence of test levels.
+flips, so the recovered graph agrees with the graph that PCMCI+ produces on
+the causal process under the same fixed schedule. This is a deterministic
+decision-stability statement, not a consistency transfer. It makes no claim
+about the true graph and carries no consistency over from an oracle
+procedure.
 
 For drifting periodicity we proposed an adaptive multi-harmonic estimator in
 which the chirp phase is located by grid profiling, the order is selected by
