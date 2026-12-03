@@ -39,13 +39,23 @@ discovery algorithm           & tigramite 5.2.10.1 PCMCI+ \\
 conditional independence test & ParCorr (main), CMIknn (nonlinear check) \\
 maximum lag $\tau_{\max}$      & $2$, with $\tau_{\min}=0$ \\
 PC alpha                      & $0.05$ \\
-max conditioning set          & $4$ \\
-collider rule                 & conservative majority, conflict resolution \\
+skeleton conditioning         & $\mathrm{max\_conds\_dim}=4$ \\
+MCI conditioning              & parent-set union, observed max $d_Z=27$ \\
+collider rule                 & majority, conflict resolution \\
 PCMCI+ timeout                & $240$ s, $60$-unit scale study \\
 LPCMCI timeout                & $420$ s, $d=12$ latent study \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+The main-text discovery table, the supplementary metric tables, and the
+corresponding figures are generated from the same per-run records, not from
+separate configurations. Each record stores the data-generation setting, the
+seed, the discovery parameters, the timeout status, and the scoring version,
+so every reported number can be traced to a named run. The coarse eight-point
+phase grid and the fine $26$-point grid are named separately wherever both
+appear, and their run times are not compared as if the two grids were
+identical.
 
 \subsection{Real-data domain plausibility}
 \label{app:domain}
@@ -63,37 +73,6 @@ self-lag edges reproduce in all eight windows under both the raw and the
 adaptive residuals, so this stability is not created by the decomposition
 step. Under the rule above, these checks serve only to judge plausibility and
 never as edge evidence.
-
-\subsection{Scale-experiment outcome classes}
-\label{app:scale}
-
-Table~\ref{tab:scaleclasses} summarizes the three outcome classes over the
-$60$ units of the scale experiment. The classification uses the recorded
-discovery status and the shape-oracle true positive rate. A unit is marked
-nonconverged when every method is terminated at the timeout, pathological
-when its shape oracle cannot recover the graph with a true positive rate
-below $0.2$, and assigned to the operationally recoverable class otherwise.
-These are empirical classes based on recovery status, not claims of causal
-identifiability.
-
-\begin{table}[ht]
-\centering
-\small
-\caption{Outcome classes over the $60$ scale-experiment units.}
-\label{tab:scaleclasses}
-\begin{tabular}{lccp{150pt}}
-\toprule
-class & count & fraction & defining feature \\
-\midrule
-recoverable   & 44 & 0.733 & PCMCI+ recovers skeleton, adaptive wins on FDR \\
-pathological   & 15 & 0.250 & shape oracle TPR $<0.2$, ParCorr does not sparsify skeleton \\
-nonconverged   & 1  & 0.017 & all methods stopped at $240$ s timeout \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Section~\ref{sec:limitation} gives the attribution of these outcome classes
-and the resulting scope restriction.
 
 \subsection{Stress-test detail and gate calibration}
 \label{app:stress}
@@ -159,19 +138,22 @@ LPCMCI condition and the arrow-level scores. The LPCMCI run uses the adaptive
 residuals at $n_{\mathrm{latent}}=2$. The ground truth contains only the
 structural edges over observed nodes; no latent-projected PAG ground truth is
 constructed, so the LPCMCI PAG is compared at the skeleton layer against the
-observed-node DAG. The LPCMCI row is averaged over the 19 converged units:
-6 of the 25 runs (24\%) time out and are excluded from the mean. Its arrow
-recall is slightly higher than PCMCI+, but its adjacency FDR is also higher
-on the converged units, so the two methods do not separate into a clear
-ordering.
+observed-node DAG. The LPCMCI row is compared on the same 19 units as every
+other latent-condition row. Six of the 25 LPCMCI runs (24\%) time out, so
+the latent-condition comparison is restricted to the 19 converged units,
+and all PCMCI+ rows in that block are recomputed on those same units rather
+than averaged over 25. On this paired comparison LPCMCI has the highest TPR
+and arrow recall, but its adjacency FDR is also higher than the PCMCI+ rows,
+so the two methods do not separate into a clear ordering.
 
 \begin{table}[ht]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{5pt}
-\caption{Detailed $d=12$ metrics over $25$ units per condition, except the
-LPCMCI row, which averages the 19 converged units. Every pipeline uses PCMCI+
-except the LPCMCI row, which runs on the adaptive residuals.}
+\caption{Detailed $d=12$ metrics. The latent-free block averages $25$ units;
+the latent-confounder block is a paired comparison over the same $19$ units
+on which LPCMCI converges. Every pipeline uses PCMCI+ except the LPCMCI row,
+which runs on the adaptive residuals.}
 \label{tab:scaledetail}
 \begin{tabular}{rlcccc}
 \toprule
@@ -180,10 +162,10 @@ $n_{\mathrm{latent}}$ & pipeline & adj.\ TPR & adj.\ FDR & arrow recall & arrow 
 0 & detrend            & 0.954 & 0.632 & 0.762 & 0.348 \\
 0 & adaptive           & 0.995 & 0.164 & 0.961 & 0.858 \\
 0 & shape oracle       & 0.996 & 0.136 & 0.975 & 0.890 \\
-2 & detrend            & 0.935 & 0.654 & 0.739 & 0.344 \\
-2 & adaptive           & 0.975 & 0.477 & 0.876 & 0.562 \\
+2 & detrend            & 0.949 & 0.659 & 0.764 & 0.342 \\
+2 & adaptive           & 0.981 & 0.480 & 0.890 & 0.565 \\
 2 & adaptive, LPCMCI   & 0.993 & 0.541 & 0.950 & 0.431 \\
-2 & shape oracle       & 0.980 & 0.454 & 0.889 & 0.591 \\
+2 & shape oracle       & 0.986 & 0.461 & 0.901 & 0.584 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -202,17 +184,33 @@ only at $n_{\mathrm{latent}}=2$.}
 \subsection{Reference-process validation against the true structural process}
 \label{app:truem}
 
-The main-text mechanism probe uses the shape oracle, which reconstructs the
-causal process by subtracting the known season and detrending. The DGP can
-instead return the latent structural process $M$ directly, before the seasonal
-component is imposed and without any detrending. Table~\ref{tab:truemband}
-compares the two references on the same $25$ latent-free $d=12$ units. The
+Each reference pipeline first runs a complete PCMCI+ analysis. The probe
+takes the set of test triples $(X,Y,Z)$ recorded by the reference PCMCI+ in
+its \texttt{ci\_results} store as the comparison list, and replays every one
+of those triples on the adaptive test object through a direct
+\texttt{run\_test} call. This is therefore a replay of the reference test
+list, not the intersection of the two executed test sets and not a preset
+list, and a triple is a distinct test for each conditioning set $Z$. Table
+\ref{tab:matchcount} records, for three representative units, the executed
+test counts on each side and their overlap before any replay. A substantial
+share of triples is executed on only one side, so the replay flip rate
+describes the reference list and the final graph-level FDR difference cannot
+be attributed entirely to these replayed flips. The evidence bands use only
+the reference $p$-value, with boundaries at $0.01$, $0.05$, and $0.10$.
+
+The main-text probe uses the latent structural process $M$ as its primary
+reference, which the DGP returns directly before the seasonal component is
+imposed and without any detrending. The shape oracle is the sensitivity
+reference, which reconstructs the causal process by subtracting the known
+season and then detrending. Table~\ref{tab:truemband} compares the two
+references on the same $25$ latent-free $d=12$ units. The
 overall flip rate, the band-specific rates, and the graph-level agreement are
-all essentially identical. On matched test triples the two reference ParCorr
-statistics have correlation $0.99998$, their $p$-values have correlation
-$0.9986$, and their flip decisions agree on $99.74\%$ of the $23{,}047$
-matched tests. The mean reference FDR is $0.140$ for $M$ and $0.136$ for the
-shape oracle, against $0.164$ for the adaptive pipeline.
+all essentially identical. On the replayed reference triples the two
+reference ParCorr statistics have correlation $0.99998$, their $p$-values
+have correlation $0.9986$, and their flip decisions agree on $99.74\%$ of
+the $23{,}047$ replayed tests. The mean reference FDR is $0.140$ for $M$
+and $0.136$ for the shape oracle, against $0.164$ for the adaptive
+pipeline.
 
 \begin{table}[ht]
 \centering
@@ -238,22 +236,32 @@ exact adjacency matches & $2/25$ & $3/25$ \\
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:truem} shows the same result graphically. The grouped bars in
-the left panel coincide within every evidence band, and the paired reference
-statistics in the right panel lie on the identity line. The shape oracle is
-therefore a statistically equivalent proxy for the true structural process,
-which confirms that the error-propagation explanation is an artifact of
-neither the reference choice nor the detrending step.
-
-\begin{figure}[ht]
+\begin{table}[ht]
 \centering
-\includegraphics[width=\textwidth]{figures/p1_trueM.png}
-\caption{Reference-process equivalence over $25$ $d=12$ units. Left: decision
-flip rate by evidence band for the true process $M$ and the shape oracle.
-Right: paired ParCorr statistics for the two references on identical test
-triples, with the identity line.}
-\label{fig:truem}
-\end{figure}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\caption{Executed test-set overlap before replay, for three representative
+units. Counts are the PCMCI+ \texttt{ci\_results} keys on each side; the
+overlap is the set of triples executed by both searches.}
+\label{tab:matchcount}
+\begin{tabular}{rrrrr}
+\toprule
+unit & reference tests & adaptive tests & overlap & ref-only / adapt-only \\
+\midrule
+45 & 1390 & 1193 & 781 & 609 / 412 \\
+55 & 634  & 630  & 548 & 86 / 82 \\
+65 & 645  & 837  & 458 & 187 / 379 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The grouped bars coincide within every evidence band, and the paired
+reference statistics lie on the identity line. The high correlation and
+the close band-specific rates indicate that the two references give
+similar results, not that they are formally statistically equivalent, and
+the error-propagation explanation is an artifact of neither the reference
+choice nor the detrending step. The corresponding figure is reported in
+the main text.
 
 \subsection{Independent factorial rerun}
 \label{app:factorial}
@@ -416,9 +424,10 @@ below one, with one serving only as a trivial upper bound. This expression is
 a fixed-design reference, not a guarantee for the data-driven projection.
 When $b_H=0$, $\lambda_H=0$ and the central Student law gives the nominal
 level $\alpha$. Without Gaussianity, the normal numerator and the
-chi-square denominator in Eq.~\eqref{eq:trep} are no longer exact, the
-non-central Student law is a CLT approximation, and
-Eq.~\eqref{eq:budgetconc} is the finite-sample bound that remains valid.
+chi-square denominator in Eq.~\eqref{eq:trep} are no longer exact, and the
+non-central Student law is a CLT approximation rather than a finite-sample
+guarantee. No probability bound is claimed for the data-driven projection,
+whose stability is stated deterministically in the main theorem.
 
 The discovery step is tigramite 5.2.10.1 PCMCI+, run with
 $\tau_{\min}=0$ and $\tau_{\max}=2$, so contemporaneous edges enter through
@@ -426,7 +435,7 @@ the same ParCorr test at $\tau=0$. The test is linear partial correlation at
 $\mathrm{pc\_alpha}=0.05$ with $\mathrm{max\_conds\_dim}=4$. The skeleton
 stage uses the PC-stable parent ordering, parents are processed by fixed
 variable index rather than by test strength, and the collider stage uses the
-conservative majority rule with conflict resolution enabled. Under reliable
+majority rule with conflict resolution enabled. Under reliable
 (oracle) independence judgments this schedule is order independent, and the
 output does not depend on the parent processing order. With finite sample
 test errors the order independence is approximate, which is the regime in
@@ -452,18 +461,17 @@ The decomposition error bound $a_n$ in (A5) aggregates four terms: the
 nonlinear least squares recovery term of order $O(n^{-1/2})$ from
 Proposition~\ref{prop:recovery}, the order-selection variance of order
 $O(\operatorname{tr}(P_H\Sigma_X)/n)$ from the blocked-CV rule of
-Section~\ref{prop:oracle}, the gate error
-probability from Proposition~\ref{prop:gate} that enters $\delta_g$, and the
-grid profiling term of order $O(\sqrt{L_G})$ from
+Section~\ref{prop:oracle}, the gate error from Proposition~\ref{prop:gate},
+and the grid profiling term of order $O(\sqrt{L_G})$ from
 Proposition~\ref{prop:grid}.
 \end{lemma}
 
 \begin{proof}
 The first term is the asymptotic recovery rate under correct specification,
 the second is the order-selection variance of the blocked-CV rule, and the
-third is the probability that the surrogate gate enables a chirp on a
-non-seasonal series, which is charged to the global failure budget rather
-than to the deterministic error. For the fourth term, recall from
+third records the surrogate gate's role on a non-seasonal series, which is
+kept as a separate gate term rather than a probability budget. For the
+fourth term, recall from
 Eq.~\eqref{eq:covering} that the profiling covering radius is the per-axis
 vector $\boldsymbol\delta_G=(\Delta p_0,\Delta r,\Delta q)$, and
 Proposition~\ref{prop:grid} gives the coordinate-wise Lipschitz risk bound
@@ -604,6 +612,11 @@ innovations and a predetermined candidate set. It does not cover general
 nonlinear PCMCI+ processes, weak dependence, contemporaneous endogenous
 regressors, or a failed restricted eigenvalue condition, all of which are
 outside the scope of Theorem~\ref{thm:main}.
+
+The following concentration lemma is an optional probability result under a
+predetermined design. The deterministic theorem does not use it, and it is
+retained only to record what a finite-sample probability statement would
+require.
 
 \begin{lemma}[Projected finite-sample concentration]
 \label{lem:three}
@@ -774,106 +787,87 @@ c_\alpha=\frac{t_{\nu,1-\alpha/2}}
 {\sqrt{\nu+t_{\nu,1-\alpha/2}^2}},
 \qquad\nu=n-d_H-d_Z.
 \]
-The actual and oracle decisions use the same deterministic threshold. On the
-intersection of the decomposition and concentration events, define
-$e_n=C_La_n+d_n+b_n$, so that $|\hat R_n-\rho|\le e_n$. If the two-sided margin
-satisfies
-\[
-\big||\rho|-c_\alpha\big|\ge\kappa_n
-\qquad\text{and}\qquad
-\kappa_n>e_n,
-\]
-then
+The pipeline and causal-process decisions use the same deterministic
+threshold. Let $R_n$ be the sample statistic on the causal process and
+define the deterministic perturbation $e_n=C_La_n+d_n$, so that
+$|\hat R_n-R_n|\le e_n$ by Lemma~\ref{lem:two}. If
 \begin{equation}
-\mathbf 1\{|\hat R_n|>c_\alpha\}
-=\mathbf 1\{|\rho|>c_\alpha\}.
+|\hat R_n-R_n|<\bigl||R_n|-c_\alpha\bigr|,
 \label{eq:lemfour}
 \end{equation}
+which holds whenever $e_n<\bigl||R_n|-c_\alpha\bigr|$, then the two
+decisions agree,
+\[
+\mathbf 1\{|\hat R_n|>c_\alpha\}
+=\mathbf 1\{|R_n|>c_\alpha\}.
+\]
 \end{lemma}
 
 \begin{proof}
-The margin has two exhaustive cases. For a true edge,
-$|\rho|\ge c_\alpha+\kappa_n$. The reverse triangle inequality gives
+Write the two exhaustive cases using the sample statistic rather than a
+population quantity. For a causal-process decision that rejects,
+$|R_n|>c_\alpha$. The reverse triangle inequality gives
 \[
-|\hat R_n|\ge|\rho|-e_n
-\ge c_\alpha+\kappa_n-e_n>c_\alpha,
+|\hat R_n|\ge|R_n|-|\hat R_n-R_n|>c_\alpha,
 \]
-where the strict inequality uses $\kappa_n>e_n$. The test rejects, matching
-the oracle decision. For a nonedge, $|\rho|\le c_\alpha-\kappa_n$, and the
-triangle inequality gives
+because the perturbation is strictly smaller than
+$\bigl||R_n|-c_\alpha\bigr|=|R_n|-c_\alpha$. The pipeline also rejects.
+For a causal-process decision that does not reject, $|R_n|\le c_\alpha$, and
+the triangle inequality gives
 \[
-|\hat R_n|\le|\rho|+e_n
-\le c_\alpha-\kappa_n+e_n<c_\alpha.
+|\hat R_n|\le|R_n|+|\hat R_n-R_n|<c_\alpha,
 \]
-The test does not reject, again matching the oracle. The form
-$||\rho|-c_\alpha|$, rather than $|\rho-c_\alpha|$, is needed because the
-two-sided test has thresholds $\pm c_\alpha$; measuring the distance of
-$|\rho|$ to the single positive threshold covers negative true edges and
-nonedges approaching the threshold from inside. If the decomposition event
-has probability at least $1-\delta_g$ and the concentration event at least
-$1-\delta$, a union bound gives Eq.~\eqref{eq:lemfour} with probability at
-least $1-\delta_g-\delta$.
+because $\bigl||R_n|-c_\alpha\bigr|=c_\alpha-|R_n|$. The pipeline does not
+reject. The form $\bigl||R_n|-c_\alpha\bigr|$, rather than $|R_n-c_\alpha|$,
+is needed because the two-sided test has thresholds $\pm c_\alpha$. Every
+step is deterministic and no probability event is invoked.
 \end{proof}
 
-\begin{lemma}[Uniform agreement over all candidate tests]
+\begin{lemma}[Deterministic agreement over all candidate tests]
 \label{lem:five}
-Let $\mathcal T_n$ be the predetermined candidate set with $N_n$ elements,
-where every conditioning set has size at most $K_{\max}$. Define the uniform
+Let $\mathcal T_n$ be the fixed candidate set with $N_n$ elements, where
+every conditioning set has size at most $K_{\max}$. Define the common
 quantities
 \[
 \sigma_0=\min_{j\in\mathcal T_n}
 \min\{\sigma_{0,X,j},\sigma_{0,Y,j}\},
-\qquad C_L=\frac4{\sigma_0},
+\qquad C_L=\frac4{\sigma_0}.
 \]
 Let $\lambda_Z$ be the smallest restricted-eigenvalue lower bound and $b_Z$
 the largest conditioning-design perturbation over the candidate tests, with
 common process scale $s$. Define the design-projection term
-$d_n=8s\,b_Z/(\sigma_0\lambda_Z)$. Then
+$d_n=8s\,b_Z/(\sigma_0\lambda_Z)$ and the deterministic perturbation
+$e_n=C_La_n+d_n$, identical for every test. If each test satisfies
 \[
-x_N=\log\frac{8N_n}{\delta_s},
-\qquad
-b_n=6C_0K^2\sqrt{\frac{x_N}{r_{\min}}},
-\qquad
-\bar e_n=C_La_n+d_n+b_n.
+e_n<\bigl||R_{n,j}|-c_{\alpha,j}\bigr|,
 \]
-Let $G$ be the intersection of the shared decomposition event and all
-concentration events, and let $\underline\kappa_n=\min_j\kappa_{n,j}$ with
-$\kappa_{n,j}=||\rho_j|-c_{\alpha,j}|$. If
-$\underline\kappa_n>\bar e_n$, then on $G$,
+then Lemma~\ref{lem:two} gives $|\hat R_{n,j}-R_{n,j}|\le e_n$, and
 \begin{equation}
 \mathbf 1\{|\hat R_{n,j}|>c_{\alpha,j}\}
-=\mathbf 1\{|\rho_j|>c_{\alpha,j}\}
+=\mathbf 1\{|R_{n,j}|>c_{\alpha,j}\}
 \quad\text{for every }j\in\mathcal T_n,
 \label{eq:lemfive}
 \end{equation}
-and $\Pr(G)\ge1-\delta_g-\delta_s$.
+This is a pointwise deterministic condition, not a union bound, and it
+carries no probability.
 \end{lemma}
 
 \begin{proof}
-The shared decomposition event is
-$E_a=\{\max_i\|\delta_i\|/\sqrt n\le a_n\}$, together with the conditioning
-design bounds $\lambda_Z$ and $b_Z$. Lemma~\ref{lem:two} then yields
-$|\hat R_{n,j}-R_{n,j}|\le C_La_n+d_n$, where the first term is the direct
-decomposition error and $d_n$ is the error from the perturbed conditioning
-projection. The multi-test version of Lemma~\ref{lem:three} gives
-$|R_{n,j}-\rho_j|\le b_n$ simultaneously.
-Hence on $G$,
+Apply Lemma~\ref{lem:four} to every candidate test. The perturbation is a
+single shared quantity because the decomposition is one global projection,
+and the condition is checked against each test's own threshold margin.
+Lemma~\ref{lem:two} yields
+$|\hat R_{n,j}-R_{n,j}|\le C_La_n+d_n=e_n$, where the first term is the
+direct decomposition error and $d_n$ is the error from the perturbed
+conditioning projection. The reverse triangle inequality,
 \[
-|\hat R_{n,j}-\rho_j|\le C_La_n+d_n+b_n=\bar e_n
-<\underline\kappa_n\le\kappa_{n,j}
-=\big||\rho_j|-c_{\alpha,j}\big|.
+\big||\hat R_{n,j}|-|R_{n,j}|\big|
+\le|\hat R_{n,j}-R_{n,j}|
+<\big||R_{n,j}|-c_{\alpha,j}\big|,
 \]
-The reverse triangle inequality for absolute values,
-\[
-\big||\hat R_{n,j}|-|\rho_j|\big|
-\le|\hat R_{n,j}-\rho_j|
-<\big||\rho_j|-c_{\alpha,j}\big|,
-\]
-places $|\hat R_{n,j}|$ and $|\rho_j|$ strictly on the same side of
-$c_{\alpha,j}$, which proves Eq.~\eqref{eq:lemfive}. For the probability,
-the decomposition budget is counted once because $E_a$ is a shared event,
-while each test receives concentration budget $\delta_s/N_n$; the union bound
-gives $\Pr(G^c)\le\delta_g+N_n(\delta_s/N_n)=\delta_g+\delta_s$.
+places $|\hat R_{n,j}|$ and $|R_{n,j}|$ on the same side of
+$c_{\alpha,j}$ for every $j$, which proves Eq.~\eqref{eq:lemfive}. No
+concentration term or probability event is used.
 \end{proof}
 
 \begin{lemma}[Execution-path induction]
@@ -883,10 +877,11 @@ there are deterministic functions $\sigma,\delta$ with
 $\tau_k=\sigma(S_k)$ and $S_{k+1}=\delta(S_k,a_k)$, where $S_k$ is the complete
 algorithm state and $a_k\in\{0,1\}$ is the binary CI answer, and the scheduler
 processes a fixed finite queue in which every complete test specification
-appears at most once and is never re-enqueued. Then on the global event $G$ of
-Lemma~\ref{lem:five}, the actual and oracle state paths coincide, and
+appears at most once and is never re-enqueued. Then, under the deterministic
+per-test condition of Lemma~\ref{lem:five}, the actual and oracle state
+paths coincide, and
 \begin{equation}
-G\subseteq\{\hat G_n=G_n^*\}.
+\hat G_n=G_n^*.
 \label{eq:lemsix}
 \end{equation}
 \end{lemma}
@@ -907,8 +902,9 @@ is stated explicitly.
 Now induct on the step count. The base case $S_0=\hat S_0$ holds because the
 initial state is fixed by the node set and queue and contains no data-driven
 choice. Assuming $S_k=\hat S_k$, determinism of $\sigma$ gives
-$\tau_k=\sigma(S_k)=\sigma(\hat S_k)=\hat\tau_k$. On $G$, Lemma~\ref{lem:five}
-gives $\hat a_k=a_k$, and determinism of $\delta$ gives
+$\tau_k=\sigma(S_k)=\sigma(\hat S_k)=\hat\tau_k$. Under the deterministic
+condition of Lemma~\ref{lem:five}, the two binary answers agree,
+$\hat a_k=a_k$, and determinism of $\delta$ gives
 $S_{k+1}=\delta(S_k,a_k)=\delta(\hat S_k,\hat a_k)=\hat S_{k+1}$. By induction
 the terminal states agree, proving Eq.~\eqref{eq:lemsix}.
 \end{proof}
@@ -937,18 +933,16 @@ per-step coupling. Lagged edges are
 oriented by the time order, and contemporaneous orientation is covered by the
 same mechanism.
 
-\emph{Probability layers and asymptotics.} The execution-path induction is
-the deterministic core of Theorem~\ref{thm:main}: once the per-test margin
-condition holds, $\hat G_n=G_n^*$ follows without an additional probabilistic
-step. The probability layer enters only through the concentration event that
-bounds $b_n$. On that event, which holds with probability at least
-$1-\delta_g-\delta_s$, the equality with the oracle graph is obtained. That
-$G_n^*$ equals the true CPDAG is not a
-consequence of the induction; it is the separate soundness and completeness
-result of PCMCI+ under consistent tests, invoked after checking that its
-assumptions match (A1), (A2), the oracle definition, and the algorithm
-version. The limits $a_n,b_n\to0$ do not by themselves drive the failure
-probability to zero; explicit budget sequences $\delta_g(n),\delta_s(n)\to0$
-are required, under which $\Pr(\hat G_n=G_n^*)\to1$. Combined with the
-external soundness and completeness theorem, this gives asymptotic
-consistency of the pipeline graph for the true time-series CPDAG.
+\emph{Asymptotics.} The execution-path induction is the deterministic core
+of Theorem~\ref{thm:main}: once the per-test condition holds,
+$\hat G_n=G_n^*$ follows without a probabilistic step. The concentration
+lemma is an optional probability result recorded separately and is not used
+in this argument. That $G_n^*$ equals the true CPDAG is not a consequence
+of the induction; it is the separate soundness and completeness result of
+PCMCI+ under consistent tests, invoked after checking that its assumptions
+match (A1), (A2), and the algorithm version. For the asymptotic transfer,
+suppose the oracle PCMCI+ procedure is itself consistent and the
+deterministic decomposition errors obey $a_n,d_n\to0$. The per-test
+condition then holds for every test as the sample grows, so the stability
+result transfers the oracle consistency to the pipeline. No finite-sample
+probability is claimed for the data-driven projection.

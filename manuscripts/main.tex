@@ -57,12 +57,12 @@ decisions, not by an unconditional mechanism-preservation requirement. We
 first characterize seasonal representability through the projection distance
 of the true season onto the fitted model class. This distance is a diagnostic
 for the representability of the seasonal component, logically separate from
-whether conditional independence is preserved. We then build a finite-sample error budget that
-attributes false edges to the residual decomposition bias, using a non-central
-Student reference under Gaussian linear designs and a self-normalized
-concentration bound without Gaussianity. Misspecification leaves an
-autocorrelated irreducible bias that lagged independence tests convert into
-false edges.
+whether conditional independence is preserved. We then build a deterministic
+error budget that attributes false edges to the residual decomposition bias,
+using a non-central Student reference under Gaussian linear designs as an
+idealized reference rather than a guarantee for the fitted residual.
+Misspecification leaves an autocorrelated irreducible bias that lagged
+independence tests convert into false edges.
 
 For drifting periodicity we propose an adaptive multi-harmonic decomposition.
 The chirp phase is located by global grid profiling with an inner least
@@ -81,21 +81,25 @@ procedure consistent.
 
 Because no ground-truth graph is observable on real data, evaluation uses a
 semi-synthetic design that keeps a real electricity seasonal skeleton and
-adds a known causal graph under controlled drift and latent confounders. On
+adds a known causal graph under controlled drift and latent confounders.
+Increasing the harmonic count supplies the largest reduction in adjacency
+FDR, the gate adds a quantifiable precision and run-time trade-off, and the
+remaining test differences concentrate near the significance threshold. On
 the latent-free, operationally recoverable $d=12$ units the adaptive
 estimator lowers adjacency FDR relative to linear detrending on every paired
 unit and closely matches an idealized shape reference. A nonlinear
 conditional independence test gives the same ordering, and two real-data
-checks verify reproducibility without claiming a more accurate graph. A
-scale experiment defines an empirical scope of at most twelve variables.
+checks verify reproducibility without claiming a more accurate graph. The
+main validation is completed at $d=12$, while $d=16$ and $d=20$ serve as
+scale stress tests.
 \end{abstract}
 
 \begin{highlights}
 \item A projection distance gives an $L^2$ representability diagnostic, logically separate from whether conditional independence is preserved.
-\item A finite-sample error budget ties false edges to decomposition bias.
+\item A deterministic error budget ties false edges to decomposition bias.
 \item An end-to-end theorem gives deterministic decision stability against the PCMCI+ output under a per-test margin.
-\item An adaptive multi-harmonic chirp model selects its order by blocked cross-validation.
-\item An adaptive gate returns detrending as a conservative baseline fallback when no coherent season is present.
+\item Multi-harmonic order supplies the largest FDR reduction and is selected by blocked cross-validation.
+\item An adaptive gate gives a precision and run-time trade-off, falling back to detrending when no coherent season is present.
 \end{highlights}
 
 \begin{keyword}

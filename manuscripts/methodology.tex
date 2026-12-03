@@ -299,9 +299,17 @@ three-parameter optimum, including the curvature axis. The parameter and
 residual bounds additionally use identifiability through quadratic growth.
 Jointly refining all three spacings drives $L_G$ and the downstream bounds to
 zero. Refining a single spacing removes only its own term, while the other two
-remain. The cumulative-phase Lipschitz constants are evaluated on the fixed
-observation window in normalized time, where the phase is smooth in bounded
-parameters, so they stay bounded and do not grow with $n$.
+remain. The cumulative-phase Lipschitz constants are evaluated on a fixed
+observation window, where they are bounded for that window. They do not stay
+bounded as the window grows. At the allowed drift rate $r=0$ the cumulative
+phase is $\phi(t)=2\pi t/p_0$, whose derivative with respect to $p_0$ is
+$2\pi t/p_0^2$ and grows linearly with $t$, because the normalized drift
+argument does not remove the accumulated phase increments. The grid risk
+bound is therefore a fixed-window population-risk comparison, not a
+statement that is uniform in $n$. A result as $n$ grows must specify the
+grid-refinement rate together with the window length, since a fixed grid
+leaves these constants growing. This agrees with the coarse-grid phase RMSE
+rising with sample length in Figure~\ref{fig:gridrefine}.
 
 Figure~\ref{fig:chirp} illustrates why the chirp model is needed under drift.
 A fixed-period fit leaves a strongly periodic residual, while the adaptive
@@ -354,7 +362,7 @@ E=\frac{\operatorname{RSS}_0-\operatorname{RSS}(\hat p_0,\hat r,\hat H)}
 \label{eq:explained}
 \end{equation}
 
-\subsection{Finite-sample guarantee for the adaptive order}
+\subsection{Order selection: population risk and a selection heuristic}
 \label{sec:guarantee}
 
 The cross-validation rule of Section~\ref{sec:cvH} is data-driven, so it needs
@@ -377,10 +385,14 @@ orthogonal projection onto $S_H$, and $d_H=2+2H$ for its dimension. Under a
 fixed design the population prediction risk at order $H$ splits into a bias
 term and a variance term,
 \begin{equation}
-\mathcal R(H)=\frac1n\|(I-P_H)m_0\|^2+\frac{\sigma^2}{n}d_H,
+\mathcal R(H)=\frac1n\|(I-P_H)m_0\|^2+\frac1n\operatorname{tr}(P_H\Sigma_X),
 \label{eq:risk}
 \end{equation}
 where $m_0$ is the deterministic seasonal component of Eq.~\eqref{eq:obs}.
+The variance term is the general form for the time-dependent process, with
+$\Sigma_X$ its covariance. It reduces to $\sigma^2d_H/n$ only under
+homoskedastic innovations so that $\Sigma_X=\sigma^2I$, a stronger condition
+than independent innovations.
 The oracle order is
 \begin{equation}
 H^\star=\arg\min_{H\in\mathcal H(p_0)} \mathcal R(H).
@@ -398,11 +410,9 @@ independent validation sample. We make no finite-sample oracle inequality
 claim for the selected order. At the population level its prediction risk is
 decomposed into the oracle risk of Eq.~\eqref{eq:oracleH}, the grid
 discretization error, and the estimation fluctuation of a noisy grid choice.
-The variance contribution of a fixed external phase is
-$\operatorname{tr}(P_H\Sigma_X)/n$, which reduces to $\sigma^2d_H/n$ only
-under homoskedastic innovations. The phase contribution is carried
-separately by the $C_\phi L_G$ term of Proposition~\ref{prop:grid}; it is
-not cross-validated. Blocked CV is retained because it is an effective
+The variance contribution of a fixed external phase is the general term of
+Eq.~\eqref{eq:risk}. The phase contribution is carried separately by the
+$C_\phi L_G$ term of Proposition~\ref{prop:grid}; it is not cross-validated. Blocked CV is retained because it is an effective
 order-selection heuristic, not because it attains a proven oracle rate, and
 no optimality for graph recovery is claimed.
 \end{remark}
@@ -451,29 +461,25 @@ which is second order when both perturbations are small. The additive form
 $b_H=b_{\mathrm{shape}}+b_{\mathrm{phase}}$ is recovered only after dropping
 $c_{\mathrm{int}}$.
 
-\begin{proposition}[Single-test concentration and error attribution]
+\begin{proposition}[Single-test error attribution]
 \label{prop:budget}
 For an absent edge, let $b_H$ be the systematic component of
 Eq.~\eqref{eq:statdecomp} and $c_\alpha$ the critical value of
-Eq.~\eqref{eq:critical}. Under the sub-Gaussian
-Assumption~\ref{ass:re}, the self-normalized studentized statistic obeys the
-concentration bound
-\begin{equation}
-\Pr\big(|\hat\rho_H|>c_\alpha\big)
-\leq 2\exp\!\left[-c_0\,\frac{\nu\,(c_\alpha-|b_H|)^2}{K^2}\right],
-\label{eq:budgetconc}
-\end{equation}
-for $|b_H|<c_\alpha$, with the trivial bound one otherwise. This is a
-single-test rejection probability, not a graph-level false discovery rate,
-and no exact finite-sample rejection probability is claimed for the
-data-driven projection.
+Eq.~\eqref{eq:critical}. The studentized statistic is
+$\hat\rho_H=b_H+\xi_H$, where $\xi_H$ is the sampling fluctuation. We do not
+attach a finite-sample probability bound to $\xi_H$ for the data-driven
+projection. The proposition records only the deterministic role of the
+systematic term. When $|b_H|$ is close to $c_\alpha$ the threshold decision
+is sensitive to the residual bias, and when $|b_H|$ is well below
+$c_\alpha$ the systematic component alone cannot force a rejection.
 \end{proposition}
 
-The concentration bound of Eq.~\eqref{eq:budgetconc} remains valid under the
-sub-Gaussian Assumption~\ref{ass:re} without requiring Gaussianity. The
-non-central Student reference of Section~\ref{app:noncentral} is an idealized
-Gaussian fixed-design calculation, not a guarantee for the fitted residual.
-In our semi-synthetic design the phase grid error is empirically zero, so
+No finite-sample concentration bound is transferred from the independent
+innovations to the time-dependent process or to the data-driven projection,
+so the error budget is kept entirely deterministic. The non-central Student
+reference of Section~\ref{app:noncentral} is an idealized Gaussian
+fixed-design calculation, not a guarantee for the fitted residual. In our
+semi-synthetic design the phase grid error is empirically zero, so
 $b_{\mathrm{phase}}=0$, the interaction term $c_{\mathrm{int}}$ vanishes with
 it, and the only systematic term is $b_{\mathrm{shape}}$. The residual false
 edges at the working sample size are consistent with this finite-harmonic
@@ -598,9 +604,12 @@ finite-sample statistic $R_n$ on the causal process, and $\hat R_n$ on the
 decomposition residuals. Let $\mathcal T_n$ be the predetermined set of all complete test specifications, with
 $N_n=|\mathcal T_n|$. For each test, $d_Z$ is the number of columns of the
 conditioning design, one column for each (variable, lag) condition, and
-$q_Z=\operatorname{rank}(Z)$; every conditioning set contains at most
-$K_{\max}=4$ conditions, so $d_Z\le K_{\max}$. Let $G_n^*$ and $\hat G_n$
-denote the oracle and pipeline output graphs.
+$q_Z=\operatorname{rank}(Z)$. The skeleton stage bounds its conditioning
+sets by $\mathrm{max\_conds\_dim}=4$, while the MCI stage uses the union of
+the two parent sets and can be larger. Let $K_{\max}$ denote the largest
+conditioning dimension observed among the executed tests, so $d_Z\le
+K_{\max}$. Let $G_n^*$ and $\hat G_n$ denote the oracle and pipeline output
+graphs.
 
 \begin{assumption}[Consistency assumptions]
 \label{ass:endtoend}
@@ -626,17 +635,14 @@ restricted eigenvalue condition with $\lambda_{\min}>0$.
 $\big||\rho|-c_\alpha\big|\ge\kappa_n$, so true edges obey
 $|\rho|\ge c_\alpha+\kappa_n$ and nonedges obey
 $|\rho|\le c_\alpha-\kappa_n$, with $c_\alpha>\kappa_n$.
-\item[(A5)] \emph{Decomposition error.} On a shared event $E_g$ that holds
-with probability at least $1-\delta_g$, every residualized variable and every
-lagged copy used in any candidate conditioning set satisfies the same norm
-bound $\norm{\delta_i}/\sqrt n\le a_n$; the bound is unchanged by time shifts
-because the decomposition is one global projection. Since the conditioning
+\item[(A5)] \emph{Decomposition error.} Suppose every residualized variable
+and every lagged copy used in any candidate conditioning set satisfies the
+same norm bound $\norm{\delta_i}/\sqrt n\le a_n$; the bound is unchanged by
+time shifts because the decomposition is one global projection. Since the conditioning
 design perturbation $E$ has $d_Z\le K_{\max}$ columns, each bounded by
 $a_n\sqrt n$, its operator norm obeys
 $\|E\|_{\mathrm{op}}\le\|E\|_F\le\sqrt{d_Z}\,a_n\sqrt n$, so one may take
 $b_Z=\sqrt{d_Z}\,a_n$.
-\item[(A6)] \emph{Finite-sample concentration.} With probability at least
-$1-\delta_s$, every test obeys $|R_n-\rho|\le b_n$ simultaneously.
 \end{itemize}
 \end{assumption}
 
@@ -646,32 +652,35 @@ Consider the fixed-schedule PCMCI+ procedure with ParCorr under
 Assumption~\ref{ass:endtoend}, and define the conditioning-design term
 $d_n=8s\,b_Z/(\sigma_0\lambda_Z)$ and the deterministic perturbation
 $\eta_n=C_La_n+d_n$ with $C_L=4/\sigma_0$. For each complete test
-$q=(i,j,\tau,Z)$, let $\kappa_q$ be the distance from its causal-process
-statistic to the common threshold at level $\alpha$. If, for every test,
+$q=(i,j,\tau,Z)$, let $R_q$ be the sample statistic on the causal process
+and $\hat R_q$ the statistic on the decomposition residuals, at a common
+threshold $c_q$. If
 \begin{equation}
-\kappa_q>\eta_n+b_n,
+|\hat R_q-R_q|<\bigl||R_q|-c_q\bigr|,
 \label{eq:thmcond}
 \end{equation}
-where the concentration term $b_n$ is included only under the explicit
-predetermined-design condition of Assumption~\ref{ass:endtoend}, then no test
-changes its decision and the pipeline graph equals the graph on the causal
-process,
+for every test, a bound that holds whenever
+$\eta_n<\bigl||R_q|-c_q\bigr|$, then no test changes its decision and the
+pipeline graph equals the graph on the causal process,
 \begin{equation}
 \hat G_n=G_n^*.
 \label{eq:thmgraph}
 \end{equation}
-This is a deterministic finite-sample stability statement, not a probability
-bound, and it does not by itself imply selection consistency for the true
-graph. The conclusion is defined for the fixed lexicographic schedule in
-which each test is a complete specification $(i,j,\tau,Z)$ with its own margin
-$\kappa_q$. The standard tigramite implementation, which sorts parents by
-test strength, is not covered by this theorem; its finite-sample agreement
-with the fixed schedule is reported empirically. The asymptotic statement is
-a transfer, not a standalone consistency theorem. Suppose the oracle PCMCI+
-procedure is itself consistent under an explicitly stated sequence of test
-levels, uniform concentration, and a signal-strength condition, so that
+Here $R_q$ is a finite-sample statistic, so no population concentration
+term is needed. This is a deterministic finite-sample stability statement,
+not a probability bound, and it does not by itself imply selection
+consistency for the true graph. The conclusion is defined for the fixed
+lexicographic schedule in which each test is a complete specification
+$(i,j,\tau,Z)$. The standard tigramite implementation, which sorts parents
+by test strength, is a separate object and is not covered by this theorem.
+The graph truth is a third object, distinct from both schedules. The
+experiments compare preprocessing inputs and do not directly compare the
+two schedules, so no empirical schedule-consistency claim is made. The
+asymptotic statement is a transfer, not a standalone consistency theorem.
+Suppose the oracle PCMCI+ procedure is itself consistent under an explicitly
+stated sequence of test levels and a signal-strength condition, so that
 $G_n^*\to G_n^{\mathrm{true}}$, and suppose the decomposition errors obey
-$a_n,d_n,b_n\to0$. Then the stability condition transfers this consistency
+$a_n,d_n\to0$. Then the stability condition transfers this consistency
 to the pipeline, giving $\hat G_n\to G_n^{\mathrm{true}}$, with the error
 separated as
 \begin{equation}
@@ -684,31 +693,25 @@ where the second term is the error of PCMCI+ on the causal process and is
 controlled separately.
 \end{theorem}
 
-The proof, given in full in Appendix~\ref{app:proofs}, chains six lemmas.
+The proof, given in full in Appendix~\ref{app:proofs}, is deterministic and
+uses the perturbation bound rather than a concentration argument.
 Lemma~\ref{lem:one} decomposes $a_n$ and records the fixed-grid bias.
-Lemma~\ref{lem:two} bounds the
-sensitivity of the partial correlation to both the direct decomposition error
-and the perturbation of the conditioning projection,
-$|\hat R_n-R_n|\le C_La_n+d_n$, through a subspace-projection bound and the
-unit-vector perturbation argument.
-Lemma~\ref{lem:three} establishes the projected concentration
-$b_n=O(n^{-1/2})$ by reducing the causal-process statistic to a ratio of
-quadratic forms in the exogenous innovations and applying Hanson-Wright, or
-its martingale-difference version under the lagged design. The reduction is
-restricted to a stable linear VAR with a predetermined design, not to general
-nonlinear or weakly dependent processes. Lemma~\ref{lem:four}
-shows that a
-single test cannot flip when the two-sided margin exceeds
-$C_La_n+d_n+b_n$.
-Lemma~\ref{lem:five} applies a union bound over all $N_n$ specifications.
-Lemma~\ref{lem:six} uses execution-path induction on a fixed lexicographic
-schedule, which is the schedule the theorem is defined for. The standard
-tigramite 5.2.10.1 PCMCI+ implementation sorts parents by test strength and
-does not satisfy the fixed-schedule condition, so it is not part of the
-theorem. Its agreement with the fixed schedule under reliable independence
-tests is an order-independence property, and under finite sample errors the
-two are approximately equal; this comparison is reported empirically and
-detailed in Appendix~\ref{app:proofs}.
+Lemma~\ref{lem:two} bounds the sensitivity of the partial correlation to
+both the direct decomposition error and the perturbation of the conditioning
+projection, $|\hat R_n-R_n|\le C_La_n+d_n$, through a subspace-projection
+bound and the unit-vector perturbation argument. A single-test step then
+applies the threshold condition of Eq.~\eqref{eq:thmcond}: when the
+perturbation is smaller than the distance from the sample statistic to the
+threshold, the sign of the test decision is preserved. An execution-path
+induction over the fixed lexicographic schedule extends the single-test
+step to every test, which is the schedule the theorem is defined for. The
+projected concentration lemma is recorded separately in the appendix as an
+optional probability result under a predetermined design and is not used
+in the deterministic theorem. The standard tigramite 5.2.10.1 PCMCI+
+implementation sorts parents by test strength and is a separate object that
+the theorem does not cover. The experiments compare preprocessing inputs,
+not the two schedules, so no schedule-consistency claim is transferred
+from this proof.
 
 Two scope conditions are carried explicitly. The asymptotic claim needs either
 a refining grid or an exact phase hit, because a fixed profiling grid leaves a

@@ -52,10 +52,14 @@ competitors.
 The first group is residual baselines. \texttt{detrend} removes only an
 intercept and a linear trend and leaves the season in place.
 \texttt{shape-oracle} is an idealized reference baseline rather than an
-estimator. It is given the true seasonal shape and the true phase, subtracts
-the true season point by point without estimating any coefficient, and then
-runs the identical PCMCI+ discovery call. It marks the best attainable
-residualization under the same discovery protocol, not a deployable method.
+estimator. For a seasonal variable it subtracts the true seasonal component
+point by point and then applies the same linear detrending used by the
+detrend baseline, and for a non-seasonal variable it applies that linear
+detrending directly. It then runs the identical PCMCI+ discovery call.
+Because this reference still includes the linear detrending step, it is not
+identical to the structural process $M$ returned by the generator, which
+involves no detrending. It marks the best attainable residualization under
+the same discovery protocol, not a deployable method.
 The second group is established
 seasonal methods, reported in Section~\ref{sec:baselines}. The third group is
 two adaptive competitors. \texttt{gp-chirp} is the Gaussian-process
@@ -169,9 +173,9 @@ adjacency FDR and the seasonal component RMSE with paired bootstrap
 intervals.
 
 The harmonic count is the dominant component. Moving from one to three
-harmonics lowers the mean FDR from $0.442$ to $0.183$ and halves the
-seasonal RMSE, from $0.368$ to $0.225$, while TPR stays near $0.995$ on
-both arms. The remaining two components give smaller mean gains, and the paired
+harmonics lowers the mean FDR from $0.442$ to $0.183$ and lowers the
+seasonal RMSE by about $39\%$, from $0.368$ to $0.225$, while TPR stays
+near $0.995$ on both arms. The remaining two components give smaller mean gains, and the paired
 comparison shows that these gains are not uniform across units. Blocked
 cross-validation lowers the mean FDR to $0.175$, but on individual units it
 improves $11$, ties $9$, and worsens $5$ of the $25$ comparisons. The gate
@@ -202,49 +206,53 @@ ordered gains.}
 \label{sec:mechanism}
 
 The graph-level comparison does not show why the adaptive pipeline stays
-close to the shape oracle. We therefore inspect the individual conditional
-independence tests that PCMCI+ runs, comparing the adaptive residuals
-against the shape oracle on the same $25$ latent-free units. Each complete
-test is classified by its distance from the significance threshold into a
-strongly dependent, borderline dependent, borderline independent, or
-strongly independent evidence band. A flip is recorded when the two
-preprocessings place the test on different sides of the threshold.
+close to the reference graph. We therefore inspect the individual
+conditional independence tests that PCMCI+ runs. Our primary reference is
+the latent structural process $M$ that the DGP returns directly, before any
+seasonal component is imposed and without any detrending. On the same $25$
+latent-free units, each complete test is classified by its reference
+$p$-value into a strongly dependent, borderline dependent, borderline
+independent, or strongly independent evidence band, with boundaries at
+$0.01$, $0.05$, and $0.10$. A flip is recorded when the adaptive
+preprocessing places the replayed test on a different side of the
+threshold. The probe takes the reference test list and replays it on the
+adaptive test object, so it is not the intersection of the two executed
+searches.
 
-Across $24{,}458$ tests only $2.41\%$ flip. The flips are not
+Across $24{,}431$ replayed tests $2.44\%$ flip. The flips are not
 exchangeable. Strongly decisive tests almost never change: the flip rate is
 $0.07\%$ in the strongly dependent band and $0.99\%$ in the strongly
 independent band. Flips concentrate at the boundary, with rates of
-$17.3\%$ and $20.3\%$ in the two borderline bands. The median absolute
-change in the ParCorr statistic is only $0.004$, and the right panel of
-Figure~\ref{fig:mechanism} shows the paired statistics lying on the
-identity line except near the origin. The stability propagates to the
-graph: the mean adjacency Jaccard between the two pipelines is $0.913$,
-with $3$ of $25$ units exactly matching, and the mean TPR is essentially
-identical, $0.996$ for the oracle and $0.995$ for the adaptive pipeline.
-The small graph-level FDR difference, $0.136$ versus $0.164$, is therefore
+$18.28\%$ and $20.34\%$ in the two borderline bands. The median absolute
+change in the ParCorr statistic is small, and the paired statistics lie on
+the identity line except near the origin. The stability propagates to the
+graph: the mean adjacency Jaccard is $0.912$, with only $2$ of $25$ units
+exactly matching, while the mean TPR is essentially identical, $0.996$
+for the reference and $0.995$ for the adaptive pipeline. The small
+graph-level FDR difference, $0.140$ versus $0.164$, is therefore
 attributable to a handful of borderline tests rather than systematic
 movement of the decisive edges, which is the empirical counterpart of the
 deterministic decision stability condition.
 
-The shape oracle is reconstructed from the observed data, so a remaining
-question is whether its detrending step drives the result. The DGP also
-returns the latent structural process $M$ directly, before any seasonal
-component is imposed. Repeating the probe with $M$ as the reference, which
-involves no detrending, gives the same picture across $24{,}431$ tests: an
-overall flip rate of $2.44\%$ with the same band pattern, and a mean
-adjacency Jaccard of $0.912$. On matched test triples the two reference
-statistics have correlation $0.99998$ and their flip decisions agree on
-$99.74\%$ of tests. The shape oracle is therefore a statistically
-equivalent proxy for $M$, and the error-propagation interpretation does not
-depend on the reference process. The detailed comparison is reported in the
-supplementary material.
+As a sensitivity analysis we repeat the probe with the shape oracle, which
+reconstructs the causal process from the observed data and includes a
+linear detrending step. The picture is unchanged: across $24{,}458$ tests
+$2.41\%$ flip with the same band pattern, the mean adjacency Jaccard is
+$0.913$, and $3$ of $25$ units exactly match. The two references give
+similar, though not formally equivalent, results, so the
+error-propagation interpretation does not depend on the reference process
+or on the detrending step. Because the two PCMCI+ searches follow
+different paths and their executed test sets overlap only partially, the
+replay flip rate describes the reference list and cannot be attributed to
+every adaptive test, as detailed in the supplementary material.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.98\textwidth]{figures/p1_mechanism.png}
+\includegraphics[width=0.98\textwidth]{figures/p1_trueM.png}
 \caption{Test-level decision stability across $25$ $d=12$ units. Left: the
-decision flip rate by evidence band. Right: paired ParCorr statistics,
-oracle against adaptive, with the identity line. Strongly decisive tests
+decision flip rate by evidence band for the primary reference $M$ and the
+shape-oracle sensitivity check. Right: paired ParCorr statistics on the
+replayed reference triples, with the identity line. Strongly decisive tests
 stay on the diagonal and only borderline tests move.}
 \label{fig:mechanism}
 \end{figure}
@@ -532,17 +540,23 @@ large-sample diagnosis shows.
 The scale study spans $60$ units across three dimensions, two latent settings,
 two client pools, and five seeds. Relative to detrending, the adaptive method
 lowers the FDR on every unit at every dimension, a $20/20$ win rate at
-$d=12$, $d=16$, and $d=20$, with no ties or losses. The size of the relative
-gain contracts with dimension: the median paired FDR gap (detrend minus
+$d=12$, $d=16$, and $d=20$, with no ties or losses. The two client pools draw
+on distinct real seasonal shapes and innovation pools, so no generated
+record is reused across clients. Within a fixed seed, however, the two
+clients share the same sampled causal graph and differ only in their
+seasonal shape and innovations, so the $60$ units are not $60$ independent
+graph structures and the run count is not an independent sample size. The
+size of the relative gain contracts with dimension: the median paired FDR gap (detrend minus
 adaptive) shrinks from $0.360$ at $d=12$ to $0.246$ at $d=16$ and $0.147$
 at $d=20$. The absolute error tells the more important part. Under two latent
 confounders the adaptive FDR stays above $0.5$ at every dimension, and even
 without latents it rises from $0.176$ at $d=12$ to $0.259$ at $d=20$. The
 full paired, oracle, and LPCMCI validation is therefore carried out at
 $d=12$, and we keep the recommended scope at $d\leq12$ rather than enlarge
-it on the strength of a relative win at a high absolute error. The bounded
-condition cardinality keeps every unit convergent, while the worst-case
-discovery time grows with dimension and is reported alongside the metrics.
+it on the strength of a relative win at a high absolute error. All $180$
+runs complete within the $240$ s timeout and record a converged status, so
+the scale study contains no timeouts, while the worst-case discovery time
+grows with dimension and is reported alongside the metrics.
 Extending the validated range would require a discovery algorithm with
 controlled complexity under violated causal sufficiency, which we leave to
 future work.
