@@ -22,8 +22,10 @@ sequence of test levels.
 For drifting periodicity we proposed an adaptive multi-harmonic estimator in
 which the chirp phase is located by grid profiling, the order is selected by
 blocked cross-validation under the Nyquist constraint, and a red-noise
-surrogate gate decides whether a coherent season is present. An oracle
-inequality bounds the prediction penalty of the selected order. The
+surrogate gate decides whether a coherent season is present. The blocked
+cross-validation is a prediction-driven heuristic without a finite-sample
+oracle claim, and its usefulness for graph recovery is assessed empirically.
+The
 semi-synthetic evaluation keeps a real seasonal skeleton and a known graph. On the
 operationally recoverable $d=12$ units the adaptive estimator beats linear
 detrending and established seasonal methods on nearly every unit, the same
@@ -41,8 +43,9 @@ threshold, and on real data we do not claim a more accurate graph. The
 individual components are established; our contribution is their
 specialization to seasonal misspecification into a computable error-control
 criterion, together with a gated estimator that restores the correct model
-class and empirical evidence that it lowers false-discovery rates within the
-stated operating region.
+class. Within the stated operating region the full pipeline keeps a low
+false-discovery rate, while the gate's own marginal FDR effect is small and
+its main cost is runtime.
 
 Several directions follow. A discovery algorithm with controlled complexity
 under violated causal sufficiency would extend the empirical range beyond

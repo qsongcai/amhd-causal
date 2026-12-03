@@ -255,6 +255,54 @@ triples, with the identity line.}
 \label{fig:truem}
 \end{figure}
 
+\subsection{Independent factorial rerun}
+\label{app:factorial}
+
+To check that the component results are not tied to a single implementation,
+the order and gate factors were reimplemented from scratch and rerun on the
+same $25$ latent-free $d=12$ units, without reading the earlier outputs. All
+four arms use the same fine phase grid, so the gate comparison is not
+confounded by a grid change. Table~\ref{tab:factorial} lists the four arms,
+and Figure~\ref{fig:factorial} displays the FDR and the decomposition time.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{7pt}
+\caption{Independent factorial rerun over $25$ units. Values are means of the
+per-unit adjacency scores and decomposition time.}
+\label{tab:factorial}
+\begin{tabular}{llccc}
+\toprule
+order & gate & adj.\ FDR & adj.\ TPR & decomp.\ time (s) \\
+\midrule
+fixed    & off & $0.187$ & $0.995$ & $5.9$ \\
+adaptive & off & $0.177$ & $0.996$ & $4.9$ \\
+fixed    & on  & $0.184$ & $0.995$ & $36.2$ \\
+adaptive & on  & $0.164$ & $0.995$ & $36.2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The paired effects are small and not uniform. The gate changes the mean FDR by
+only $0.003$ under a fixed order ($8$ improvements, $7$ ties, $10$
+deteriorations) and by $0.013$ under adaptive order ($7$, $12$, $6$), while
+raising the decomposition time from about $5$ to $36$ seconds. Order selection
+is the more consistent factor, especially with the gate on, where it gives
+$12$ improvements, $11$ ties, and $2$ deteriorations for a mean FDR reduction
+of $0.021$. The adaptive, gate-on arm reproduces the full pipeline exactly on
+every seed, which confirms both the reproducibility of the result and the
+tool-level role of the gate.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/p1_factorial.png}
+\caption{Independent factorial rerun across $25$ $d=12$ units. Left: mean
+adjacency FDR with the gate off and on, grouped by order policy. Right: mean
+decomposition time for the same arms.}
+\label{fig:factorial}
+\end{figure}
+
 \subsection{GP chirp diagnostic detail}
 \label{app:gpdetail}
 
