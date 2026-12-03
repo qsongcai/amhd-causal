@@ -464,11 +464,12 @@ serially uncorrelated and conditionally homoskedastic, $\Omega=\sigma^2V$ and
 the sandwich covariance reduces to $\sigma^2V^{-1}$.
 \end{proposition}
 
-Correctly specified nonlinear least squares is therefore asymptotically
-mechanism preserving. Unlike exact linear projection, it perturbs the zero
-entries of the precision matrix at order $O_p(n^{-1/2})$, and the false
-positives are controlled by the nominal level of the conditional independence
-test rather than vanishing deterministically.
+Correctly specified nonlinear least squares therefore leaves a residual
+perturbation of order $O_p(n^{-1/2})$ at each time, and it perturbs the zero
+entries of the precision matrix at that order. Whether this preserves the
+nominal level of the conditional independence test requires the separate
+test-statistic analysis above and is not implied by the nonlinear least
+squares limit alone.
 
 \subsection{Non-central Student law and PCMCI+ configuration}
 \label{app:noncentral}
@@ -521,9 +522,11 @@ The discovery step is tigramite 5.2.10.1 PCMCI+, run with
 $\tau_{\min}=0$ and $\tau_{\max}=2$, so contemporaneous edges enter through
 the same ParCorr test at $\tau=0$. The test is linear partial correlation at
 $\mathrm{pc\_alpha}=0.05$ with $\mathrm{max\_conds\_dim}=4$. The skeleton
-stage uses the PC-stable parent ordering, parents are processed by fixed
-variable index rather than by test strength, and the collider stage uses the
-majority rule with conflict resolution enabled. Under reliable
+stage uses the PC-stable construction, and the candidate parents of each
+variable are sorted by the absolute test statistic when the conditioning sets
+are built. PC-stable is order independent in the variable column order, which
+is distinct from this within-variable parent sorting, and the collider stage
+uses the majority rule with conflict resolution enabled. Under reliable
 (oracle) independence judgments this schedule is order independent, and the
 output does not depend on the parent processing order. With finite sample
 test errors the order independence is approximate, which is the regime in
@@ -749,6 +752,64 @@ $n=1000$ on the $d=12$ units, well below the $n=10000$ tuning plateau. The
 contrast supports the two-stage design: the decomposition step addresses a
 seasonal bias that the conditional independence test cannot resolve by tuning
 alone.
+
+
+\subsection{Local refinement of the off-grid phase}
+\label{app:refine}
+
+The off-grid design fixes the continuous chirp parameters away from the
+profiling grid, so the residual error on that design combines the fixed-grid
+bias with sampling error. We run a paired diagnostic that isolates the
+grid-quantization component. The surrogate gate is executed once and its
+decision is reused for both pipelines, so a variable that the gate rejects is
+not changed and remains an abstention. For every gate-accepted variable, the
+coarse optimum is retained and a local fine grid is searched in a window
+around it, with spacings $0.1$ in $p_0$, $0.01$ in $r$, and $0.02$ in $q$ over
+windows of half-width $0.5$, $0.05$, and $0.1$. The harmonic order is then
+selected with the same blocked cross-validation rule and the residual is
+scored with the identical PCMCI+ call, on $30$ paired seeds.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Coarse and locally refined pipelines on the off-grid design, $30$
+paired seeds. Values are means except the worst-case FDR. The gate decision is
+shared, so the only changed component is the phase grid.}
+\label{tab:refine}
+\begin{tabular}{lrrrr}
+\toprule
+pipeline & seasonal RMSE & adjacency FDR & FDR worst & TPR \\
+\midrule
+coarse adaptive  & $0.1440$ & $0.5649$ & $0.7273$ & $0.9944$ \\
+locally refined  & $0.0643$ & $0.3172$ & $0.6667$ & $0.9944$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Local refinement lowers the seasonal component RMSE from $0.144$ to $0.064$,
+and the mean adjacency FDR from $0.565$ to $0.317$, with the worst-case FDR
+also falling from $0.727$ to $0.667$. The TPR is unchanged at $0.994$, so the
+gain does not trade away recall. The mean decomposition time rises only from
+$16.88$ to $17.14$ seconds. On every one of the $30$ seeds the refined
+pipeline has the lower FDR, with a paired mean reduction of $0.248$ and a
+bootstrap confidence interval $[0.207,0.290]$; the sign test gives
+$p=1.9\times10^{-9}$. The RMSE reduction is likewise positive on all $30$
+seeds, with a mean of $0.080$ and interval $[0.075,0.085]$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/offgrid_refine_paired.png}
+\caption{Paired coarse versus refined results on the same $30$ seeds. The
+dashed line marks equality, and points below it are seeds on which local
+refinement reduces the adjacency FDR (left) and the seasonal RMSE (right).}
+\label{fig:refine}
+\end{figure}
+
+The diagnostic attributes a measurable part of the off-grid error to the grid
+spacing. It does not remove the bias entirely, because the refined FDR of
+$0.317$ stays well above the shape-oracle level of $0.108$, and the local
+search inherits the same causal-sufficiency and phase-exchangeability premises
+as the main pipeline.
 
 
 \subsection{Proofs of deterministic decision stability}

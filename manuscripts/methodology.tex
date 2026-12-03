@@ -195,14 +195,18 @@ orthogonal projection,
 \begin{equation}
 \big|\rho(X,Y\mid Z)\big|
 \leq\frac{\|M_Zd_X\|\,\|M_Zd_Y\|}
-{\sigma_{X\mid Z}\,\sigma_{Y\mid Z}}
+{\|M_Zx_X\|\,\|M_Zx_Y\|}
 \leq\frac{\|d_X\|\,\|d_Y\|}
-{\sigma_{X\mid Z}\,\sigma_{Y\mid Z}},
+{\|M_Zx_X\|\,\|M_Zx_Y\|},
 \label{eq:parcorrbound}
 \end{equation}
-where $\sigma_{X\mid Z}=\|M_Zx_X\|/\sqrt{n}$ is the conditional standard
-deviation, and the finite-sample statistic differs from this population value
-by an $O_p(n^{-1/2})$ sampling term.
+where the denominator is the norm product used in Eq.~\eqref{eq:fwl}, and the
+finite-sample statistic differs from this population value by an
+$O_p(n^{-1/2})$ sampling term. The projection $M_Z$ is built from the clean
+conditioning variables $Z$, so this is a fixed-projection population result.
+When the conditioning variables themselves carry decomposition error, the
+projection becomes $M_{\hat Z}$ and its perturbation is the conditioning-design
+term $b_Z$ handled by Lemma~\ref{lem:two}, not re-derived here.
 \end{proposition}
 
 Equation~\eqref{eq:parcorrbound} ties the false-edge channel directly to the
@@ -454,8 +458,15 @@ uniform on $\{1,\dots,K+1\}$, and the empirical $p$-value is super-uniform,
 \Pr_{H_0}\big(\hat p<\alpha\big)\leq\alpha.
 \label{eq:gatelevel}
 \end{equation}
-Under a fixed alternative, the power of the gate converges to one as the
-seasonal signal strength grows.
+Because the surrogates keep the magnitude spectrum fixed, the statistic $E$
+does not read the power spectrum: it measures the phase alignment that the
+selected chirp grid can explain. The fixed-frequency sine and cosine columns
+admit a free phase, so a coherent season raises $E$ while a phase-randomized
+surrogate with the same spectrum does not. Under a fixed alternative, the
+power of the gate converges to one when the explained-ratio gain of the
+coherent signal separates from the surrogate distribution and this gap grows
+with the seasonal signal strength. Without such a separability condition the
+size statement above still holds, but convergence of the power is not implied.
 \end{proposition}
 
 The conditional phase-exchangeability is a randomization-test assumption, not
