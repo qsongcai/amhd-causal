@@ -199,6 +199,62 @@ only at $n_{\mathrm{latent}}=2$.}
 \label{fig:scalelpcmci}
 \end{figure}
 
+\subsection{Reference-process validation against the true structural process}
+\label{app:truem}
+
+The main-text mechanism probe uses the shape oracle, which reconstructs the
+causal process by subtracting the known season and detrending. The DGP can
+instead return the latent structural process $M$ directly, before the seasonal
+component is imposed and without any detrending. Table~\ref{tab:truemband}
+compares the two references on the same $25$ latent-free $d=12$ units. The
+overall flip rate, the band-specific rates, and the graph-level agreement are
+all essentially identical. On matched test triples the two reference ParCorr
+statistics have correlation $0.99998$, their $p$-values have correlation
+$0.9986$, and their flip decisions agree on $99.74\%$ of the $23{,}047$
+matched tests. The mean reference FDR is $0.140$ for $M$ and $0.136$ for the
+shape oracle, against $0.164$ for the adaptive pipeline.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\caption{Mechanism comparison for the two reference processes. Band flip
+rates pool all tests across the $25$ units; graph scores are unit means.}
+\label{tab:truemband}
+\begin{tabular}{lcc}
+\toprule
+quantity & true process $M$ & shape oracle \\
+\midrule
+number of tests & $24{,}431$ & $24{,}458$ \\
+overall flip rate & $0.0244$ & $0.0241$ \\
+strongly dependent flip rate & $0.0007$ & $0.0007$ \\
+borderline dependent flip rate & $0.1828$ & $0.1726$ \\
+borderline independent flip rate & $0.2034$ & $0.2025$ \\
+strongly independent flip rate & $0.0099$ & $0.0099$ \\
+median abs.\ ParCorr change & $0.0049$ & $0.0041$ \\
+mean adjacency Jaccard & $0.912$ & $0.913$ \\
+exact adjacency matches & $2/25$ & $3/25$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:truem} shows the same result graphically. The grouped bars in
+the left panel coincide within every evidence band, and the paired reference
+statistics in the right panel lie on the identity line. The shape oracle is
+therefore a statistically equivalent proxy for the true structural process,
+which confirms that the error-propagation explanation is an artifact of
+neither the reference choice nor the detrending step.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/p1_trueM.png}
+\caption{Reference-process equivalence over $25$ $d=12$ units. Left: decision
+flip rate by evidence band for the true process $M$ and the shape oracle.
+Right: paired ParCorr statistics for the two references on identical test
+triples, with the identity line.}
+\label{fig:truem}
+\end{figure}
+
 \subsection{GP chirp diagnostic detail}
 \label{app:gpdetail}
 

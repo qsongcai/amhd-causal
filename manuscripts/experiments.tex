@@ -171,14 +171,22 @@ intervals.
 The harmonic count is the dominant component. Moving from one to three
 harmonics lowers the mean FDR from $0.442$ to $0.183$ and halves the
 seasonal RMSE, from $0.368$ to $0.225$, while TPR stays near $0.995$ on
-both arms. The remaining two components give smaller, ordered gains.
-Blocked cross-validation reduces the mean FDR to $0.175$ and the seasonal
-RMSE to $0.210$, and the gate reduces them further to $0.164$ and $0.155$.
-The median FDR follows the same ordering, $0.432$, $0.167$, $0.167$, and
-$0.160$. The gate opens on $67.7\%$ of variables on average. Its main cost
-is decomposition time rather than recall: the surrogate step raises the
-mean decomposition time from about $1.7$ to $38.3$ seconds, with no change
-to the near-unity TPR.
+both arms. The remaining two components give smaller mean gains, and the paired
+comparison shows that these gains are not uniform across units. Blocked
+cross-validation lowers the mean FDR to $0.175$, but on individual units it
+improves $11$, ties $9$, and worsens $5$ of the $25$ comparisons. The gate
+lowers the mean FDR only slightly further, to $0.164$, with $9$ improvements,
+$9$ ties, and $7$ deteriorations; the deteriorations range from $0.025$ to
+$0.073$. The gate therefore does not provide a worst-case FDR guarantee on
+this system. Its stable contribution is to the seasonal estimate rather than
+to edge selection: it lowers the seasonal component RMSE on all $25$ units,
+from $0.210$ to $0.155$, and this gain does not propagate uniformly into the
+FDR. On a variable where the gate closes, the column is only linearly
+detrended instead of being forced through a harmonic fit, which prevents
+overfitting on nonseasonal variables. The gate opens on $67.7\%$ of
+variables on average. Its main cost is decomposition time, with no change
+to the near-unity TPR: the surrogate step raises the mean decomposition time
+from about $1.7$ to $38.3$ seconds.
 
 \begin{figure}[t]
 \centering
@@ -217,6 +225,19 @@ The small graph-level FDR difference, $0.136$ versus $0.164$, is therefore
 attributable to a handful of borderline tests rather than systematic
 movement of the decisive edges, which is the empirical counterpart of the
 deterministic decision stability condition.
+
+The shape oracle is reconstructed from the observed data, so a remaining
+question is whether its detrending step drives the result. The DGP also
+returns the latent structural process $M$ directly, before any seasonal
+component is imposed. Repeating the probe with $M$ as the reference, which
+involves no detrending, gives the same picture across $24{,}431$ tests: an
+overall flip rate of $2.44\%$ with the same band pattern, and a mean
+adjacency Jaccard of $0.912$. On matched test triples the two reference
+statistics have correlation $0.99998$ and their flip decisions agree on
+$99.74\%$ of tests. The shape oracle is therefore a statistically
+equivalent proxy for $M$, and the error-propagation interpretation does not
+depend on the reference process. The detailed comparison is reported in the
+supplementary material.
 
 \begin{figure}[t]
 \centering

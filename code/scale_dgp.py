@@ -79,8 +79,13 @@ def _stable_graph_coef(d, rng, p_lag, p_cont, max_draws=1000):
 
 
 def make_scale_data(d, n, shape, pool, seed=45, r=.5, q=2.0, n_latent=2,
-                    p_lag=0.06, p_cont=0.10):
-    """Build the observed DataFrame, the ground-truth edge set, and metadata."""
+                    p_lag=0.06, p_cont=0.10, return_M=False):
+    """Build the observed DataFrame, the ground-truth edge set, and metadata.
+
+    When return_M is true, the latent structural process M (the causal process
+    before the seasonal component is imposed) is appended as the fourth return
+    value.
+    """
     rng = np.random.RandomState(seed)
     parents, rank, coef, stability_draws = _stable_graph_coef(
         d, rng, p_lag, p_cont)
@@ -131,6 +136,8 @@ def make_scale_data(d, n, shape, pool, seed=45, r=.5, q=2.0, n_latent=2,
             "is_season": is_season, "n_edges": len(gt),
             "latent_group": latent_group,
             "stability_draws": stability_draws}
+    if return_M:
+        return df, gt, meta, M
     return df, gt, meta
 
 
