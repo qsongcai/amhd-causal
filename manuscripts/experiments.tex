@@ -330,7 +330,9 @@ returned the detrended residuals exactly on 98\% of the piecewise units and
 96\% of the nonmonotone units. The gate closes on nearly every variable in
 these designs, with small differences on the remaining few, because the paths
 do not contain a single smooth phase trajectory, which is the operating
-condition the surrogate gate is designed to detect.
+condition the surrogate gate is designed to detect. These cases are
+controlled abstentions, not failed recoveries, because the pipeline
+returns the documented baseline in place of a fit the data do not support.
 
 \subsection{Comparison with the GP chirp state-space model}
 \label{sec:gp}

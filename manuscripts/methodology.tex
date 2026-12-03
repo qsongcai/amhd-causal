@@ -469,7 +469,11 @@ this setting seasonal variables hit the resolution floor while
 non-seasonal autoregressive variables return $p$-values at or above $\alpha$,
 giving zero gate errors in controlled validation. Because every accepted fit
 uses one global design, the residual is a single global linear projection and
-does not incur the local LOESS artifacts associated with STL.
+does not incur the local LOESS artifacts associated with STL. When the gate
+does not accept a chirp, the pipeline abstains from that model and returns
+the linear-detrend baseline. We treat this controlled abstention as a design
+property: the output stays a known, reproducible baseline, not an
+unsupported decomposition that could introduce its own artifacts.
 
 \subsection{Deterministic decision stability under a fixed schedule}
 \label{sec:endtoend}
@@ -583,7 +587,12 @@ causal sufficiency, not in the latent-confounder setting. The component
 results, Propositions~\ref{prop:grid} and~\ref{prop:gate} together with the
 blocked-CV rule of Section~\ref{prop:oracle} and the nonlinear
 least-squares asymptotics in Appendix~\ref{app:nls}, supply the terms that
-the theorem assembles into a single decision-stability statement.
+the theorem assembles into a single decision-stability statement. Because a
+fixed grid leaves a nonvanishing bias, a probability-based consistency claim
+would require premises that the design does not satisfy. The deterministic
+stability condition is therefore the appropriate finite-sample target here,
+and it is stated without borrowing the stronger assumptions of asymptotic
+consistency.
 
 \begin{remark}
 The mathematical tools used here, including function-space projection,

@@ -67,9 +67,11 @@ uncertainty and an error bound \cite{zhao2023}.
 
 The fixed-period methods leave residual periodic correlation when the period
 drifts, and the probabilistic chirp estimator is not connected to downstream
-causal discovery. We instead combine a lightweight grid-profiled chirp with
-multi-harmonic regression whose decomposition error is controlled, select the
-harmonic order by blocked cross-validation, and feed the residual to PCMCI+.
+causal discovery and does not abstain on unsupported signals. We instead
+combine a lightweight grid-profiled chirp with multi-harmonic regression
+whose decomposition error is controlled, select the harmonic order by blocked
+cross-validation, abstain to a known baseline when no coherent season is
+present, and feed the residual to PCMCI+.
 
 \subsection{Benchmarking and evaluation}
 \label{sec:rw-bench}

@@ -34,9 +34,11 @@ multi-period variants \cite{cleveland1990,wen2019,bandara2025} and fixed
 harmonic regression \cite{brahmey2024} assume a fixed period, so the
 residual retains periodic correlation when the period drifts. A
 Gaussian-process chirp estimator tracks the instantaneous frequency
-\cite{zhao2023} but is not linked to downstream causal discovery, and
-nonstationary causation work partitions the series into discrete regimes
-\cite{mameche2025} rather than describing smooth drift. Earlier studies note
+\cite{zhao2023}, yet it is not connected to the downstream discovery step
+and does not abstain when the signal lacks a coherent phase. Nonstationary
+causation work partitions the series into discrete regimes
+\cite{mameche2025}, which describes abrupt regime switches rather than
+smooth period drift. Earlier studies note
 that unmodelled seasons push the graph toward full connectivity
 \cite{runge2018} and raise the false edge rate \cite{krich2020}, largely as
 an empirical warning. Three problems remain open: no computable diagnostic
@@ -82,7 +84,9 @@ projection.
 error is controlled inside a stated operating region. The chirp phase is
 located by grid profiling and the order by blocked cross-validation under
 the Nyquist constraint. We treat the blocked rule as a prediction-driven
-selection heuristic, without a finite-sample oracle guarantee.
+selection heuristic, without a finite-sample oracle guarantee. When the
+data do not support a coherent season, the estimator makes a controlled
+abstention and returns a documented baseline, not an unreliable fit.
 \item We build a four-axis semi-synthetic evaluation and state its scope.
 It keeps a real electricity seasonal skeleton and adds a known graph,
 controlled drift, and latent variables, covering nonlinear tests, period
