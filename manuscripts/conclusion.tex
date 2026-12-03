@@ -4,10 +4,11 @@
 Seasonal preprocessing is usually treated as a routine step before causal
 discovery, yet on nonstationary series it can determine whether the recovered
 graph is meaningful. This paper studied that step directly. We gave a
-computable mechanism-preservation criterion based on the projection distance
-of the true season onto the fitted model class, and derived a channel through
-which a misspecified decomposition converts an irreducible autocorrelated
-bias into lagged false edges. A finite-sample error budget then localizes
+computable representability diagnostic based on the projection distance of
+the true season onto the fitted model class, a necessary rather than
+sufficient condition for preserving conditional independence, and derived a
+channel through which a misspecified decomposition converts an irreducible
+autocorrelated bias into lagged false edges. A finite-sample error budget then localizes
 each false edge to the shape approximation, the phase grid, or the sampling
 level. An end-to-end theorem ties these components together: under bounded
 decomposition error and a test margin the recovered graph agrees with the
@@ -30,15 +31,16 @@ stable and reproducible behavior.
 The scope is stated explicitly. The reported evidence covers systems with at
 most twelve variables, an empirical configuration rather than a theoretical
 boundary, because on higher-dimensional units PCMCI+ with ParCorr did not
-sparsify the skeleton and the shape oracle failed on the same units. This is
-not a statement that no test could recover those units, only that the tests
-and sample sizes used here did not. The error budget likewise provides no
+sparsify the skeleton and the idealized shape reference failed on the same
+units. This is not a statement that no test could recover those units, only
+that the tests and sample sizes used here did not. The error budget likewise provides no
 uniform false-discovery guarantee once the systematic bias exceeds the test
 threshold, and on real data we do not claim a more accurate graph. The
 individual components are established; our contribution is their
-specialization to seasonal misspecification and the resulting computable
+specialization to seasonal misspecification into a computable error-control
 criterion, together with a gated estimator that restores the correct model
-class.
+class and empirical evidence that it lowers false-discovery rates within the
+stated operating region.
 
 Several directions follow. A discovery algorithm with controlled complexity
 under violated causal sufficiency would extend the empirical range beyond

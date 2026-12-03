@@ -2,8 +2,8 @@
 
 Figure~\ref{fig:pipeline} summarizes the full pipeline. An observed drifting
 series passes through grid profiling and the surrogate gate, which produce a
-mechanism-preserving residual, and the residual is then fed to PCMCI+ to
-recover a causal graph.
+residual whose decomposition error is controlled, and the residual is then
+fed to PCMCI+ to recover a causal graph.
 
 \begin{figure}[t]
 \centering
@@ -31,10 +31,21 @@ X_{i,t}=f_i\!\left(\{X_{j,t-\tau}\}_{(j,\tau)\in\mathrm{Pa}(i)}\right)+U_{i,t},
 where $\mathrm{Pa}(i)$ collects the lagged and contemporaneous parents of $i$
 and $U_{i,t}$ is the exogenous structural noise. The independence assumptions
 used below are placed on $U$. Across time the noise vectors $U_t$ are
-independent and sub-Gaussian, while the components of a single $U_t$ may be
-correlated across variables. Because $X$ is built from its own past and from
-$U$, it is generally dependent across time, and we do not impose independence
-on $X$ itself.
+independent and sub-Gaussian. In the latent-free main model the components of
+each $U_t$ are also mutually independent across variables, so dependence at
+the same time is carried only by the contemporaneous parents in
+Eq.~\eqref{eq:sem}, not by correlated noise. Because $X$ is built from its own
+past and from $U$, it is generally dependent across time, and we do not impose
+independence on $X$ itself. The latent setting of Section~\ref{sec:exp}
+relaxes this independence: unobserved common causes induce correlated
+residuals and are analyzed as a stress test outside the main theorem.
+
+Two scope boundaries on the seasonal term are used throughout. It is additive,
+deterministic, and applied independently to each variable, and it does not
+enter the structural equations. The analysis therefore does not cover a common
+seasonal driver that enters the structural equations, nor mechanisms whose
+response coefficients change with the season; in those settings removing the
+season could alter rather than restore the target mechanism.
 
 A decomposition estimates the seasonal component and passes a residual
 $\hat X_i(t)=y_i(t)-m_i(t;\hat\theta_{n,i})$ to a constraint-based causal
@@ -231,47 +242,62 @@ recovers a stationary harmonic fit as a special case.
 
 Let $R(p_0,r,q)$ denote the population risk, the limit of the mean squared
 residual, and let $(p_0^\star,r^\star,q^\star)$ be its continuous minimizer
-over the compact parameter space. With grid spacings $\Delta p_0=1$ and
-$\Delta r=0.05$, and treating the curvature grid as a third discrete axis,
-write its covering radius as
+over the compact parameter space. The profiling grid has spacings
+$\Delta p_0=1$ and $\Delta r=0.05$, and the curvature axis $\mathcal Q$ has
+maximum spacing $\Delta q=0.5$. The three coordinates carry different units,
+so they are not merged into one Euclidean radius. Write the covering radius as
+a vector of per-axis spacings,
 \begin{equation}
-\delta_G=\tfrac12\sqrt{\Delta p_0^2+\Delta r^2}.
+\boldsymbol\delta_G=(\Delta p_0,\Delta r,\Delta q),
 \label{eq:covering}
 \end{equation}
+and control the risk with coordinate-wise Lipschitz constants.
 
 \begin{assumption}[Risk regularity]
 \label{ass:grid}
 For a fixed harmonic order, the design map $(p_0,r,q)\mapsto D_{p_0,r,q,H}$
-is Lipschitz in $L^2$, so $R$ is Lipschitz on the compact set with constant
-$L_R$, and in a neighborhood of the minimizer the risk satisfies quadratic
-growth,
+is coordinate-wise Lipschitz in $L^2$, so on the compact set there are
+constants $L_p,L_r,L_q$ for which
+\begin{equation}
+|R(p_0,r,q)-R(p_0',r',q')|
+\leq L_p|p_0-p_0'|+L_r|r-r'|+L_q|q-q'|,
+\label{eq:lipcoord}
+\end{equation}
+and in a neighborhood of the minimizer the risk satisfies quadratic growth,
 $R(\theta)-R(\theta^\star)\geq\mu\|\theta-\theta^\star\|^2$ for some $\mu>0$.
 \end{assumption}
 
 \begin{proposition}[Grid profiling error]
 \label{prop:grid}
-Let $(\hat p_0,\hat r,\hat q)$ minimize the risk on the discrete grid. Then
+Let $(\hat p_0,\hat r,\hat q)$ minimize the risk on the discrete grid and set
 \begin{equation}
-R(\hat p_0,\hat r,\hat q)-R(p_0^\star,r^\star,q^\star)\leq L_R\delta_G,
+L_G=L_p\Delta p_0+L_r\Delta r+L_q\Delta q.
 \label{eq:gridrisk}
 \end{equation}
-and under quadratic growth,
+The continuous minimizer lies in a grid cell whose nearest grid point differs
+from it by at most the per-axis spacings, and the grid minimizer is no worse
+than that point, so
+\begin{equation}
+R(\hat p_0,\hat r,\hat q)-R(p_0^\star,r^\star,q^\star)\leq L_G.
+\label{eq:gridcell}
+\end{equation}
+Under quadratic growth,
 \begin{equation}
 \|(\hat p_0,\hat r,\hat q)-(p_0^\star,r^\star,q^\star)\|
-\leq\sqrt{\frac{L_R\delta_G}{\mu}}.
+\leq\sqrt{\frac{L_G}{\mu}}.
 \label{eq:gridparam}
 \end{equation}
 By stability of orthogonal projections under a subspace perturbation, the
 residual bias energy obeys the same order,
 $\|\hat m_G-m^\star\|
-\leq C_p\sqrt{L_R\delta_G/\mu}$.
+\leq C_p\sqrt{L_G/\mu}$.
 \end{proposition}
 
-The first bound needs only Lipschitz continuity and shows that the prediction
-risk of the grid estimator is within $O(\delta_G)$ of the continuous optimum.
-The parameter and residual bounds additionally use identifiability through
-quadratic growth, giving an $O(\sqrt{\delta_G})$ rate. Refining either grid
-spacing drives all three quantities to zero.
+The first bound needs only coordinate-wise Lipschitz continuity and shows that
+the prediction risk of the grid estimator is within $O(L_G)$ of the continuous
+three-parameter optimum, including the curvature axis. The parameter and
+residual bounds additionally use identifiability through quadratic growth.
+Refining any of the three grid spacings drives all three quantities to zero.
 
 Figure~\ref{fig:chirp} illustrates why the chirp model is needed under drift.
 A fixed-period fit leaves a strongly periodic residual, while the adaptive
@@ -357,47 +383,63 @@ H^\star=\arg\min_{H\in\mathcal H(p_0)} \mathcal R(H).
 \label{eq:oracleH}
 \end{equation}
 
-\begin{proposition}[Oracle inequality for the adaptive order]
+\begin{proposition}[Conditional oracle inequality for the adaptive order]
 \label{prop:oracle}
-Under Assumption~\ref{ass:re}, let $\hat H$ be the order selected by the
-blocked cross-validation rule of Eq.~\eqref{eq:cvH} and let
-$M=|\mathcal H(p_0)|$. Then for any $\delta\in(0,1)$, with probability at
-least $1-\delta$,
+Let $\hat H$ be selected by the blocked rule of Eq.~\eqref{eq:cvH}, let
+$M=|\mathcal H(p_0)|$, and condition on the supplied phase $\hat\phi$ together
+with the filtration it induces. Under Assumption~\ref{ass:re}, for any
+$\delta\in(0,1)$, conditional on $\hat\phi$, with probability at least
+$1-\delta$,
 \begin{equation}
-\mathcal R(\hat H)\leq \mathcal R(H^\star)+C\frac{\sigma^2}{n}
-\big(d_{\max}+\log(M/\delta)\big),
+\mathcal R(\hat H\mid\hat\phi)\leq
+\mathcal R(H^\star_{\hat\phi}\mid\hat\phi)
++C\frac{\sigma^2}{n}\big(d_{\max}+\log(M/\delta)\big),
 \label{eq:oraclehp}
 \end{equation}
-and in expectation,
+and in conditional expectation,
 \begin{equation}
-\mathbb E[\mathcal R(\hat H)]\leq \mathcal R(H^\star)+C\frac{\sigma^2}{n}
+\mathbb E[\mathcal R(\hat H)\mid\hat\phi]\leq
+\mathcal R(H^\star_{\hat\phi}\mid\hat\phi)+C\frac{\sigma^2}{n}
 \big(d_{\max}+\log M\big),
 \label{eq:oracleexp}
 \end{equation}
-where $d_{\max}=\max_H d_H$ and $C$ depends only on the fold count,
-$\lambda_{\min}$, and $\lambda_{\max}$.
+where $H^\star_{\hat\phi}$ is the oracle order at the supplied phase,
+$d_{\max}=\max_H d_H$, and $C$ depends only on the fold count,
+$\lambda_{\min}$, and $\lambda_{\max}$. The phase is not re-estimated inside
+the folds, so its error is not cross-validated. Combining the conditional
+bound with the phase error of Proposition~\ref{prop:grid} gives the
+unconditional decomposition
+\begin{equation}
+\mathcal R(\hat H)\leq \mathcal R(H^\star)+
+C\frac{\sigma^2}{n}\big(d_{\max}+\log(M/\delta)\big)+C_\phi L_G,
+\label{eq:oracletotal}
+\end{equation}
+where $H^\star$ is the three-parameter oracle order and $C_\phi L_G$ is the
+separate, non-cross-validated phase term.
 \end{proposition}
 
 The argument has two steps. First, the phase is fixed at its full-data
 estimate before the folds are formed. Because that estimate uses the held-out
-observations, it is a random conditioning variable, not an external fixed
-input, so the following is a conditional oracle-style statement, not a strict
-blocked-CV guarantee. Conditional on the supplied phase, the held-out risk of
-the within-fold linear fit estimates the block prediction risk, and the
-sub-Gaussian assumption together with the restricted eigenvalue condition
-gives exponential concentration around its conditional expectation. The
-phase estimation is not re-estimated inside the folds, so the selection
-dependence induced by the full-data phase is not removed by the inequality,
-which treats the phase error as a separate, non-cross-validated term. Second, a union bound over the $M$ candidate
-orders makes the concentration simultaneous, and the empirical minimizer
-incurs no more than the oracle-order risk plus the common estimation
-fluctuation. The reduced training fold size and the block structure are
-absorbed into the constant $C$. The penalty is a model-selection term of
-order $\sigma^2 d_{\max}/n$ plus a logarithmic term, and it vanishes as $n$
-grows while the candidate set is held fixed. In prediction risk, the
-adaptive order therefore matches the best fixed order in the candidate set
-up to a vanishing term; no corresponding optimality is claimed for graph
-recovery.
+observations, it is a random conditioning variable rather than an external
+fixed input, so Eqs.~\eqref{eq:oraclehp} and \eqref{eq:oracleexp} are
+conditional oracle-style statements, not a strict blocked-CV guarantee. The
+four training blocks are non-contiguous because the held-out block sits
+between them, and the held-out prediction is extrapolation across the missing
+interval, not interpolation. Conditional on the supplied phase, the held-out
+risk of the within-fold linear fit estimates this block-extrapolation risk,
+and the sub-Gaussian assumption together with the restricted eigenvalue
+condition gives exponential concentration around its conditional expectation.
+Second, a union bound over the $M$ candidate orders makes the concentration
+simultaneous, and the empirical minimizer incurs no more than the conditional
+oracle-order risk plus the common estimation fluctuation. The reduced fold
+size and the block structure are absorbed into $C$. Because the phase is not
+re-estimated inside the folds, its selection dependence remains and is added
+back through the $C_\phi L_G$ term of Eq.~\eqref{eq:oracletotal}, using
+Proposition~\ref{prop:grid}. The model-selection penalty vanishes as $n$
+grows with the candidate set fixed, while the phase term vanishes only when
+the grid is refined or the phase is hit exactly. In prediction risk the
+adaptive order matches the best fixed order up to these two vanishing terms;
+no corresponding optimality is claimed for graph recovery.
 
 We next turn the population analysis into a finite-sample statement about a
 single conditional independence test. For an edge absent from the causal
@@ -441,40 +483,49 @@ $c_{\mathrm{int}}$.
 
 \begin{proposition}[Finite-sample error budget]
 \label{prop:budget}
-For an absent edge, the probability that the ParCorr test rejects obeys the
-piecewise bound
+For an absent edge, consider the ParCorr rejection probability. Under a
+Gaussian linear model with fixed regressors, the studentized statistic has the
+non-central Student $t$ law derived in Section~\ref{app:noncentral} and the
+rejection probability obeys, exactly,
 \begin{equation}
-\Pr\big(|\hat\rho_H|>c_\alpha\big)\leq
+\Pr_G\big(|\hat\rho_H|>c_\alpha\big)=
 \begin{cases}
 \alpha, & b_H=0,\\[3pt]
-2\,\bar F_{t_\nu}\!\big(\sqrt{\nu}\,(c_\alpha-|b_H|)\big),
+2\,\bar F_{t_\nu,\lambda_H}\!\big(t_{\nu,1-\alpha/2}\big),
 & 0<|b_H|\leq c_\alpha,\\[3pt]
 1, & |b_H|>c_\alpha,
 \end{cases}
 \label{eq:budget}
 \end{equation}
-where $\bar F_{t_\nu}$ is the Student $t$ survival function.
+where $\bar F_{t_\nu,\lambda_H}$ is the non-central Student survival function
+with non-centrality $\lambda_H$ specified in Section~\ref{app:noncentral},
+which is not assumed to equal $\sqrt{\nu}\,b_H$. Under the sub-Gaussian but
+non-Gaussian Assumption~\ref{ass:re}, Eq.~\eqref{eq:budget} is a CLT-based
+approximation, and the honest finite-sample control is the self-normalized
+concentration bound
+\begin{equation}
+\Pr\big(|\hat\rho_H|>c_\alpha\big)
+\leq 2\exp\!\left[-c_0\,\frac{\nu\,(c_\alpha-|b_H|)^2}{K^2}\right],
+\label{eq:budgetconc}
+\end{equation}
+for $|b_H|<c_\alpha$, with the trivial bound one otherwise.
 \end{proposition}
 
-The first branch is the nominal level under a correct specification. The
-equality is exact only when the exogenous noise is Gaussian and the design is
-linear with fixed regressors, the conditions under which the residual is
-normal and the Student ratio has its reference distribution. Under the
-sub-Gaussian but non-Gaussian Assumption~\ref{ass:re}, the $t$ reference is
-an asymptotic approximation justified by the central limit theorem, and a
-finite-sample approximation error remains. The second branch gives a
-computable value between $\alpha$ and one, interpreted under the same
-conditions. The third branch is a trivial bound, meaning that no nontrivial
-guarantee is available once the systematic bias exceeds the test threshold.
-In our semi-synthetic design the phase grid error is empirically zero, so
-$b_{\mathrm{phase}}=0$, the interaction term $c_{\mathrm{int}}$ vanishes with
-it, and the only systematic term is $b_{\mathrm{shape}}$. At the working
-sample size a substantial fraction of cross-node pairs fall in the third
-branch, which matches the observed false discovery rate and marks the
-finite-harmonic shape floor, not a removable error. The budget is therefore a
-diagnostic and attribution device, not a uniform false-discovery guarantee.
-It localizes each false edge to the shape approximation, the phase grid, or
-the sampling level.
+Equation~\eqref{eq:budget} is exact under Gaussian noise and fixed
+regressors, when the residual is normal and the studentized ratio has its
+non-central Student reference, with the non-centrality derived in
+Section~\ref{app:noncentral}. Under the sub-Gaussian but non-Gaussian
+Assumption~\ref{ass:re}, the $t$ reference is a CLT approximation and
+Eq.~\eqref{eq:budgetconc} is the finite-sample statement that remains valid
+without Gaussianity. In our semi-synthetic design the phase grid error is
+empirically zero, so $b_{\mathrm{phase}}=0$, the interaction term
+$c_{\mathrm{int}}$ vanishes with it, and the only systematic term is
+$b_{\mathrm{shape}}$. At the working sample size a substantial fraction of
+cross-node pairs fall in the third branch, which matches the observed false
+discovery rate and marks the finite-harmonic shape floor, not a removable
+error. The budget is therefore a diagnostic and attribution device, not a
+uniform false-discovery guarantee. It localizes each false edge to the shape
+approximation, the phase grid, or the sampling level.
 
 Read together, the two propositions address different objectives and should
 not be conflated. Proposition~\ref{prop:oracle} controls the prediction risk
@@ -553,35 +604,12 @@ giving zero gate errors in controlled validation. Because every accepted fit
 uses one global design, the residual is a single global linear projection and
 does not incur the local LOESS artifacts associated with STL.
 
-\subsection{Recovery under correct specification}
+\subsection{Adaptive decomposition algorithm}
+\label{sec:algorithm}
 
-\begin{proposition}[Asymptotic recovery]
-\label{prop:recovery}
-Suppose $m_0=m_{\theta_0}$, the seasonal map is smooth with full-rank Jacobian
-$g_t=\partial m(t;\theta)/\partial\theta|_{\theta_0}$, the causal process $X$
-is stationary, zero mean, and ergodic, and the score process $X_tg_t$ satisfies
-the conditions for a martingale or mixing central limit theorem. Define
-\begin{equation}
-V=\lim_{n\to\infty}\frac1n\sum_{t=1}^n g_tg_t^\top,\qquad
-\Omega=\lim_{n\to\infty}\frac1n\sum_{s=1}^n\sum_{t=1}^n
-\operatorname{Cov}(X_sg_s,X_tg_t),
-\label{eq:asym}
-\end{equation}
-where $\Omega$ is the long-run covariance of the score. Then
-\begin{equation}
-\sqrt n(\hat\theta_n-\theta_0)\xrightarrow{d}
-N\!\left(0,V^{-1}\Omega V^{-1}\right),
-\end{equation}
-and the residual satisfies $\hat X(t)=X(t)+O_p(n^{-1/2})$. When $X$ is
-serially uncorrelated and conditionally homoskedastic, $\Omega=\sigma^2V$ and
-the sandwich covariance reduces to $\sigma^2V^{-1}$.
-\end{proposition}
-
-Correctly specified nonlinear least squares is therefore asymptotically
-mechanism preserving. Unlike exact linear projection, it perturbs the zero
-entries of the precision matrix at order $O_p(n^{-1/2})$, and the false
-positives are controlled by the nominal level of the conditional independence
-test rather than vanishing deterministically.
+The full procedure is summarized as Algorithm~1; the surrogate gate and the
+blocked order selection it uses are those of Sections~\ref{sec:gate}
+and~\ref{sec:cvH}.
 
 \begin{center}
 \fbox{\begin{minipage}{0.94\linewidth}
@@ -623,16 +651,22 @@ denote the oracle and pipeline output graphs.
 \label{ass:endtoend}
 We use the following conditions.
 \begin{itemize}\setlength{\itemsep}{1pt}
-\item[(A1)] \emph{Structure.} Causal sufficiency, the causal Markov condition,
-and adjacency faithfulness, with no selection variables or measurement error.
+\item[(A1)] \emph{Linear structure.} The structural equations form a stable
+linear vector autoregression with a predetermined lagged design, the causal
+Markov condition, causal sufficiency, and adjacency faithfulness, with no
+selection variables or measurement error. The innovations are independent
+over time, or form a martingale difference sequence, and the conditional
+independence test is the linear partial-correlation (ParCorr) test, including
+its contemporaneous ($\tau=0$) stage. General nonlinear structural equations
+and non-ParCorr tests are outside this assumption.
 \item[(A2)] \emph{Stationarity and time order.} Within-sample mechanisms are
 stationary, and the time order orients every lagged edge.
 \item[(A3)] \emph{Noise moments and nondegeneracy.} The exogenous noise
 vectors are independent across time, zero mean, and sub-Gaussian with
-normalized norm at most $K$; contemporaneous components may be correlated.
-Conditional nondegeneracy gives $\|M_Zx_X\|/\sqrt n\ge\sigma_0$, and the
-design Gram satisfies the restricted eigenvalue condition with
-$\lambda_{\min}>0$.
+normalized norm at most $K$, with contemporaneous components mutually
+independent in the latent-free model. Conditional nondegeneracy gives
+$\|M_Zx_X\|/\sqrt n\ge\sigma_0$, and the design Gram satisfies the
+restricted eigenvalue condition with $\lambda_{\min}>0$.
 \item[(A4)] \emph{Identification margin.} Every candidate test satisfies
 $\big||\rho|-c_\alpha\big|\ge\kappa_n$, so true edges obey
 $|\rho|\ge c_\alpha+\kappa_n$ and nonedges obey
@@ -651,9 +685,11 @@ $1-\delta_s$, every test obeys $|R_n-\rho|\le b_n$ simultaneously.
 \end{itemize}
 \end{assumption}
 
-\begin{theorem}[High-probability graph agreement and asymptotic consistency]
+\begin{theorem}[High-probability graph agreement, linear ParCorr pipeline]
 \label{thm:main}
-Under Assumption~\ref{ass:endtoend}, define the conditioning-design term
+For the PCMCI+ implementation with ParCorr specified in
+Section~\ref{app:noncentral}, under Assumption~\ref{ass:endtoend}, define the
+conditioning-design term
 $d_n=8s\,b_Z/(\sigma_0\lambda_Z)$. If
 \begin{equation}
 \kappa_n>C_L a_n+d_n+b_n,
@@ -704,19 +740,23 @@ single test cannot flip when the two-sided margin exceeds
 $C_La_n+d_n+b_n$.
 Lemma~\ref{lem:five} applies a union bound over all $N_n$ specifications.
 Lemma~\ref{lem:six} uses
-execution-path induction on a fixed lexicographic schedule, and the
-order-independence of PCMCI+ transfers the graph-equality conclusion to the
-standard implementation that sorts parents by test strength.
+execution-path induction on a fixed lexicographic schedule. The
+graph-equality conclusion transfers to the tigramite 5.2.10.1 PCMCI+
+implementation, which sorts parents by test strength, through its
+order-independence under reliable (oracle) independence tests; with finite
+sample test errors the two runs are approximately equal, as detailed in
+Appendix~\ref{app:proofs}.
 
 Two scope conditions are carried explicitly. The asymptotic claim needs either
 a refining grid or an exact phase hit, because a fixed profiling grid leaves a
 nonvanishing bias, and soundness and completeness are claimed only under
 causal sufficiency, not in the latent-confounder setting. The component
 propositions remain the building blocks: Propositions~\ref{prop:grid},
-\ref{prop:oracle}, \ref{prop:gate}, and~\ref{prop:recovery} supply the terms
-that Lemma~\ref{lem:one} aggregates, while the theorem contributes their
-system-level
-assembly into a single graph-agreement statement.
+\ref{prop:oracle}, and~\ref{prop:gate} supply the terms that
+Lemma~\ref{lem:one} aggregates, while the nonlinear least-squares asymptotics
+moved to Appendix~\ref{app:nls} support the bias decomposition, and the
+theorem contributes their system-level assembly into a single graph-agreement
+statement.
 
 \begin{remark}
 The mathematical tools used here, including function-space projection,

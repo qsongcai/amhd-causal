@@ -57,10 +57,10 @@ discrete regimes under a minimum description length score, jointly recovering
 changepoints and a causal graph across multiple contexts
 \cite{mameche2025}. The distinction from our setting is in the mathematical
 object used to represent nonstationarity. SPACETIME models discrete regime
-switches, while we model a smooth periodic drift with a chirp and require the
-decomposition to preserve the conditional independence mechanism of the
-innovations. Regime partitions and a continuously varying period therefore
-answer different forms of nonstationarity.
+switches, while we model a smooth periodic drift with a chirp and control the
+decomposition error relative to the conditional independence decisions on
+the innovations. Regime partitions and a continuously varying period
+therefore answer different forms of nonstationarity.
 
 \subsection{Seasonal decomposition and harmonic regression}
 \label{sec:rw-decomp}
@@ -82,8 +82,8 @@ posterior uncertainty and an error bound \cite{zhao2023}.
 The fixed-period methods leave residual periodic correlation when the period
 drifts, and the probabilistic chirp estimator is not connected to downstream
 causal discovery. We instead combine a lightweight grid-profiled chirp with
-mechanism-preserving multi-harmonic regression, select the harmonic order by
-blocked cross-validation, and feed the residual to PCMCI+.
+multi-harmonic regression whose decomposition error is controlled, select the
+harmonic order by blocked cross-validation, and feed the residual to PCMCI+.
 
 \subsection{Benchmarking and evaluation}
 \label{sec:rw-bench}

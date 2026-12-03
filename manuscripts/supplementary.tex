@@ -35,10 +35,12 @@ surrogate count $K$           & $100$ \\
 gate level $\alpha$           & $0.01$ \\
 gate curvature grid           & $\{1,2,3\}$ \\
 gate drift grid               & $0.1$ to $1.5$, step $0.1$ \\
-discovery algorithm           & PCMCI+ \\
+discovery algorithm           & tigramite 5.2.10.1 PCMCI+ \\
 conditional independence test & ParCorr (main), CMIknn (nonlinear check) \\
-maximum lag $\tau_{\max}$      & $2$ \\
+maximum lag $\tau_{\max}$      & $2$, with $\tau_{\min}=0$ \\
 PC alpha                      & $0.05$ \\
+max conditioning set          & $4$ \\
+collider rule                 & conservative majority, conflict resolution \\
 PCMCI+ timeout                & $240$ s, $60$-unit scale study \\
 LPCMCI timeout                & $420$ s, $d=12$ latent study \\
 \bottomrule
@@ -234,6 +236,84 @@ $0.64$. On the piecewise design the extended Kalman filter diverges at the
 break near $t=133$. The optimization converges in every case, so the
 convergence flag alone does not indicate a valid fit.
 
+\subsection{Nonlinear least-squares asymptotics}
+\label{app:nls}
+
+\begin{proposition}[Asymptotic recovery]
+\label{prop:recovery}
+Suppose $m_0=m_{\theta_0}$, the seasonal map is smooth with full-rank Jacobian
+$g_t=\partial m(t;\theta)/\partial\theta|_{\theta_0}$, the causal process $X$
+is stationary, zero mean, and ergodic, and the score process $X_tg_t$ satisfies
+the conditions for a martingale or mixing central limit theorem. Define
+\begin{equation}
+V=\lim_{n\to\infty}\frac1n\sum_{t=1}^n g_tg_t^\top,\qquad
+\Omega=\lim_{n\to\infty}\frac1n\sum_{s=1}^n\sum_{t=1}^n
+\operatorname{Cov}(X_sg_s,X_tg_t),
+\label{eq:asym}
+\end{equation}
+where $\Omega$ is the long-run covariance of the score. Then
+\begin{equation}
+\sqrt n(\hat\theta_n-\theta_0)\xrightarrow{d}
+N\!\left(0,V^{-1}\Omega V^{-1}\right),
+\end{equation}
+and the residual satisfies $\hat X(t)=X(t)+O_p(n^{-1/2})$. When $X$ is
+serially uncorrelated and conditionally homoskedastic, $\Omega=\sigma^2V$ and
+the sandwich covariance reduces to $\sigma^2V^{-1}$.
+\end{proposition}
+
+Correctly specified nonlinear least squares is therefore asymptotically
+mechanism preserving. Unlike exact linear projection, it perturbs the zero
+entries of the precision matrix at order $O_p(n^{-1/2})$, and the false
+positives are controlled by the nominal level of the conditional independence
+test rather than vanishing deterministically.
+
+\subsection{Non-central Student law and PCMCI+ configuration}
+\label{app:noncentral}
+
+We derive the reference law used in Proposition~\ref{prop:budget} and record
+the exact discovery configuration. Fix an absent edge and a conditioning set
+$Z$ with $\nu=n-d_H-d_Z$ degrees of freedom. Under a Gaussian linear model
+with fixed regressors, Frisch-Waugh reduction leaves a normal numerator and an
+independent chi-square denominator, so the studentized statistic admits the
+representation
+\begin{equation}
+\begin{aligned}
+T&=\frac{Z+\lambda_H}{\sqrt{V/\nu}},\\
+Z&\sim N(0,1),\quad V\sim\chi^2_\nu,\quad Z\perp V,
+\end{aligned}
+\label{eq:trep}
+\end{equation}
+and $T$ follows the non-central Student law $t_{\nu,\lambda_H}$. The
+non-centrality is the standardized systematic effect. A conditional partial
+correlation equal to $b_H$ relates to the standardized effect by
+$b_H=\lambda_H/\sqrt{\lambda_H^2+\nu}$, hence
+\begin{equation}
+\lambda_H=\frac{\sqrt{\nu}\,b_H}{\sqrt{1-b_H^2}}
+=\sqrt{\nu}\,b_H\bigl(1+O(b_H^2)\bigr).
+\label{eq:lambdah}
+\end{equation}
+The value $\sqrt{\nu}\,b_H$ used in informal statements is therefore the
+first-order form of the non-centrality, not its exact value, and the exact
+rejection probability is $2\,\bar F_{t_\nu,\lambda_H}(t_{\nu,1-\alpha/2})$.
+When $b_H=0$, $\lambda_H=0$ and the central Student law gives the nominal
+level $\alpha$. Without Gaussianity, the normal numerator and the
+chi-square denominator in Eq.~\eqref{eq:trep} are no longer exact, the
+non-central Student law is a CLT approximation, and
+Eq.~\eqref{eq:budgetconc} is the finite-sample bound that remains valid.
+
+The discovery step is tigramite 5.2.10.1 PCMCI+, run with
+$\tau_{\min}=0$ and $\tau_{\max}=2$, so contemporaneous edges enter through
+the same ParCorr test at $\tau=0$. The test is linear partial correlation at
+$\mathrm{pc\_alpha}=0.05$ with $\mathrm{max\_conds\_dim}=4$. The skeleton
+stage uses the PC-stable parent ordering, parents are processed by fixed
+variable index rather than by test strength, and the collider stage uses the
+conservative majority rule with conflict resolution enabled. Under reliable
+(oracle) independence judgments this schedule is order independent, and the
+output does not depend on the parent processing order. With finite sample
+test errors the order independence is approximate, which is the regime in
+which Lemma~\ref{lem:six} compares the fixed lexicographic induction with the
+standard implementation.
+
 \subsection{Proofs of end-to-end consistency}
 \label{app:proofs}
 
@@ -254,7 +334,7 @@ nonlinear least squares recovery term of order $O(n^{-1/2})$ from
 Proposition~\ref{prop:recovery}, the order-selection term of order
 $O(\sigma^2d_{\max}/n)$ from Proposition~\ref{prop:oracle}, the gate error
 probability from Proposition~\ref{prop:gate} that enters $\delta_g$, and the
-grid profiling term of order $O(\sqrt{\delta_G})$ from
+grid profiling term of order $O(\sqrt{L_G})$ from
 Proposition~\ref{prop:grid}.
 \end{lemma}
 
@@ -264,17 +344,19 @@ the second is the model-selection penalty of the oracle inequality, and the
 third is the probability that the surrogate gate enables a chirp on a
 non-seasonal series, which is charged to the global failure budget rather
 than to the deterministic error. For the fourth term, recall from
-Eq.~\eqref{eq:covering} that the profiling covering radius is
-$\delta_G=\tfrac12\sqrt{\Delta p_0^2+\Delta r^2}$, and
-Proposition~\ref{prop:grid} gives a residual bias energy of order
-$\sqrt{\delta_G}$. Combining the four terms yields the bound summarized by
+Eq.~\eqref{eq:covering} that the profiling covering radius is the per-axis
+vector $\boldsymbol\delta_G=(\Delta p_0,\Delta r,\Delta q)$, and
+Proposition~\ref{prop:grid} gives the coordinate-wise Lipschitz risk bound
+$L_G=L_p\Delta p_0+L_r\Delta r+L_q\Delta q$, with residual bias energy of
+order $\sqrt{L_G}$. Combining the four terms yields the bound summarized by
 $a_n$.
 
 The fixed-grid bias must be stated explicitly. With fixed grid spacings
-$\Delta p_0=1$ and $\Delta r=0.05$, the radius $\delta_G$ does not shrink with
-$n$, so the profiling term is a nonvanishing constant bias. For $a_n\to0$ to
-hold, one of the following is required: the grid is refined with $n$ so that
-$\Delta_n\to0$, or the true phase is represented exactly on the grid. The
+$\Delta p_0=1$, $\Delta r=0.05$, and $\Delta q=0.5$, the per-axis vector
+$\boldsymbol\delta_G$ does not shrink with $n$, so the profiling term is a
+nonvanishing constant bias. For $a_n\to0$ to hold, one of the following is
+required: the grid is refined with $n$ so that all three spacings vanish, or
+the true phase and curvature are represented exactly on the grid. The
 finite-sample high-probability claim does not need this condition; it only
 requires $a_n$ to be small on the current grid. This is why the asymptotic
 statement in Theorem~\ref{thm:main} carries the grid condition explicitly.
@@ -405,8 +487,10 @@ outside the scope of Theorem~\ref{thm:main}.
 
 \begin{lemma}[Projected finite-sample concentration]
 \label{lem:three}
-Let $(U_{Xt},U_{Yt})$ be independent across time, with
-contemporaneous components allowed to be correlated. Assume zero means,
+Let $(U_{Xt},U_{Yt})$ be independent across time. In the latent-free model
+the contemporaneous components are independent, so $\rho=0$; the parameter
+$\rho$ is retained to cover the latent-confounder stress test, where the
+contemporaneous covariance is nonzero. Assume zero means,
 variances $\sigma_X^2,\sigma_Y^2$, covariance $\rho\sigma_X\sigma_Y$ with
 $\rho\in(-1,1)$, and normalized marginal sub-Gaussian norms bounded by
 $K\ge1$. Let $M$ be a deterministic orthogonal projection of rank
@@ -721,12 +805,15 @@ sorting, leaving all other PCMCI+ rules unchanged. This canonical schedule
 satisfies the condition of Lemma~\ref{lem:six}.
 
 PCMCI+ is built on PC-stable and, under the majority or conservative
-collider rule with conflict resolution enabled, is fully order-independent:
-the traversal order of variables and tests does not change the output
-time-series CPDAG. The canonical schedule and the statistic-based ordering
-differ only in traversal order, so they produce the same CPDAG, and the
-graph-equality conclusion transfers to the standard implementation through
-order-independence rather than through per-step coupling. Lagged edges are
+collider rule with conflict resolution enabled, is order-independent when
+the independence judgments are reliable (oracle tests): the traversal order
+of variables and tests does not change the output time-series CPDAG. With
+finite sample test errors the order independence is approximate, because
+two close parents may swap. The canonical schedule and the statistic-based
+ordering differ only in traversal order, so they produce the same CPDAG
+under reliable tests, and the graph-equality conclusion transfers to the
+standard implementation through order-independence rather than through
+per-step coupling. Lagged edges are
 oriented by the time order, and contemporaneous orientation is covered by the
 same mechanism.
 

@@ -39,15 +39,16 @@ discrete regimes for abrupt changes \cite{mameche2025} and does not describe
 smooth drift. Prior studies note that unmodelled seasons push the reconstructed
 graph toward full connectivity \cite{runge2018} and raise the false edge rate
 \cite{krich2020}, but largely as an empirical warning. Three problems remain
-open: no computable criterion states when a decomposition preserves the
-mechanism, no operational analysis attributes residual false edges to
-decomposition error, and data-driven order selection lacks finite-sample
-guarantees. Mechanism preservation has been accepted as a default premise
-rather than tested, which is the entry point of this paper.
+open: no computable diagnostic quantifies how well a fitted model class
+represents the true season, no operational analysis attributes residual false
+edges to the decomposition error, and data-driven order selection lacks
+finite-sample guarantees. Mechanism preservation has been accepted as a
+default premise rather than tested, and a zero projection distance has been
+informally treated as its guarantee, which is the entry point of this paper.
 
-We separate seasonal representability from downstream mechanism preservation
-and provide a computable representability diagnostic in settings where the
-seasonal component is known. The
+We separate seasonal representability from the downstream conditional
+independence outcome and provide a computable representability diagnostic in
+settings where the seasonal component is known. The
 assumptions are stated explicitly: a parametric chirp model for the periodic
 drift, sub-Gaussian exogenous noise, a restricted eigenvalue condition on the
 design, operationally recoverable semi-synthetic units, and at most twelve
@@ -73,27 +74,29 @@ seasonal decomposition and causal discovery.
 
 The main contributions are as follows.
 \begin{enumerate}
-\item We turn mechanism preservation into a computable, testable problem.
-Preservation is equivalent to a zero projection distance of the true season
-onto the fitted model space, and a pseudo-true parameter attributes
-misspecification bias to a verifiable energy term. We then give a
+\item We turn seasonal decomposition into a computable error-control problem.
+The projection distance of the true season onto the fitted model class is a
+necessary diagnostic for representability, not a sufficient condition for
+preserving conditional independence, and a pseudo-true parameter attributes
+the misspecification bias to a verifiable energy term. We then give a
 finite-sample error budget that localizes false edges without claiming a
 uniform false-discovery guarantee, and assemble the components into an
-end-to-end theorem giving high-probability graph agreement under a test
-margin, with a conditional transfer of the oracle procedure's consistency
-under additional assumptions.
-\item We propose a mechanism-preserving adaptive multi-harmonic estimator.
-The chirp phase is located by grid profiling and the order by blocked
-cross-validation under the Nyquist constraint. An oracle inequality
-characterizes the finite-sample excess risk inside the stated operating
-region.
+end-to-end theorem for the linear ParCorr pipeline giving high-probability
+graph agreement under a test margin, with a conditional transfer of the
+oracle procedure's consistency under additional assumptions.
+\item We propose an adaptive multi-harmonic estimator whose decomposition
+error is controlled inside a stated operating region. The chirp phase is
+located by grid profiling and the order by blocked cross-validation under
+the Nyquist constraint. A conditional oracle inequality characterizes the
+finite-sample excess risk.
 \item We build a four-axis semi-synthetic evaluation and state its scope.
 It keeps a real electricity seasonal skeleton and adds a known graph,
 controlled drift, and latent variables, and covers nonlinear tests, period
-robustness, scale boundaries, and real-data reproducibility. On the latent-free, operationally recoverable $d=12$ units the method beats
-linear detrending in adjacency FDR on every paired unit and approaches the
-shape oracle, while the
-reported scope is an empirical range of at most twelve variables.
+robustness, scale boundaries, and real-data reproducibility. On the
+latent-free, operationally recoverable $d=12$ units the method lowers
+adjacency FDR relative to linear detrending on every paired unit and
+approaches an idealized shape reference, while the reported scope is an
+empirical range of at most twelve variables.
 \end{enumerate}
 
 The rest of the paper is organized as follows. Section~\ref{sec:related}

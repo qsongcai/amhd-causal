@@ -51,38 +51,46 @@ country={China}}
 
 \begin{abstract}
 Decomposition-based causal discovery removes a seasonal component before
-applying a constraint-based learner to the residual. Its validity rests on a
-mechanism-preservation condition: the residual must retain the conditional
-independence structure of the causal process. We characterize seasonal
-representability through the projection distance of the true season onto the
-fitted model class, and separately derive conditions under which small
-decomposition error preserves conditional-independence decisions. We show
-that misspecification leaves
-an autocorrelated irreducible bias that lagged independence tests convert
-into false edges. We then propose an adaptive multi-harmonic decomposition
-for drifting periodicity. The chirp phase is located by global grid profiling
-with an inner least squares step, multiple harmonics share that phase, and the
-order is selected by blocked cross-validation under the Nyquist constraint
-with an oracle inequality on its finite-sample risk. A surrogate gate
-calibrated against red-noise phase randomizations decides whether a coherent
-season is present and otherwise returns linear detrending. An end-to-end
-theorem gives a finite-sample output-stability guarantee: under bounded
-decomposition error and a population test margin, the recovered graph agrees
-with high probability with the PCMCI+ graph on the causal process. Under
-additional conditions that make the oracle PCMCI+ procedure consistent, this
-stability transfers that consistency to the decomposed pipeline. Because no ground-truth graph is observable on real data, evaluation
-uses a semi-synthetic design that keeps a real electricity seasonal skeleton
-and adds a known causal graph under controlled drift and latent confounders.
-On the latent-free, operationally recoverable $d=12$ units the adaptive
-estimator beats linear detrending in adjacency FDR on every paired unit and
-closely matches a shape oracle. A nonlinear conditional independence test gives the same ordering,
-and two real-data checks verify reproducibility without claiming a more
-accurate graph. A scale experiment motivates an empirical scope of at most
-twelve variables.
+applying a constraint-based learner to the residual. Its validity is governed
+by how the decomposition error propagates into conditional independence
+decisions, not by an unconditional mechanism-preservation requirement. We
+first characterize seasonal representability through the projection distance
+of the true season onto the fitted model class. This distance is a necessary
+diagnostic for representability, not a sufficient condition for preserving
+conditional independence. We then build a finite-sample error budget that
+attributes false edges to the residual decomposition bias, using a non-central
+Student reference under Gaussian linear designs and a self-normalized
+concentration bound without Gaussianity. Misspecification leaves an
+autocorrelated irreducible bias that lagged independence tests convert into
+false edges.
+
+For drifting periodicity we propose an adaptive multi-harmonic decomposition.
+The chirp phase is located by global grid profiling with an inner least
+squares step, multiple harmonics share that phase, and the order is selected
+by blocked cross-validation under the Nyquist constraint with a conditional
+oracle inequality on its finite-sample risk. A surrogate gate calibrated
+against red-noise phase randomizations decides whether a coherent season is
+present and otherwise returns linear detrending. For the linear
+partial-correlation version of PCMCI+, an end-to-end theorem gives a
+finite-sample output-stability guarantee: under bounded decomposition error
+and a population test margin, the recovered graph agrees with high probability
+with the PCMCI+ graph on the causal process, and the statement transfers an
+external consistency under the additional conditions that make the oracle
+procedure consistent.
+
+Because no ground-truth graph is observable on real data, evaluation uses a
+semi-synthetic design that keeps a real electricity seasonal skeleton and
+adds a known causal graph under controlled drift and latent confounders. On
+the latent-free, operationally recoverable $d=12$ units the adaptive
+estimator lowers adjacency FDR relative to linear detrending on every paired
+unit and closely matches an idealized shape reference. A nonlinear
+conditional independence test gives the same ordering, and two real-data
+checks verify reproducibility without claiming a more accurate graph. A
+scale experiment defines an empirical scope of at most twelve variables.
 \end{abstract}
 
 \begin{highlights}
-\item A projection criterion quantifies whether the fitted seasonal class can represent the true component.
+\item A projection distance gives a necessary representability diagnostic, not a sufficient preservation condition.
 \item A finite-sample error budget ties false edges to decomposition bias.
 \item An end-to-end theorem gives high-probability graph agreement with the PCMCI+ output.
 \item An adaptive multi-harmonic chirp model selects its order by blocked cross-validation.
