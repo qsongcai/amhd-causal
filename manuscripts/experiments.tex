@@ -230,8 +230,9 @@ the same high plateau, with FDR between $0.695$ and $0.746$ at the base
 setting. Tightening $\mathrm{pc\_alpha}$ from $0.10$ to $0.01$ or capping the
 condition cardinality does not move the FDR. The same holds across the
 contemporaneous density and latent settings, where the FDR ranges from
-$0.699$ to $0.818$. The seasonal false edges are a systematic bias that does
-not vanish with sample size and cannot be sparsified by the discovery step.
+$0.699$ to $0.818$. The seasonal false edges are a systematic bias. The FDR
+stays on the same plateau across the $n=1000$ and $n=10000$ regimes, and the
+discovery step cannot sparsify these edges.
 
 \begin{figure}[t]
 \centering
@@ -341,8 +342,9 @@ every pipeline, and LPCMCI does not provide a clear net advantage: its arrow
 recall is slightly higher, but its FDR is also higher and $24\%$ of its runs
 hit the timeout. We report the two algorithms side by side rather than
 presenting LPCMCI as uniformly better. The high FDR of the un-decomposed
-signal is likewise not removable by tuning or by increasing sample size, as
-the population diagnosis shows.
+signal is likewise not removable by tuning, and it stays at the same level
+when the sample size is raised from $n=1000$ to $n=10000$, as the
+large-sample diagnosis shows.
 
 Accordingly, the reported evidence covers systems with $d\leq 12$, where the
 adaptive advantage holds on every latent-free unit. This is an empirical
