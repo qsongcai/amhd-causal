@@ -14,6 +14,7 @@ on the GPU harness.
 
 from __future__ import annotations
 
+import os
 import pickle
 
 import numpy as np
@@ -32,7 +33,13 @@ FINE_Q = tuple(np.round(np.arange(0.5, 3.01, 0.1), 2))
 # against each variable's selected period.
 H_CANDIDATES = (1, 2, 3, 4, 5)
 
-CR = "PROJECT_ROOT/causalrivers_data"
+# External CausalRivers data are not bundled. Set CAUSAL_RIVERS_DATA, or place
+# them under <repo>/data/causalrivers_data. See data/README.md.
+HERE = os.path.dirname(os.path.abspath(__file__))
+CR = os.environ.get(
+    "CAUSAL_RIVERS_DATA",
+    os.path.join(HERE, os.pardir, "data", "causalrivers_data"),
+)
 ANNUAL = 1461
 
 
