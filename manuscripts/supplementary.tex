@@ -845,6 +845,14 @@ and Proposition~\ref{prop:grid} gives the coordinate-wise Lipschitz risk
 bound $L_G=L_p\Delta p_0+L_r\Delta r+L_q\Delta q$, with residual bias
 energy of order $\sqrt{L_G}$.
 
+These four sources form an interpretive decomposition of where the bound
+can arise, not a proof that their sum is a common deterministic per-variable
+norm bound. They are heterogeneous: an asymptotic recovery rate, a random
+order-selection variance, a gate fallback, and a nonvanishing grid bias.
+The quantity $a_n$ is therefore the input assumed in (A4), and the theorem
+is conditional on it. Nothing here claims that the algorithm derives or
+guarantees that bound.
+
 The fixed-grid bias must be stated explicitly. With fixed grid spacings
 $\Delta p_0=1$, $\Delta r=0.05$, and $\Delta q=0.5$, the per-axis vector
 $\boldsymbol\delta_G$ does not shrink with $n$, so the profiling term is a
