@@ -54,7 +54,6 @@ size grows. The full proof, built from six lemmas, is given in the appendix.
 │   ├── elec_components.npz   Processed seasonal skeleton (included)
 │   └── README.md             How to obtain and rebuild the raw source
 ├── results/            Result tables (CSV) and summary plots
-├── docs/               Analysis notes and per-package reports
 ├── requirements.txt
 └── LICENSE
 ```
