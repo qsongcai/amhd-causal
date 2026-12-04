@@ -28,22 +28,26 @@ secondary engineering step rather than as part of causal discovery. We focus
 on that intersection, the decomposition of nonstationary seasonal series
 under smooth periodic drift.
 
-The existing seasonal tools do not cover this setting. STL and its robust,
-multi-period variants \cite{cleveland1990,wen2019,bandara2025} and fixed
-harmonic regression \cite{brahmey2024} assume a fixed period, so the
-residual retains periodic correlation when the period drifts. A
-Gaussian-process chirp estimator tracks the instantaneous frequency
-\cite{zhao2023}, yet it is not connected to the downstream discovery step
-and does not abstain when the signal lacks a coherent phase. Nonstationary
+The existing tools do not connect seasonal estimation to the downstream
+discovery decision. STL and its robust, multi-period variants
+\cite{cleveland1990,wen2019,bandara2025} and fixed harmonic regression
+\cite{brahmey2024} assume a fixed period, so the residual retains periodic
+correlation when the period drifts. Time-varying frequency methods, including
+the synchrosqueezing transform \cite{chen2014sst}, the discrete linear chirp
+transform \cite{alkishriwo2014}, and a Gaussian-process chirp estimator
+\cite{zhao2023}, can track a changing period, yet they are not connected to
+the downstream discovery step and do not abstain when the signal lacks a
+coherent phase. Nonstationary
 causation work partitions the series into discrete regimes
 \cite{mameche2025}, which describes abrupt regime switches rather than
 smooth period drift. Earlier studies note
 that unmodelled seasons push the graph toward full connectivity
 \cite{runge2018} and raise the false edge rate \cite{krich2020}, largely as
-an empirical warning. Three problems remain open: no computable diagnostic
-quantifies how well a fitted model class represents the true season, no
-operational analysis attributes residual false edges to the decomposition
-error, and data-driven order selection lacks finite-sample guarantees.
+an empirical warning. Three problems remain open at the intersection of
+decomposition and discovery. No computable diagnostic quantifies how well a
+fitted model class represents the true season, no operational analysis links
+the decomposition error to the threshold margin of a specific test, and
+data-driven order selection lacks finite-sample guarantees.
 Mechanism preservation has been accepted as a default premise rather than
 tested, and a zero projection distance has been informally treated as its
 guarantee. This distinction is the entry point of our work.

@@ -32,7 +32,10 @@ on how temporal variation enters the data-generating process. Runge
 \cite{runge2018} discusses how trends and seasonal structure can affect causal
 network reconstruction, and Krich et al.\ \cite{krich2020} show empirically
 that periodic nonstationarity can increase false edge detections in PCMCI.
-When the causal mechanisms themselves change, SPACETIME \cite{mameche2025}
+Barnett and Seth \cite{barnett2011} show more generally that filtering and
+other preprocessing can alter causal inferences, mainly through the induced
+model order. When the causal mechanisms themselves change, SPACETIME
+\cite{mameche2025}
 jointly estimates changepoints and causal structure across regimes. We consider
 a setting in which the causal mechanisms remain stationary and each observed
 series may contain an additive seasonal component with a smoothly varying
@@ -49,14 +52,20 @@ change in the period length itself, and which quantity they use to assess the
 fit. STL \cite{cleveland1990} uses Loess smoothing and allows the seasonal
 shape to evolve, with a robust variant for level shifts and outliers
 \cite{wen2019}; MSTL \cite{bandara2025} extends this to several specified
-periods. Flexible shapes and multiple fixed periods are distinct from
-estimating a continuously varying local period. Regression-based decomposition
-\cite{dokumentov2022} and business forecasting formulations \cite{taylor2018}
-retain a fixed seasonal schedule, and fixed harmonic regression separates
-seasonal from multi-decadal signals \cite{brahmey2024}. For drifting
-periodicity, the Gaussian-process chirp estimator of Zhao et al.\
-\cite{zhao2023} returns the instantaneous frequency with posterior
-uncertainty and an error bound, but it is not connected to a downstream
+periods. Regression-based decomposition \cite{dokumentov2022}, business
+forecasting formulations \cite{taylor2018}, and dynamic harmonic regression in
+a state space \cite{young1999dhr} likewise allow the seasonal coefficients or
+shape to vary, but the period length stays fixed. These flexible shapes are
+distinct from estimating a continuously varying local period.
+
+A separate line estimates the time-varying frequency directly. The
+synchrosqueezing transform \cite{chen2014sst} recovers multicomponent
+time-varying frequency and amplitude with an identifiability analysis, and
+the discrete linear chirp transform \cite{alkishriwo2014} uses linear chirps
+as intrinsic modes for a parametric instantaneous frequency. The
+Gaussian-process chirp estimator of Zhao et al.\ \cite{zhao2023} returns the
+instantaneous frequency with posterior uncertainty and an error bound. These
+estimators target signal reconstruction and are not connected to a downstream
 discovery step.
 
 We connect the two stages. Instead of treating the decomposition error as
