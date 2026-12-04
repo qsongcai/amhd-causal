@@ -476,9 +476,12 @@ The gate thus controls the probability of enabling a chirp on a series
 satisfying the exchangeability condition at level $\alpha$, without requiring a
 parametric model of the noise. The empirical size calibration in
 Figure~\ref{fig:gatecalib} is supporting evidence, not a general proof. At
-this setting seasonal variables hit the resolution floor while
-non-seasonal autoregressive variables return $p$-values at or above $\alpha$,
-giving zero gate errors in controlled validation. Because every accepted fit
+this setting the smallest attainable value is
+$\hat p=1/(K+1)=1/101\approx 0.0099$, so a series is accepted at
+$\alpha=0.01$ only when it exceeds all $K$ surrogates and the effective size
+is $1/101$, slightly below the nominal level. Seasonal variables hit this
+resolution floor while non-seasonal autoregressive variables return
+$p$-values at or above $\alpha$, giving zero gate errors in controlled validation. Because every accepted fit
 uses one global design, the residual is a single global linear projection and
 does not incur the local LOESS artifacts associated with STL. When the gate
 does not accept a chirp, the pipeline abstains from that model and returns
