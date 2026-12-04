@@ -12,10 +12,11 @@ test to suppress false edges induced by strong autocorrelation. PCMCI+
 \cite{runge2020pcmcip} extends the framework to contemporaneous links. This
 line fits our question because a residual seasonal component changes the
 lagged partial correlation and can therefore change whether an edge is
-retained. The test is replaceable: a nearest-neighbor estimator of conditional
-mutual information handles nonlinear dependence \cite{runge2018cmi}, and
-LPCMCI \cite{gerhardus2020} relaxes causal sufficiency under latent
-confounders; both are exercised in our experiments. J-PCMCI+
+retained. The test is replaceable. A nearest-neighbor estimator of conditional
+mutual information handles nonlinear dependence \cite{runge2018cmi}, with GPU
+implementations available to improve computational efficiency
+\cite{hagedorn2022}. LPCMCI \cite{gerhardus2020} relaxes causal sufficiency
+under latent confounders, and both are exercised in our experiments. J-PCMCI+
 \cite{gunther2023} further pools multiple datasets with auxiliary context
 variables. Other families, including neural Granger
 \cite{tank2022,cheng2023cuts}, continuous score and non-Gaussian structural
