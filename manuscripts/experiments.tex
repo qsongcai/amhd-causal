@@ -2,6 +2,18 @@
 
 \subsection{Semi-synthetic design}
 
+CausalTime generates realistic series with ground-truth graphs by learning
+the dynamics from real observations and splitting the model into causal,
+residual, and noise terms \cite{cheng2024causaltime}. We share the
+semi-synthetic logic but keep a real seasonal skeleton and impose controlled
+drift together with a known causal graph with lagged and contemporaneous
+edges, so the evaluation isolates seasonal misspecification rather than
+general forecasting fidelity. A useful feature of this design is that
+changing only the preprocessing on the same generated sample lets us compare
+its effect directly on the test decisions and the recovered graph. On real
+data, where no ground-truth graph is observable, we restrict our claims to
+qualitative checks and finite-sample uncertainty analysis.
+
 A purely synthetic season is too regular to be convincing, while a real
 seasonal series has no observable ground-truth graph. We resolve this with a
 semi-synthetic construction that keeps a real seasonal skeleton and imposes a
