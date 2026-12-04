@@ -2,7 +2,6 @@
 \label{sec:related}
 
 \subsection{Time-series causal discovery}
-\label{sec:rw-discovery}
 
 Two recent surveys organize the field. The first \cite{assaad2022} classifies
 methods into constraint-based, score-based, and hybrid families and evaluates
@@ -33,7 +32,6 @@ suitably preprocessed input. They do not specify how a seasonal component
 should be removed, which is the gap addressed in this paper.
 
 \subsection{Nonstationarity and seasonal confounding}
-\label{sec:rw-nonstat}
 
 Prior guidance states that trends and seasonal components must be removed
 before independence testing, because unmodelled nonstationarity drives the
@@ -52,7 +50,6 @@ the innovations. Regime partitions and a continuously varying period answer
 different forms of nonstationarity.
 
 \subsection{Seasonal decomposition and harmonic regression}
-\label{sec:rw-decomp}
 
 The classical seasonal methods assume a fixed period. STL introduces
 Loess-based smoothing \cite{cleveland1990}, with a robust variant for level
@@ -74,7 +71,6 @@ cross-validation, abstain to a known baseline when no coherent season is
 present, and feed the residual to PCMCI+.
 
 \subsection{Benchmarking and evaluation}
-\label{sec:rw-bench}
 
 CausalTime generates realistic series with ground-truth graphs by learning the
 dynamics from real observations and splitting the model into causal,

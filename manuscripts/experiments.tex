@@ -1,7 +1,6 @@
 \section{Experiments}\label{sec:exp}
 
 \subsection{Semi-synthetic design}
-\label{sec:dgp}
 
 A purely synthetic season is too regular to be convincing, while a real
 seasonal series has no observable ground-truth graph. We resolve this with a
@@ -113,7 +112,6 @@ Table~\ref{tab:index} maps every experiment to its source slice, grid, seed
 range, and the figure or table that displays it.
 
 \subsection{Main results at $d=12$}
-\label{sec:main}
 
 Table~\ref{tab:d12} reports the mean metrics over $25$ units per latent
 setting. Adaptive decomposition cuts false discovery sharply relative to
@@ -164,7 +162,6 @@ a $100\%$ win rate, whose Clopper-Pearson interval $[0.863,1]$ keeps the
 finite-sample wording separate from a population guarantee.
 
 \subsection{Component ablation}
-\label{sec:ablation}
 
 A component ablation isolates the contribution of each design choice on the
 latent-free $d=12$ system. Four sequential arms share the same $25$
@@ -211,7 +208,6 @@ ordered gains.}
 \end{figure}
 
 \subsection{Test-level decision stability}
-\label{sec:mechanism}
 
 The graph-level comparison does not show why the adaptive pipeline stays
 close to the reference graph. We therefore inspect the individual
@@ -295,7 +291,6 @@ replay flip rate describes the reference list and cannot be attributed to
 every adaptive test, as detailed in the supplementary material.
 
 \subsection{Stress tests under drift and misspecification}
-\label{sec:stress}
 
 The default setting still contains a smooth chirp. We therefore test the
 estimator on the full stress family and report the result in
@@ -337,7 +332,6 @@ controlled abstentions, not failed recoveries, because the pipeline
 returns the documented baseline in place of a fit the data do not support.
 
 \subsection{Comparison with the GP chirp state-space model}
-\label{sec:gp}
 
 The GP chirp state-space model of Zhao et al.~\cite{zhao2023} is the closest
 adaptive competitor. Its implementation details and the non-paired
@@ -414,7 +408,6 @@ data-independent harmonic basis reuses it across variables, so the grid is
 built once and later variables pay only the linear fit.
 
 \subsection{Nonlinear testing with CMIknn}
-\label{sec:cmiknn}
 
 ParCorr is a linear test. To check that the ordering is not specific to
 linear partial correlation, we repeat the analysis with CMIknn, a
@@ -466,7 +459,6 @@ criterion and the controlled semi-synthetic advantage, and we do not extend
 it to real-world graph accuracy.
 
 \subsection{Scope and limitations}
-\label{sec:limitation}
 
 The evidence defines a bounded operating domain. The estimator is effective
 on smooth phase paths with slowly evolving waveforms, the conditions under

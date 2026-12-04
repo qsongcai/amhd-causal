@@ -59,7 +59,6 @@ Let the $L^2$ closure of the fitted seasonal model class be
 \mathcal F=\overline{\{m(\cdot;\theta):\theta\in\Theta\}},
 \qquad
 \norm{g}^2=\lim_{n\to\infty}\frac1n\sum_{t=1}^n g(t)^2.
-\label{eq:modelclass}
 \end{equation}
 The nonlinear least squares estimator and its residual are
 \begin{equation}
@@ -68,16 +67,13 @@ The nonlinear least squares estimator and its residual are
 Q_n(\theta)&=\frac1n\sum_{t=1}^n\big(y(t)-m(t;\theta)\big)^2,\\
 \hat X(t)&=y(t)-m(t;\hat\theta_n).
 \end{aligned}
-\label{eq:nls}
 \end{equation}
 The distance from the true season to the fitted model class is the projection
 \begin{equation}
 B_{\mathcal F}(m_0)=\inf_{f\in\mathcal F}\norm{m_0-f}.
-\label{eq:projdistance}
 \end{equation}
 
 \begin{proposition}[Representability of the seasonal component]
-\label{prop:iff}
 The projection distance states whether the fitted model class can represent
 the true season without an irreducible approximation error. If
 $m_0\in\mathcal F$, then $B_{\mathcal F}(m_0)=0$ and a consistent estimator
@@ -86,7 +82,6 @@ every estimator satisfies
 \begin{equation}
 \liminf_{n\to\infty}\norm{\hat X-X}
 \geq B_{\mathcal F}(m_0)>0.
-\label{eq:lowerbound}
 \end{equation}
 \end{proposition}
 
@@ -141,7 +136,6 @@ The misspecified nonlinear least squares estimator converges to
 \begin{equation}
 \hat\theta_n\to\theta^*
 =\arg\min_{\theta}\norm{m_0-m_\theta}^2.
-\label{eq:pseudo}
 \end{equation}
 The causal process does not change $\theta^*$ because the exogenous noise has
 zero mean and is asymptotically orthogonal to the deterministic season. The
@@ -150,7 +144,6 @@ residual converges pointwise to
 \hat X(t)\to X(t)+d(t),\qquad
 d(t)=m_0(t)-m(t;\theta^*),\qquad
 \norm{d}=B_{\mathcal F}(m_0).
-\label{eq:bias}
 \end{equation}
 \end{proposition}
 
@@ -180,7 +173,6 @@ projected variables,
 \end{equation}
 
 \begin{proposition}[Bias bound on the test statistic]
-\label{prop:parcorr}
 Suppose the tested edge is absent, so the causal processes satisfy
 $\langle M_Zx_X,M_Zx_Y\rangle=0$ in population, and write the observed nodes
 as $x_X+d_X$ and $x_Y+d_Y$, where $d_X,d_Y$ are the residual seasonal biases.
@@ -219,14 +211,12 @@ orthogonal across the tested pair. It is a worst-case bound and does not rely
 on the near-orthogonality noted in Proposition~\ref{prop:channel}.
 
 \subsection{Adaptive chirp decomposition for drifting periodicity}
-\label{sec:chirp}
 
 A fixed-frequency season has constant period. Under periodic drift the local
 period itself changes over time. We use a chirp model whose period drift has a
 curvature parameter,
 \begin{equation}
 p(t;p_0,r,q)=p_0\left(1+r\left(\frac{t}{n}\right)^q\right),
-\label{eq:instperiod}
 \end{equation}
 where $p_0$ is the base period, $r$ is the drift rate, and $q$ controls how
 the drift is distributed over the record. The choice $q=1$ gives linear
@@ -241,7 +231,6 @@ $H$ harmonics of the same phase, giving the regression design
 \begin{equation}
 D_{p_0,r,q,H}(t)=\big[1,\ t,\ \sin\phi(t),\ \cos\phi(t),\dots,
 \sin(H\phi(t)),\ \cos(H\phi(t))\big]^\top,
-\label{eq:multidesign}
 \end{equation}
 where every harmonic shares the same chirp phase and only its amplitude and
 phase offset are free. For any fixed quadruple $(p_0,r,q,H)$ the remaining
@@ -250,7 +239,6 @@ least squares,
 \begin{equation}
 \hat\beta(p_0,r,q,H)=\arg\min_{\beta}\sum_{t=1}^n
 \big(y(t)-D_{p_0,r,q,H}(t)^\top\beta\big)^2.
-\label{eq:innerols}
 \end{equation}
 The nonlinear phase parameters are selected by global grid search,
 \begin{equation}
@@ -259,7 +247,6 @@ The nonlinear phase parameters are selected by global grid search,
 \operatorname{RSS}(p_0,r,q,H),\\
 \mathcal G&=\{4,5,\dots,60\}\times\{0,0.05,\dots,1.50\}\times\mathcal Q,
 \end{aligned}
-\label{eq:grid}
 \end{equation}
 where the curvature grid is
 $\mathcal Q=\{0.5,0.75,1,1.25,1.5,2,2.5,3\}$, and the harmonic order is chosen
@@ -308,7 +295,6 @@ select
 where the admissible set respects the Nyquist limit of the base period,
 \begin{equation}
 \mathcal H(p_0)=\{H\in\{1,\dots,5\}:H\leq \lfloor p_0/2\rfloor\}.
-\label{eq:nyquist}
 \end{equation}
 Blocking rather than random splitting is essential: random folds interleave
 nearby observations, and the smooth seasonal columns on neighboring points
@@ -323,11 +309,9 @@ explained by the chirp is
 \begin{equation}
 E=\frac{\operatorname{RSS}_0-\operatorname{RSS}(\hat p_0,\hat r,\hat H)}
 {\operatorname{RSS}_0}.
-\label{eq:explained}
 \end{equation}
 
 \subsection{Order selection: population risk and a selection heuristic}
-\label{sec:guarantee}
 
 The population risk decomposition, the restricted eigenvalue condition, and
 the oracle order are given in \ref{app:gridrisk}. The blocked rule is
@@ -361,7 +345,6 @@ denominator are perturbed, so the two sources interact through the nonlinear
 denominator. A first-order ratio expansion gives
 \begin{equation}
 |b_H|\le |b_{\mathrm{shape}}(H)|+|b_{\mathrm{phase}}|+c_{\mathrm{int}}(H),
-\label{eq:btwo}
 \end{equation}
 where $b_{\mathrm{shape}}(H)$ is the partial correlation induced by the
 finite-order shape approximation and $b_{\mathrm{phase}}$ is the contribution
@@ -372,7 +355,6 @@ gives
 \begin{equation}
 c_{\mathrm{int}}(H)\le
 \frac{2(|d_s|+|d_p|)(|n_s|+|n_p|)}{D_H^2},
-\label{eq:bint}
 \end{equation}
 which is second order when both perturbations are small. The additive form
 $b_H=b_{\mathrm{shape}}+b_{\mathrm{phase}}$ is recovered only after dropping
@@ -426,7 +408,6 @@ and replace the phases by independent uniform draws,
 \widetilde F_k=\operatorname{mag}_k\,e^{\mathrm{i}\widetilde\varphi_k},
 \qquad
 \widetilde\varphi_k\overset{\mathrm{iid}}{\sim}\operatorname{Uniform}(0,2\pi),
-\label{eq:surrogate}
 \end{equation}
 with the zero-frequency component and, for even $n$, the Nyquist component held
 fixed. The inverse transform gives a surrogate with the same power spectrum and
@@ -442,7 +423,6 @@ for the observation would invalidate that calibration, and the
 implementation does not do so. The empirical $p$-value is
 \begin{equation}
 \hat p=\frac{1+\sum_{k=1}^{K}\mathbf 1[E_k\geq E]}{K+1}.
-\label{eq:pval}
 \end{equation}
 The gate accepts the chirp fit when $\hat p<\alpha$ and otherwise returns the
 linearly detrended series. We use $K=100$ and $\alpha=0.01$.
@@ -456,7 +436,6 @@ the observed phase. The rank of the observed statistic $E$ among $\{E,E_1,\dots,
 uniform on $\{1,\dots,K+1\}$, and the empirical $p$-value is super-uniform,
 \begin{equation}
 \Pr_{H_0}\big(\hat p<\alpha\big)\leq\alpha.
-\label{eq:gatelevel}
 \end{equation}
 Because the surrogates keep the magnitude spectrum fixed, the statistic $E$
 does not read the power spectrum: it measures the phase alignment that the
@@ -551,7 +530,6 @@ the sample margin and the deterministic perturbation bound
 \begin{equation}
 m_q:=\bigl||R_q|-c_q\bigr|,\qquad
 \eta_q:=C_La_n+d_n,
-\label{eq:thmdefs}
 \end{equation}
 where $C_L=4/\sigma_0$ and $d_n=8s\,b_Z/(\sigma_0\lambda_Z)$ are the
 constants of Lemma~\ref{lem:two}, with the conditioning-design term $b_Z$.
@@ -565,7 +543,6 @@ changes its decision and the pipeline graph equals the graph on the causal
 process,
 \begin{equation}
 \hat G_n=G_n^*.
-\label{eq:thmgraph}
 \end{equation}
 Here $R_q$ is a finite-sample statistic, so no population concentration
 term is needed. This is a deterministic finite-sample stability statement,

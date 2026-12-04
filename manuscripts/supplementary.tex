@@ -10,7 +10,6 @@
 \section{Supplementary Material}
 
 \subsection{Reproduction configuration}
-\label{app:config}
 
 Table~\ref{tab:config} lists every fixed setting used by the adaptive
 pipeline and the downstream discovery step. All phase and curvature grids
@@ -88,7 +87,6 @@ Stress designs & p1\_core; $n=1000$ & full & 0--99, 100 & F\ref{fig:killer}, T\r
 \end{tabular}
 \end{table}
 \subsection{Real-data domain plausibility}
-\label{app:domain}
 
 The real datasets have no observable ground-truth graph, so the real-data
 analysis uses a weak domain check. On contiguous windows we test a small set
@@ -104,7 +102,6 @@ created by the decomposition step. Under the rule above, these checks serve only
 never as edge evidence.
 
 \subsection{Stress-test detail and gate calibration}
-\label{app:stress}
 
 Table~\ref{tab:stressdetail} reports the mean FDR for every stress design and
 residual method. The main conditions use $100$ seeds and the E4 designs use
@@ -160,7 +157,6 @@ series.}
 \end{figure}
 
 \subsection{Scale and latent-aware discovery detail}
-\label{app:scaledetail}
 
 Table~\ref{tab:scaledetail} reports the full $d=12$ metrics, including the
 LPCMCI condition and the arrow-level scores. The LPCMCI run uses the adaptive
@@ -214,7 +210,6 @@ only at $n_{\mathrm{latent}}=2$.}
 \end{figure}
 
 \subsection{Reference-process validation against the true structural process}
-\label{app:truem}
 
 Each reference pipeline first runs a complete PCMCI+ analysis. The probe
 takes the set of test triples $(X,Y,Z)$ recorded by the reference PCMCI+ in
@@ -307,7 +302,6 @@ near the threshold, while strongly decisive tests stayed on the diagonal.}
 \end{figure}
 
 \subsection{Independent factorial rerun}
-\label{app:factorial}
 
 To check that the component results are not tied to a single implementation,
 the order and gate factors were reimplemented from scratch and rerun on the
@@ -452,7 +446,6 @@ the conditions for a martingale or mixing central limit theorem. Define
 V=\lim_{n\to\infty}\frac1n\sum_{t=1}^n g_tg_t^\top,\qquad
 \Omega=\lim_{n\to\infty}\frac1n\sum_{s=1}^n\sum_{t=1}^n
 \operatorname{Cov}(X_sg_s,X_tg_t),
-\label{eq:asym}
 \end{equation}
 where $\Omega$ is the long-run covariance of the score. Then
 \begin{equation}
@@ -497,7 +490,6 @@ $b_H=\lambda_H/\sqrt{\lambda_H^2+\nu}$, hence
 \begin{equation}
 \lambda_H=\frac{\sqrt{\nu}\,b_H}{\sqrt{1-b_H^2}}
 =\sqrt{\nu}\,b_H\bigl(1+O(b_H^2)\bigr).
-\label{eq:lambdah}
 \end{equation}
 The value $\sqrt{\nu}\,b_H$ used in informal statements is therefore the
 first-order form of the non-centrality, not its exact value. Because the
@@ -505,7 +497,6 @@ non-central Student law is asymmetric for $\lambda_H\neq0$, the two-sided
 rejection probability under this idealized Gaussian model is
 \begin{equation}
 \Pr(|T|>c)=F_{t_\nu,\lambda_H}(-c)+1-F_{t_\nu,\lambda_H}(c),
-\label{eq:twosidedref}
 \end{equation}
 which reduces to $2\,\bar F_{t_\nu}(c)$ only for the symmetric central law
 $\lambda_H=0$. For any finite critical value the rejection probability stays
@@ -565,14 +556,12 @@ a vector of per-axis spacings,
 and control the risk with coordinate-wise Lipschitz constants.
 
 \begin{assumption}[Risk regularity]
-\label{ass:grid}
 For a fixed harmonic order, the design map $(p_0,r,q)\mapsto D_{p_0,r,q,H}$
 is coordinate-wise Lipschitz in $L^2$, so on the compact set there are
 constants $L_p,L_r,L_q$ for which
 \begin{equation}
 |R(p_0,r,q)-R(p_0',r',q')|
 \leq L_p|p_0-p_0'|+L_r|r-r'|+L_q|q-q'|,
-\label{eq:lipcoord}
 \end{equation}
 and in a neighborhood of the minimizer the risk satisfies quadratic growth,
 $R(\theta)-R(\theta^\star)\geq\mu\|\theta-\theta^\star\|^2$ for some $\mu>0$.
@@ -583,21 +572,18 @@ $R(\theta)-R(\theta^\star)\geq\mu\|\theta-\theta^\star\|^2$ for some $\mu>0$.
 Let $(\hat p_0,\hat r,\hat q)$ minimize the risk on the discrete grid and set
 \begin{equation}
 L_G=L_p\Delta p_0+L_r\Delta r+L_q\Delta q.
-\label{eq:gridrisk}
 \end{equation}
 The continuous minimizer lies in a grid cell whose nearest grid point differs
 from it by at most the per-axis spacings, and the grid minimizer is no worse
 than that point, so
 \begin{equation}
 R(\hat p_0,\hat r,\hat q)-R(p_0^\star,r^\star,q^\star)\leq L_G.
-\label{eq:gridcell}
 \end{equation}
 Under quadratic growth in the identifiable region $r>0$, where at $r=0$ the
 curvature $q$ is not identified because the phase does not depend on it,
 \begin{equation}
 \|(\hat p_0,\hat r,\hat q)-(p_0^\star,r^\star,q^\star)\|
 \leq\sqrt{\frac{L_G}{\mu}}.
-\label{eq:gridparam}
 \end{equation}
 By stability of orthogonal projections under a subspace perturbation, the
 residual bias energy obeys the same order,
@@ -626,7 +612,6 @@ leaves these constants growing. This agrees with the coarse-grid phase RMSE
 rising with sample length in Figure~\ref{fig:gridrefine}.
 
 \begin{assumption}[Restricted eigenvalue and sub-Gaussian noise]
-\label{ass:re}
 With the phase held fixed, the exogenous noise $U(t)$ is independent across
 time, zero mean, and sub-Gaussian with scale parameter $\sigma$. For every
 candidate order $H\in\mathcal H(p_0)$ on a full-rank, identifiable design,
@@ -659,7 +644,6 @@ H^\star=\arg\min_{H\in\mathcal H(p_0)} \mathcal R(H).
 \end{equation}
 
 \begin{remark}[Blocked cross-validation as a selection heuristic]
-\label{prop:oracle}
 The blocked rule of Eq.~\eqref{eq:cvH} selects the order that minimizes the
 held-out prediction risk with the phase fixed across folds. The phase is
 estimated on the full sample before the folds are formed and is not
@@ -701,7 +685,6 @@ valid at $r=0$.
 
 
 \subsection{Correctness under an in-grid specification}
-\label{sec:ingrid}
 
 A separate check compares the global search with a phase oracle under correct
 specification and when the phase parameters lie on the search lattice. Under
@@ -719,7 +702,6 @@ vanish and the adaptive estimator no longer matches the phase oracle, which
 defines the approximation floor, not a removable finite-sample error.
 
 \subsection{Large-sample CI diagnosis}
-\label{sec:population}
 
 A remaining question is whether the high FDR of the un-decomposed signal can
 be fixed inside PCMCI+ by tuning the significance level or the condition
@@ -786,7 +768,7 @@ locally refined  & $0.0643$ & $0.3172$ & $0.6667$ & $0.9944$ \\
 \end{tabular}
 \end{table}
 
-Local refinement lowers the seasonal component RMSE from $0.144$ to $0.064$,
+Table~\ref{tab:refine} shows that local refinement lowers the seasonal component RMSE from $0.144$ to $0.064$,
 and the mean adjacency FDR from $0.565$ to $0.317$, with the worst-case FDR
 also falling from $0.727$ to $0.667$. The TPR is unchanged at $0.994$, so the
 gain does not trade away recall. The mean decomposition time rises only from
@@ -805,7 +787,7 @@ refinement reduces the adjacency FDR (left) and the seasonal RMSE (right).}
 \label{fig:refine}
 \end{figure}
 
-The diagnostic attributes a measurable part of the off-grid error to the grid
+Figure~\ref{fig:refine} visualizes these paired gains. The diagnostic attributes a measurable part of the off-grid error to the grid
 spacing. It does not remove the bias entirely, because the refined FDR of
 $0.317$ stays well above the shape-oracle level of $0.108$, and the local
 search inherits the same causal-sufficiency and phase-exchangeability premises
@@ -826,7 +808,6 @@ is written $\|\cdot\|$, and $\langle\cdot,\cdot\rangle$ is the standard inner
 product.
 
 \paragraph{Decomposition error: sources.}
-\label{lem:one}
 The decomposition error bound $a_n$ in (A4) collects four sources rather
 than being derived as one residual norm: the
 nonlinear least squares recovery term of order $O(n^{-1/2})$ from
@@ -883,7 +864,6 @@ Then, with
 R=\frac{x_X^\top M_Zx_Y}{\|M_Zx_X\|\|M_Zx_Y\|},\qquad
 \hat R=\frac{\hat x_X^\top M_{\hat Z}\hat x_Y}
 {\|M_{\hat Z}\hat x_X\|\|M_{\hat Z}\hat x_Y\|},
-\label{eq:lemtwoR}
 \end{equation}
 one has
 \begin{equation}
@@ -902,7 +882,6 @@ $\|E\|_{\mathrm{op}}\le\sigma_{\min}(Z)/2$, gives
 \|P_{\hat Z}-P_Z\|_{\mathrm{op}}
 \le\frac{2\|E\|_{\mathrm{op}}}{\sigma_{\min}(Z)}
 \le\frac{2b_Z}{\lambda_Z}=:\eta_n.
-\label{eq:projpert}
 \end{equation}
 Since $M_Z=I-P_Z$, the residual operators obey the same bound,
 $\|M_{\hat Z}-M_Z\|_{\mathrm{op}}\le\eta_n$. The condition
@@ -919,7 +898,6 @@ $\hat Z$ stays full column rank and $M_{\hat Z}$ is well defined.
 +\|M_{\hat Z}\|_{\mathrm{op}}\|\delta_X\|\\
 &\le\sqrt n\,(\eta_n s+a_n),
 \end{aligned}
-\label{eq:vecdiff}
 \end{equation}
 using $\|M_{\hat Z}\|_{\mathrm{op}}\le1$, $\|x_X\|\le s\sqrt n$, and
 $\|\delta_X\|\le a_n\sqrt n$. The same bound holds on the $Y$ side. By the
@@ -944,7 +922,6 @@ $\|M_Zx_X\|+\|M_{\hat Z}\hat x_X\|\ge\sigma_0\sqrt n$,
 \begin{equation}
 \|\hat u_X-u_X\|
 \le\frac{2(\eta_n s+a_n)}{\sigma_0}.
-\label{eq:dirX}
 \end{equation}
 The identical bound holds for $Y$.
 
@@ -954,7 +931,6 @@ four vectors of unit length, give
 |\hat R-R|
 \le\|\hat u_X-u_X\|+\|\hat u_Y-u_Y\|
 \le\frac{4(\eta_n s+a_n)}{\sigma_0}.
-\label{eq:innerjoin}
 \end{equation}
 Substituting $\eta_n=2b_Z/\lambda_Z$ gives
 Eq.~\eqref{eq:lemtwo}. When the conditioning variables are decomposed
@@ -1004,7 +980,6 @@ define the deterministic perturbation $e_n=C_La_n+d_n$, so that
 $|\hat R_n-R_n|\le e_n$ by Lemma~\ref{lem:two}. If
 \begin{equation}
 |\hat R_n-R_n|<\bigl||R_n|-c_\alpha\bigr|,
-\label{eq:lemfour}
 \end{equation}
 which holds whenever $e_n<\bigl||R_n|-c_\alpha\bigr|$, then the two
 decisions agree,
