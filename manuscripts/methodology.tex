@@ -271,7 +271,7 @@ cannot provide a reliable starting value. The grid also contains $r=0$, which
 recovers a stationary harmonic fit as a special case.
 
 The grid profiling error and the risk regularity behind the phase search are
-developed in Appendix~\ref{app:gridrisk}: under coordinate-wise Lipschitz
+developed in \ref{app:gridrisk}: under coordinate-wise Lipschitz
 risk the grid estimator stays within $O(L_G)$ of the continuous optimum, and
 the parameter bounds are restricted to the identifiable $r>0$ region.
 
@@ -330,7 +330,7 @@ E=\frac{\operatorname{RSS}_0-\operatorname{RSS}(\hat p_0,\hat r,\hat H)}
 \label{sec:guarantee}
 
 The population risk decomposition, the restricted eigenvalue condition, and
-the oracle order are given in Appendix~\ref{app:gridrisk}. The blocked rule is
+the oracle order are given in \ref{app:gridrisk}. The blocked rule is
 a prediction-driven heuristic without a finite-sample guarantee, and we now
 turn to its finite-sample effect on a single conditional independence test.
 For an edge absent from the causal graph, write the partial correlation
@@ -400,7 +400,7 @@ qualitative attribution device rather than a uniform false-discovery
 guarantee.
 
 The order selection and the single-test analysis serve different purposes and
-should not be conflated. The blocked-CV rule of Section~\ref{prop:oracle} is
+should not be conflated. The blocked-CV rule of Section~\ref{sec:cvH} is
 a prediction-driven heuristic without a finite-sample oracle guarantee, and
 it does not establish that the order is best for graph recovery, since
 minimizing prediction risk and minimizing graph error are distinct
@@ -576,7 +576,7 @@ experiments compare preprocessing inputs and do not directly compare the
 two schedules, so no empirical schedule-consistency claim is made.
 \end{theorem}
 
-The proof, given in full in Appendix~\ref{app:proofs}, is deterministic and
+The proof, given in full in \ref{app:proofs}, is deterministic and
 uses the perturbation bound rather than a concentration argument.
 Lemma~\ref{lem:two} bounds the sensitivity of the partial correlation to
 both the direct decomposition error and the perturbation of the conditioning
@@ -585,15 +585,15 @@ bound. A single-test step then applies the threshold condition of
 Eq.~\eqref{eq:thmcond}: when the perturbation is smaller than the distance
 to the threshold, the sign of the decision is preserved. An execution-path
 induction over the fixed lexicographic schedule extends this step to every
-test. The source summary in Appendix~\ref{app:proofs} lists the terms behind
+test. The source summary in \ref{app:proofs} lists the terms behind
 $a_n$ and records the fixed-grid bias.
 
 Two scope conditions are carried explicitly. A fixed profiling grid leaves a
 nonvanishing bias, and soundness and completeness are claimed only under
 causal sufficiency, not in the latent-confounder setting. The component
 results, Propositions~\ref{prop:grid} and~\ref{prop:gate} together with the
-blocked-CV rule of Section~\ref{prop:oracle} and the nonlinear
-least-squares asymptotics in Appendix~\ref{app:nls}, supply the terms that
+blocked-CV rule of Section~\ref{sec:cvH} and the nonlinear
+least-squares asymptotics in \ref{app:nls}, supply the terms that
 the theorem assembles into a single decision-stability statement. Because a
 fixed grid leaves a nonvanishing bias, a probability-based consistency claim
 would require premises that the design does not satisfy. The deterministic
