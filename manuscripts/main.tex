@@ -50,25 +50,23 @@ city={Beijing},
 country={China}}
 
 \begin{abstract}
-In time series causal discovery, a drifting seasonal period can leave residual
-correlations after fixed-period decomposition, leading conditional independence
-tests to identify spurious lagged links. We propose an adaptive seasonal
-decomposition that tracks period drift by fitting multiple harmonics with a
-shared chirp phase, allowing the seasonal waveform to depart from a sinusoid.
-Blocked cross-validation selects the harmonic order, and a phase-randomized
-surrogate test determines when to use linear detrending alone. For PCMCI+ with
-linear partial-correlation tests and a fixed test schedule, we show that
+A drifting seasonal period can leave residual correlations after fixed-period
+decomposition, leading conditional independence tests to report spurious
+lagged links. We propose an adaptive seasonal decomposition that tracks drift
+by fitting multiple harmonics with a shared chirp phase, so the waveform need
+not be sinusoidal. Blocked cross-validation selects the harmonic order, and a
+phase-randomized surrogate gate decides when to use linear detrending alone.
+For PCMCI+ with linear partial-correlation tests under a fixed schedule,
 preprocessing preserves the graph inferred from the underlying process if each
-test statistic changes by less than its distance to the decision threshold. We
-evaluate the method on semi-synthetic time series combining observed electricity
-demand profiles with controlled period drift and known causal graphs. Across 25
-units with 12 variables and no latent confounders, adaptive decomposition
-reduces the mean adjacency false discovery rate from 0.632 to 0.164 and raises
-the mean true positive rate from 0.954 to 0.995 relative to linear detrending.
+statistic changes by less than its distance to the threshold. We evaluate on
+semi-synthetic series combining observed electricity profiles with controlled
+drift and known causal graphs. Across 25 units with 12 variables and no latent
+confounders, adaptive decomposition lowers mean adjacency FDR from 0.632 to
+0.164 and raises mean TPR from 0.954 to 0.995 relative to linear detrending.
 Replaying the reference tests changes only 2.48\% of decisions, mostly near the
-threshold. When PCMCI+ selects tests adaptively, preprocessing also changes
-which tests it performs, and the estimated adjacency graph matches the reference
-in only 2 of 25 units.
+threshold. When PCMCI+ selects tests adaptively, preprocessing changes which
+tests are run, and the adjacency graph matches the reference in only 2 of 25
+units.
 \end{abstract}
 
 \begin{highlights}
