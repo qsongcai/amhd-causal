@@ -1,7 +1,7 @@
-# Adaptive Multi-Harmonic Decomposition for Causal Discovery on Nonstationary Seasonal Time Series
+# Adaptive Seasonal Decomposition for Causal Discovery under Drifting Periodicity
 
-This repository accompanies the manuscript *Mechanism-Preserving Adaptive
-Decomposition for Causal Discovery on Nonstationary Seasonal Time Series*.
+This repository accompanies the manuscript *Adaptive Seasonal Decomposition for
+Causal Discovery under Drifting Periodicity*.
 It provides the full method implementation, the semi-synthetic and real-data
 experiment scripts, the result tables, and the LaTeX sources.
 
